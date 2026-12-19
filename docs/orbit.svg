@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="32" viewBox="0 0 1000 32">
+<defs><linearGradient id="line"><stop stop-color="#8460fa" stop-opacity="0"/><stop offset=".5" stop-color="#996bff"/><stop offset="1" stop-color="#8460fa" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 16H1000" stroke="url(#line)"/>
+<path fill="#915afa" d="M500 2Q501 15 514 16Q501 17 500 30Q499 17 486 16Q499 15 500 2"/>
+<g fill="#c4a4ff"><circle cx="465" cy="16" r="3"/><circle cx="535" cy="16" r="3"/>
+<animate attributeName="opacity" values="1;.25;1" dur="4s" repeatCount="indefinite"/></g></svg>

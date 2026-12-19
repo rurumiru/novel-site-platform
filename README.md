@@ -1,501 +1,92 @@
-<div align="center">
+![Rurumi](docs/banner.jpg)
 
-# 📚 ER.IIIBA
+<p align="center">
+  <a href="README.md">English</a>　·　<a href="README_RU.md">Русский</a>　·　<a href="README_PT_BR.md">Português (Brasil)</a>
+</p>
 
-### ✦ Платформа для публикации и чтения онлайн-новелл ✦
+> Preview version. The screenshots, feature changes, setup instructions and test results below describe the local development build. The main branch contains the original application from 7def242.
 
-*Авторский кабинет · чтение по главам · форум · обзоры · монетизация · модерация*
+<p align="center"><b>Laravel 13　·　PHP 8.3+　·　Livewire　·　Filament　·　PostgreSQL　·　Vite 8</b></p>
 
-<br/>
+**Publish a series, manage its chapters and read across devices.** Rurumi brings a reader library, collaborative publishing tools and a Filament dashboard into one Laravel application. The current interface and demo stories are in Russian.
 
-[![Открыть демо](https://img.shields.io/badge/▶_ОТКРЫТЬ_ДЕМО-demo.iiiba.ru-7C3AED?style=for-the-badge&labelColor=0B1020)](https://demo.iiiba.ru)
-[![Поддержка в Telegram](https://img.shields.io/badge/ПОДДЕРЖКА-Telegram-229ED9?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0B1020)](https://t.me/licht_re)
-[![English README](https://img.shields.io/badge/README-English-2B2B2B?style=for-the-badge&logo=googletranslate&logoColor=white&labelColor=0B1020)](readme_en.md)
+[![Rurumi](docs/preview.jpg)](docs/screens/home.jpg)
 
-<br/>
+![✦](docs/orbit.svg)
 
-![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat-square&logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=flat-square&logo=laravel&logoColor=white)
-![Filament](https://img.shields.io/badge/Filament-3-FDAE4B?style=flat-square)
-![Livewire](https://img.shields.io/badge/Livewire-3-FB70A9?style=flat-square&logo=livewire&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white)
+## Changes since [7def242](https://github.com/rurumiru/novel-site-platform/commit/7def2427dc3988d9d001d4d18f027fc121b6795a)
 
-</div>
+- **Platform.** Updated Laravel to 13, PHP requirements to 8.3+, Vite to 8, PHPUnit to 12 and Spatie Permission to 7. Added a Composer lockfile, queue migrations, PostgreSQL notification JSON support and local fonts. Revised CI and proxy configuration.
+- **Reading.** The same navigation and 1040 px content frame now connect the storefront, catalog, rankings and account pages. Book pages include chapters, reviews and recommendations. The reader has its own adjustable text column, progress bar and chapter controls.
+- **Discovery.** New carousel, genre filters, completed stories and chronological chapter feed. The feed opens with 12 chapters, expands to 48 and links to a paginated archive. Multiple chapters from the same series stay visible.
+- **Publishing.** Rebuilt the editor with image previews, searchable genres and tags, pricing and automatic unlock settings. Validation runs on save. Book and taxonomy changes share a transaction. Moderator edits preserve ownership.
+- **Accounts and operations.** Illustrated sign-in and registration pages, password visibility controls, profile tabs with direct links and reading statistics. The dashboard adds shortcut metrics, sticky table headers and a shared media disk for local or S3 storage.
+- **Demo.** 13 illustrated titles and 40 chapters, including six four-part short stories.
 
-<br/>
+## Full-page screenshots
 
-> [!WARNING]
-> ### 🗄️ Архивный проект — больше не поддерживается
->
-> Это **старый исходный код**, который ранее работал на сайте **er.iiiba.ru**. Боевой сайт и проект **больше не функционируют** — код выложен «как есть» (as-is) в ознакомительных целях.
->
-> - 🛑 Проект **не развивается** и **не поддерживается**
-> - 🛑 **Исправление ошибок, issue и pull-request'ы не предполагаются**
-> - 🛑 Часть интеграций (платежи, S3, почта, внешние парсеры) удалена или заменена заглушками
-> - 🔒 Все боевые домены, реквизиты и сторонние сервисы вырезаны и заменены на `localhost`/placeholder'ы
+| Area | Desktop · 1440 px | Mobile · 390 px |
+|---|---|---|
+| **Discover** | [Home](docs/screens/home.jpg) · [Catalog](docs/screens/catalog.jpg) · [Updates](docs/screens/updates.jpg) · [Rankings](docs/screens/ranking.jpg) · [Book](docs/screens/book.jpg) · [Reader](docs/screens/reader.jpg) · [Subscription](docs/screens/subscription.jpg) | [Home](docs/screens/home-mobile.jpg) · [Catalog](docs/screens/catalog-mobile.jpg) · [Book](docs/screens/book-mobile.jpg) · [Reader](docs/screens/reader-mobile.jpg) |
+| **Reader account** | [Sign in](docs/screens/login.jpg) · [Sign up](docs/screens/register.jpg) · [Recovery](docs/screens/reset.jpg) · [Profile](docs/screens/profile.jpg) · [Library](docs/screens/library.jpg) · [Messages](docs/screens/messages.jpg) · [Notifications](docs/screens/notifications.jpg) · [Support](docs/screens/support.jpg) | [Sign in](docs/screens/login-mobile.jpg) · [Sign up](docs/screens/register-mobile.jpg) · [Profile](docs/screens/profile-mobile.jpg) |
+| **Community** | [Blog](docs/screens/blog.jpg) · [Reviews](docs/screens/reviews.jpg) · [Write a review](docs/screens/review.jpg) · [Members](docs/screens/users.jpg) · [Teams](docs/screens/teams.jpg) · [Recruitment](docs/screens/recruitment.jpg) · [Guide](docs/screens/guide.jpg) | — |
+| **Author studio** | [Dashboard](docs/screens/author.jpg) · [New book](docs/screens/create.jpg) · [Edit book](docs/screens/edit.jpg) · [Chapter](docs/screens/chapter.jpg) · [Import](docs/screens/import.jpg) · [Analytics](docs/screens/stats.jpg) · [Book stats](docs/screens/bookstats.jpg) · [Corrections](docs/screens/errors.jpg) · [Requests](docs/screens/requests.jpg) | [Edit book](docs/screens/edit-mobile.jpg) |
+| **Administration** | [Dashboard](docs/screens/admin.jpg) · [Books](docs/screens/admin-books.jpg) · [Genres](docs/screens/admin-genres.jpg) · [Comments](docs/screens/admin-comments.jpg) · [Tags](docs/screens/admin-tags.jpg) | [Dashboard](docs/screens/admin-mobile.jpg) |
 
-<div align="center">
+<details>
+<summary>Reader, author and admin previews</summary>
 
-### 📑 Навигация
-
-[Возможности](#-возможности) ·
-[Стек](#-технологический-стек) ·
-[Требования](#-требования) ·
-[Быстрый старт](#-быстрый-старт-локально) ·
-[Конфигурация](#️-конфигурация) ·
-[Что заливать](#-что-заливать-на-сервер) ·
-[Развёртывание](#-развёртывание-на-сервере-production) ·
-[Демо-стенд](#-публичный-демо-стенд) ·
-[API](#-rest-api) ·
-[Поддержка](#-контакты-и-поддержка)
-
-</div>
-
----
-
-## ✨ Возможности
-
-> Полноценная экосистема для авторов, переводчиков и читателей онлайн-новелл — от публикации и чтения до сообщества, монетизации и модерации.
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 📖 Чтение и каталог
-- **Каталог новелл** — поиск и подборки по жанрам, тегам, статусу, популярности и свежим обновлениям
-- **Рейтинги и топы** — чарты за день, месяц и всё время + живая лента новых глав
-- **Удобная читалка** — чтение по главам с темами оформления (светлая / тёмная / сепия)
-- **Прогресс чтения** — позиция сохраняется автоматически, на любом устройстве
-- **Закладки и избранное** — личная библиотека и отметки внутри глав
-- **Возрастные метки** — аккуратная фильтрация 18+ и скрытие работ от гостей
-- **Экспорт книг** — выгрузка произведений для офлайн-чтения
-
-</td>
-<td width="50%" valign="top">
-
-### ✍️ Авторам и переводчикам
-- **Кабинет автора** — создание и оформление новелл: обложка, описание, жанры, теги
-- **Редактор глав** — насыщенный редактор с форматированием и картинками
-- **Тома и расписание** — отложенная публикация с автоматическим открытием глав
-- **Импорт глав** — массовая загрузка и пакетная обработка
-- **Статистика** — наглядная аналитика просмотров по каждой работе
-- **Командная работа** — бета-ридеры, редакторы и переводческие команды
-- **Набор в команду** — страницы рекрутинга и заявок
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 💬 Сообщество
-- **Комментарии** — обсуждения с лайками, рекомендациями и жалобами
-- **Оценки и рейтинги** — честные топы по голосам читателей
-- **Обзоры** — рецензии, анонсы и продвижение с витриной на главной
-- **Форум** — разделы, темы, теги, реакции и подписки
-- **Личные сообщения** — приватная переписка
-- **Профили и репутация** — аватары, баннеры, бейджи, уровни доверия
-- **Уведомления** — оповещения о важных событиях
-
-</td>
-<td width="50%" valign="top">
-
-### 💎 Монетизация
-- **Подписки** — на отдельные новеллы и авторские бандлы
-- **Платные главы и баланс** — поглавная покупка и разблокировка
-- **Plus-подписка** — премиальные тарифы
-- **Промокоды** — гибкие промокампании и бонусы
-
-> *В публичной версии приём платежей и вывод средств отключены — остаются логика и интерфейсы.*
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🛡️ Модерация и админка
-- **Админ-панель** — управление новеллами, главами, пользователями, жанрами, баннерами, тарифами, обзорами и форумом
-- **Очереди на одобрение** — модерация контента и заявок
-- **Роли и права** — иерархия от владельца до читателя
-- **Уровни доверия и бейджи** — репутация за активность
-- **Модерация контента** — проверка обложек, описаний, обзоров
-
-</td>
-<td width="50%" valign="top">
-
-### 🎨 Персонализация и доступ
-- **Темы оформления** — светлая, тёмная, сепия
-- **Настраиваемая главная** — пользователь сам компонует блоки
-- **Витрины и баннеры** — управляемые промо-блоки
-- **Гео-ограничения** — доступность контента по регионам
-- **Мультидоменность** — несколько витрин на одной базе
-- **Возрастная верификация** — корректная работа с 18+
-
-</td>
-</tr>
-</table>
-
-### 🔌 Платформа
-**Публичный REST API** · **адаптивный интерфейс** · **полная русская локализация** · **самоочищающийся демо-режим**
-
----
-
-## 🛠 Технологический стек
-
-| Слой | Технология |
-|------|-----------|
-| ⚙️ Backend | PHP 8.2+, Laravel 12 |
-| 🧩 Админка | Filament 3 |
-| ⚡ Интерактив | Livewire |
-| 🎨 Фронтенд | Tailwind CSS 4, Vite 7, Quill, markdown-it |
-| 🗄️ База данных | PostgreSQL (основная) или SQLite (для демо) |
-| 🚀 Кеш / очереди / сессии | Redis |
-| 📦 Хранилище файлов | S3-совместимое (Flysystem) |
-| ✉️ Почта | SMTP |
-
----
-
-## 📦 Требования
-
-- **PHP 8.2+** с расширениями: `pdo_pgsql` (или `pdo_sqlite`), `mbstring`, `gd`, `intl`, `zip`, `bcmath`, `fileinfo`, `curl`, `openssl`, `redis`
-- **Composer** 2.2+
-- **Node.js** 18+ и npm
-- **PostgreSQL** 14+ *(или SQLite для быстрого демо)*
-- **Redis** 6+ *(опционально)*
-- **S3-совместимое хранилище** *(опционально, для загрузки файлов)*
-
----
-
-## 🚀 Быстрый старт (локально)
-
-```bash
-# 1. Клонировать репозиторий
-git clone <repository-url> shiba
-cd shiba
-
-# 2. Установить зависимости
-composer install
-npm install
-
-# 3. Создать .env и сгенерировать ключ приложения
-cp .env.example .env
-php artisan key:generate
-
-# 4. Указать в .env доступы к БД и Redis (см. ниже)
-
-# 5. Миграции и базовые сидеры
-php artisan migrate
-php artisan db:seed
-
-# 6. Символьная ссылка на хранилище
-php artisan storage:link
-
-# 7. Собрать фронтенд и запустить dev-окружение
-npm run build
-composer dev      # сервер + очередь + логи + Vite одной командой
-```
-
-🌐 Приложение: **http://localhost:8000** · 🧩 админ-панель: **http://localhost:8000/admin**
-
-> [!NOTE]
-> Это архивный код — запуск «из коробки» без донастройки окружения не гарантируется.
-
----
-
-## ⚙️ Конфигурация
-
-Основные переменные `.env`:
-
-```dotenv
-APP_NAME=ER.IIIBA
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://demo.iiiba.ru
-
-# PostgreSQL
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=laravel
-DB_USERNAME=forge
-DB_PASSWORD=secret
-
-# Redis (кеш / сессии / очереди)
-CACHE_STORE=redis
-SESSION_DRIVER=redis
-QUEUE_CONNECTION=redis
-REDIS_HOST=127.0.0.1
-
-# Файловое хранилище (S3-совместимое; необязательно)
-FILESYSTEM_DISK=s3
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_DEFAULT_REGION=
-AWS_BUCKET=
-AWS_ENDPOINT=
-
-# Почта и демо-режим
-MAIL_MAILER=smtp
-DEMO_MODE=false
-```
-
-Полный список — в [.env.example](.env.example).
-
-> [!TIP]
-> **Самый простой путь для демо — SQLite:** отдельный сервер БД не нужен, можно обойтись без Redis.
-> ```dotenv
-> DB_CONNECTION=sqlite
-> DB_DATABASE=/var/www/shiba/database/database.sqlite
-> CACHE_STORE=file
-> SESSION_DRIVER=file
-> QUEUE_CONNECTION=sync   # задачи выполняются сразу, воркер не нужен
-> ```
-> ```bash
-> touch database/database.sqlite && php artisan migrate --force
-> ```
-
----
-
-## 📤 Что заливать на сервер
-
-Достаточно содержимого этого репозитория. **Заливаются:**
-
-```
-app/  bootstrap/  config/  database/  public/  resources/  routes/  storage/  tests/
-artisan  composer.json  composer.lock  package.json  package-lock.json
-vite.config.js  tailwind.config.js  phpunit.xml
-.env.example  .gitignore  .gitattributes  .editorconfig  .htaccess
-```
-
-**Создаётся уже на сервере** (не заливать — генерируется командами):
-
-| Папка / файл | Чем создаётся |
-|---|---|
-| `vendor/` | `composer install --no-dev --optimize-autoloader` |
-| `node_modules/` | `npm ci` |
-| `public/build/` | `npm run build` *(или соберите локально и залейте)* |
-| `.env` | `cp .env.example .env` + правка |
-| `database/database.sqlite` | `touch` *(при SQLite)* |
-| `storage/**`, `bootstrap/cache/**` | runtime; дать права веб-пользователю |
-
-> [!TIP]
-> Не хотите ставить Node на сервер — выполните `npm ci && npm run build` локально и залейте готовую папку `public/build/`.
-
----
-
-## 🌍 Развёртывание на сервере (production)
-
-<details open>
-<summary><b>📋 Пошаговая инструкция (Nginx + PHP-FPM + Redis)</b></summary>
-
-<br/>
-
-**1. Подготовка сервера (пример для Ubuntu)**
-
-```bash
-sudo apt update
-sudo apt install -y nginx postgresql redis-server \
-  php8.2-fpm php8.2-cli php8.2-pgsql php8.2-redis php8.2-mbstring \
-  php8.2-gd php8.2-intl php8.2-zip php8.2-bcmath php8.2-curl php8.2-fileinfo
-```
-
-**2. Код и зависимости**
-
-```bash
-cd /var/www/shiba
-git clone <repository-url> .
-
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-
-cp .env.example .env
-php artisan key:generate
-# отредактируйте .env: APP_ENV=production, APP_DEBUG=false, доступы к БД/Redis/S3
-```
-
-**3. База данных**
-
-```bash
-php artisan migrate --force
-php artisan db:seed --force        # базовые справочники (жанры, роли, тарифы)
-php artisan storage:link
-```
-
-**4. Права на запись**
-
-```bash
-sudo chown -R www-data:www-data storage bootstrap/cache
-sudo chmod -R 775 storage bootstrap/cache
-```
-
-**5. Кеширование для production**
-
-```bash
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan filament:optimize
-```
-
-**6. Nginx** (`/etc/nginx/sites-available/shiba`) — каталог сайта = `public/`
-
-```nginx
-server {
-    listen 80;
-    server_name demo.iiiba.ru;
-    root /var/www/shiba/public;
-
-    index index.php;
-    charset utf-8;
-
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-
-    location ~ \.php$ {
-        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
-        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
-        include fastcgi_params;
-    }
-
-    location ~ /\.(?!well-known).* { deny all; }
-}
-```
-
-```bash
-sudo ln -s /etc/nginx/sites-available/shiba /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d demo.iiiba.ru          # HTTPS
-```
-
-**7. Очередь** (Supervisor) — не нужна при `QUEUE_CONNECTION=sync`
-
-```ini
-[program:shiba-worker]
-command=php /var/www/shiba/artisan queue:work --sleep=3 --tries=3 --max-time=3600
-autostart=true
-autorestart=true
-user=www-data
-numprocs=2
-stopwaitsecs=3600
-```
-
-**8. Планировщик** (cron) — `crontab -e`
-
-```cron
-* * * * * cd /var/www/shiba && php artisan schedule:run >> /dev/null 2>&1
-```
+![Reader](docs/screens/reader.jpg)
+![Editor](docs/screens/edit.jpg)
+![Filament](docs/screens/admin.jpg)
 
 </details>
 
-> [!TIP]
-> Возникли сложности с развёртыванием? Напишите в Telegram — **[@licht_re](https://t.me/licht_re)**.
+![✦](docs/orbit.svg)
 
----
+## Local setup
 
-## 🧪 Публичный демо-стенд
+PHP 8.3+ · Composer 2 · Node.js 24 · PostgreSQL 17
 
-Проект умеет работать в режиме **самоочищающегося демо**: посетители свободно тестируют сайт и админку, а стенд автоматически возвращается к эталонному состоянию.
-
-```
-╭──────────────────────────────────────────────────────────────╮
-│  ✅ Эталон (is_demo = true)  →  сохраняется всегда             │
-│     • демо-аккаунты (админ, модератор, автор, читатели)        │
-│     • демо-новеллы, тома, главы, обзоры                        │
-├──────────────────────────────────────────────────────────────┤
-│  🗑️ Контент посетителей (is_demo = false)  →  удаляется        │
-│     • новеллы / тома / главы / обзоры                          │
-│     • комментарии, оценки, избранное, закладки                 │
-│     • форум, личные сообщения, уведомления                     │
-│     • аккаунты посетителей (кроме staff)                       │
-│          ⟳  автоматически раз в 15 минут                       │
-╰──────────────────────────────────────────────────────────────╯
+```sh
+git clone https://github.com/rurumiru/novel-site-platform.git
+cd novel-site-platform
+php -r "file_exists('.env') || copy('.env.example', '.env');"
 ```
 
-**Развёртывание демо-стенда:**
+Start with an empty PostgreSQL database. Set APP_URL to http://127.0.0.1:8137 and configure DB_* in .env. Keep AWS_BUCKET empty for local media.
 
-```bash
-# 1) в .env: DEMO_MODE=true
-# 2) залить эталонные данные
+```sh
+composer install
+php artisan key:generate
+npm ci
+npm run build
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve --host=127.0.0.1 --port=8137
+```
+
+> Run DemoSeeder only on an isolated local database. It sets known passwords for demo accounts. Keep DEMO_MODE=false. Run queue:work and schedule:work in separate terminals.
+
+```sh
+php artisan db:seed --class=DemoSeeder
+php artisan queue:work
+php artisan schedule:work
+```
+
+## Existing installation
+
+Back up the database, media and .env first. Check notification JSON before migrating PostgreSQL. Install locked dependencies, build assets, run migrations, restart workers and verify /up. Keep a database snapshot and the previous build for rollback.
+
+```sh
+composer install --no-dev --optimize-autoloader
+npm ci --include=dev
+npm run build
 php artisan migrate --force
-php artisan db:seed --force                    # справочники
-php artisan db:seed --class=DemoSeeder         # демо-аккаунты, новеллы, главы, обзоры
-# 3) зафиксировать эталон
-php artisan demo:snapshot
-# 4) cron schedule:run сам запустит очистку каждые 15 минут
-
-# ручной сброс в любой момент:
-php artisan demo:cleanup --force
+php artisan optimize:clear
+php artisan queue:restart
 ```
 
-### 🔑 Демо-доступы
+**Local checks** · `php artisan test` · `npm run build` · Chromium 1440 / 390 px
 
-| Роль | E-mail | Логин | Пароль |
-|------|--------|-------|--------|
-| 👑 Владелец/админ | `admin@demo.iiiba.ru` | `demo_admin` | `demo12345` |
-| 🛡️ Модератор | `moderator@demo.iiiba.ru` | `demo_mod` | `demo12345` |
-| ✍️ Автор | `author@demo.iiiba.ru` | `demo_author` | `demo12345` |
-| 📖 Читатель | `reader@demo.iiiba.ru` | `demo_reader` | `demo12345` |
-| 📖 Читатель 2 | `reader2@demo.iiiba.ru` | `demo_reader2` | `demo12345` |
-
-Войти можно по e-mail **или** по логину (в одно поле). Админ-панель — `/admin`. Доступы меняются через `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD`.
-
-### Команды демо-режима
-
-| Команда | Назначение |
-|---------|-----------|
-| `php artisan db:seed --class=DemoSeeder` | создать эталонные демо-данные |
-| `php artisan demo:snapshot` | пометить текущий контент как эталон |
-| `php artisan demo:snapshot --users` | дополнительно пометить всех пользователей как демо |
-| `php artisan demo:cleanup --force` | немедленно сбросить стенд к эталону |
-
-Списки очищаемых/защищаемых таблиц — в [config/demo.php](config/demo.php).
-
-> [!CAUTION]
-> **`DEMO_MODE=true` включайте только на изолированном демо-окружении.** На сервере с реальными данными очистка безвозвратно удалит весь не-демо контент. По умолчанию режим выключен, а команда защищена флагом `--force`.
-
----
-
-## ⏱ Планировщик задач
-
-Регулярные задачи — в [routes/console.php](routes/console.php):
-
-| Команда | Расписание | Назначение |
-|---------|-----------|-----------|
-| `auth:clear-resets` | каждые 15 минут | очистка устаревших токенов сброса пароля |
-| `app:auto-unlock-chapters` | ежедневно 06:00 | автоматическая разблокировка глав |
-| `eriiba:recalc-trust` | ежедневно 03:30 | пересчёт уровней доверия |
-| `demo:cleanup` | каждые 15 минут | сброс демо-стенда *(только при `DEMO_MODE=true`)* |
-
----
-
-## 🔌 REST API
-
-Публичный REST API доступен по префиксу `/api/v1` — новеллы, главы, авторы, поиск. Подробности — в [routes/api.php](routes/api.php).
-
----
-
-<div align="center">
-
-## 💬 Контакты и поддержка
-
-Проект архивный и официально не поддерживается, но по вопросам **развёртывания** всегда можно написать:
-
-[![Написать в Telegram](https://img.shields.io/badge/НАПИСАТЬ_В_TELEGRAM-@licht__re-229ED9?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0B1020)](https://t.me/licht_re)
-[![Открыть демо](https://img.shields.io/badge/ОТКРЫТЬ_ДЕМО-demo.iiiba.ru-7C3AED?style=for-the-badge&labelColor=0B1020)](https://demo.iiiba.ru)
-
-</div>
-
----
-
-## 📄 Лицензия
-
-Фреймворк Laravel распространяется по лицензии [MIT](https://opensource.org/licenses/MIT). Код приложения выложен «как есть» в ознакомительных целях; права на исходный код принадлежат автору.
-
-> 🇷🇺 Интерфейс, контент и документация проекта — **полностью на русском языке**. English version: **[readme_en.md](readme_en.md)**.
-
-<div align="center">
-<sub>Сделано с ❤️ для сообщества онлайн-новелл · архив проекта er.iiiba.ru</sub>
-</div>
+[MIT](LICENSE)　·　[GitHub](https://github.com/rurumiru)
