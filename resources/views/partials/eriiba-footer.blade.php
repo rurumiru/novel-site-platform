@@ -1,14 +1,14 @@
 @php
-    $siteName = \App\Models\Setting::retrieve('site_name', 'eriiba');
+    $siteName = \App\Models\Setting::retrieve('site_name', 'Rurumi');
 @endphp
 <footer class="eri-footer">
     <div class="eri-footer-inner" style="grid-template-columns: 2fr 1fr 1fr;">
         <div>
             <div class="eri-logo" style="margin-bottom:12px;">
-                <span>{{ $siteName }}</span>
+                <img src="/rurumi/mark.svg" alt="" width="34"><span>{{ $siteName }}</span>
             </div>
             <p style="font-size:13px;color:var(--text-3);max-width:420px;margin:0;line-height:1.55;">
-                Сайт создан для тестов функционала и для команды <strong style="color:var(--text-2);">«Эльфийские Сказания»</strong>.
+                Библиотека веб-новелл. Читайте истории по главам и публикуйте собственные серии.
             </p>
         </div>
         <div>
@@ -32,6 +32,6 @@
     </div>
     <div class="eri-footer-bottom">
         <span>© {{ date('Y') }} {{ $siteName }}</span>
-        <span>Команда «Эльфийские Сказания»</span>
+        <a class="ru-credit" href="https://github.com/rurumiru/novel-site-platform" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> Rurumi · GitHub</a>
     </div>
 </footer>

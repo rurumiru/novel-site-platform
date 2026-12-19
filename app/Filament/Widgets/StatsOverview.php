@@ -20,7 +20,7 @@ class StatsOverview extends StatsOverviewWidget
 
     protected function getColumns(): int
     {
-        return 4;
+        return 3;
     }
 
     protected function getStats(): array
@@ -58,6 +58,7 @@ class StatsOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Пользователи', number_format($usersTotal, 0, '.', ' '))
+                ->url(url('/admin/users'))
                 ->description("+{$newUsersWeek} за неделю · {$newUsersToday} сегодня")
                 ->descriptionIcon('heroicon-m-arrow-trending-up')
                 ->color($newUsersWeek > 0 ? 'success' : 'gray'),
@@ -78,11 +79,13 @@ class StatsOverview extends StatsOverviewWidget
                 ->color($activeSubs > 0 ? 'success' : 'gray'),
 
             Stat::make('Новеллы', number_format($novelsTotal, 0, '.', ' '))
+                ->url(url('/admin/novels'))
                 ->description($chaptersTotal . ' опубликованных глав')
                 ->descriptionIcon('heroicon-m-book-open')
                 ->color('primary'),
 
             Stat::make('Комментарии за неделю', number_format($commentsWeek, 0, '.', ' '))
+                ->url(url('/admin/comments'))
                 ->description($commentsToday . ' сегодня')
                 ->descriptionIcon('heroicon-m-chat-bubble-left-right')
                 ->color($commentsToday > 0 ? 'success' : 'gray'),

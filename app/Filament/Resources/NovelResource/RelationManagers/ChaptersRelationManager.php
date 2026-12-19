@@ -55,7 +55,7 @@ class ChaptersRelationManager extends RelationManager {
             Forms\Components\Section::make('Содержание')->schema([
                 Forms\Components\MarkdownEditor::make('content')
                     ->label('Текст главы')
-                    ->fileAttachmentsDisk('s3')
+                    ->fileAttachmentsDisk(config('filesystems.media'))
                     ->fileAttachmentsDirectory('chapters_media')
                     ->fileAttachmentsVisibility('public')
                     ->required(),

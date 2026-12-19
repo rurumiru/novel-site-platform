@@ -1,0 +1,187 @@
+/* Title and series navigation */
+body:not(:has(#reader-scroll-area)){--accent:#7135f5;--accent-hover:#5c23df;--accent-soft:#f0ebff;--accent-text:white;--surface-2:#f7f7f8;--series:1040px}
+.dark body:not(:has(#reader-scroll-area)){--surface-2:#232836;--accent:#b397ff;--accent-soft:#342751;--accent-text:#151321}
+body:not(:has(#reader-scroll-area)) .eri-logo img{filter:hue-rotate(35deg)}
+@media(min-width:1025px){
+ body:not(:has(#reader-scroll-area)) .eri-nav-inner{max-width:1080px;height:120px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:72px 48px;gap:0;position:relative}
+ body:not(:has(#reader-scroll-area)) .eri-nav-links-desktop{grid-area:2/1/3/3;gap:18px;border-top:1px solid var(--border)}
+ body:not(:has(#reader-scroll-area)) .eri-nav-links-desktop>a,body:not(:has(#reader-scroll-area)) .eri-nav-drop-btn{padding-inline:0;color:var(--text);background:none}
+ body:not(:has(#reader-scroll-area)) .eri-search-desktop{position:absolute;width:34%;left:33%;top:16px;border:0;border-bottom:1px solid var(--text-2);background:none;border-radius:0;padding:0 6px}
+ body:not(:has(#reader-scroll-area)) .eri-search-desktop svg{order:2;width:20px;height:20px}
+ body:not(:has(#reader-scroll-area)) .eri-search-desktop .kbd{display:none}
+ body:not(:has(#reader-scroll-area)) .eri-nav-right{justify-content:end}
+}
+body .eri-section.ru-book,body .eri-section.novel-cols,.ru-highlights{width:min(calc(100% - 40px),var(--series));padding:0!important;margin:36px auto 0}
+body .ru-book.novel-head{display:grid;grid-template-columns:19.3% minmax(0,1fr);gap:4%;position:relative;z-index:auto}
+body .ru-book .novel-head-cover{width:100%;margin:0}
+body .ru-book .novel-head-cover .eri-cover{aspect-ratio:2/3;width:100%;border:0;border-radius:8px;box-shadow:none}
+body .ru-book .novel-head-meta{display:flex;flex-direction:column;position:relative;padding:8px 0 0;text-align:left;min-width:0}
+body .ru-book .novel-title{font:800 clamp(23px,2.1vw,29px)/1.22 var(--sans);margin:0 102px 8px 0;letter-spacing:-.03em;overflow-wrap:anywhere}
+body .ru-book .novel-author{display:flex;align-items:center;gap:10px;font:700 14px var(--sans);margin:0 0 10px;color:var(--text)}
+body .ru-book .novel-author-link{color:#3673f6}
+.ru-icons{position:absolute;right:0;top:6px;display:flex;gap:10px}
+.ru-heart button span{display:none}
+.ru-icons>a,body .ru-icons .ru-heart button{display:grid;place-items:center;width:39px;height:39px;border:1px solid var(--text-2);border-radius:50%;padding:0;color:var(--text-2);font-size:19px;background:none}
+.ru-facts,.ru-numbers{display:flex;flex-wrap:wrap;gap:6px 21px;font-size:13px;font-weight:650}
+.ru-facts b{font-weight:500;margin-left:5px;color:var(--text-3)}
+body .ru-book .novel-eyebrow{order:1;gap:6px;margin:17px 0 20px}
+body .ru-book .novel-eyebrow a{background:var(--surface-2);color:var(--text-2);font:600 12px var(--sans);padding:4px 7px;border-radius:3px}
+body .ru-book .novel-syn-block{order:2;background:var(--surface-2);border:1px solid var(--border);padding:19px 24px;margin:0;border-radius:5px}
+.ru-numbers{margin-bottom:10px;color:var(--text-2)}
+.ru-numbers i{margin-right:4px}
+body .ru-book .novel-syn{font:500 15px/1.75 var(--sans);margin:0;max-height:8.75em}
+body .ru-book .novel-syn.open{max-height:none}
+body .ru-book .novel-actions-row{order:3;display:flex;flex-flow:row wrap;gap:10px;margin:22px 0 0!important}
+body .ru-book .novel-actions-row>a{min-height:50px;width:210px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:9px;font:750 14px var(--sans)}
+body .ru-book .novel-actions-row>a:first-child:not(.ru-discuss){background:#7135f5;color:white;border:0;box-shadow:none}
+.ru-discuss{border:1px solid #8161fb;background:linear-gradient(110deg,var(--accent-soft),var(--surface-2));color:var(--text)}
+.ru-highlights .novel-reviews-section{margin:0;padding:0;border:0}
+.ru-highlights .novel-reviews-track{display:flex;gap:14px;padding:0}
+.ru-highlights .novel-reviews-track>*{flex:0 0 calc(50% - 7px);max-width:none;min-width:0;border-radius:5px;background:var(--surface-2);border:1px solid var(--border);box-shadow:none}
+.ru-highlights .novel-review-empty{height:auto;min-height:88px;padding:12px;gap:7px;font:500 12px var(--sans)}
+.ru-highlights .novel-review-empty .novel-review-empty-btn{background:var(--text);color:var(--surface);font-size:12px;padding:5px 13px;border-radius:22px}
+.ru-highlights .novel-reviews-arrow{box-shadow:none;background:none;border:0}
+.ru-highlights .novel-reviews-slider:not(:has(.novel-reviews-track>:nth-child(3))) .novel-reviews-arrow{display:none}
+.ru-highlights .novel-reviews-title,.ru-chapters h2,body .novel-cols .novel-h2{font:800 21px/1.3 var(--sans);letter-spacing:-.03em;margin:0}
+body .eri-section.novel-cols{display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:24px;padding-bottom:50px!important}
+.novel-cols :is(#discussion,#ratings){scroll-margin-top:135px}
+.ru-chapters .novel-sect-head{border-bottom:2px solid var(--text);padding-bottom:12px;margin:0}
+.ru-chapters h2{margin-right:auto}
+.ru-order{font-size:13px;cursor:pointer}
+.ru-chapters .novel-sect-controls input{width:138px}
+.ru-chapters .ch-table{border:0;border-radius:0}
+.ru-chapters .ch-table-head{display:none}
+.ru-chapters.ru-desc :is(.ch-table,.ru-rows){display:flex;flex-direction:column-reverse}
+body .novel-cols .ru-chapters .ch-row{position:relative;grid-template-columns:1fr;gap:5px;padding:12px 14px 12px 20px;border-bottom:1px solid var(--border)}
+.ru-chapters .ch-row:before{content:'';position:absolute;inset:10px auto 10px 5px;width:4px;background:var(--surface-3)}
+.ru-chapters .ch-row:hover:before{background:var(--accent)}
+.ru-chapters .ch-title{font:700 15px/1.4 var(--sans);white-space:normal;overflow-wrap:anywhere}
+.ru-access{display:inline-block;font:700 10px var(--sans);padding:3px 6px;border-radius:3px;background:#11739a;color:white;vertical-align:middle;margin-right:6px}
+.ru-access.paid{background:#7135f5}
+.ru-chapters .ch-num{position:absolute;left:20px;bottom:12px;font:600 11px var(--sans);color:var(--text-muted)}
+.ru-chapters .ch-num:before{content:'EP.'}
+.ru-chapters .ch-meta{margin-left:50px;justify-content:start;font:500 12px var(--sans);min-height:16px;flex-wrap:wrap}
+body .novel-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+body .novel-side .side-card{background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:17px;box-shadow:none;margin:0}
+.ru-edition{order:2;font-size:13px}
+.ru-edition .eri-row{justify-content:space-between;margin-top:8px}
+.ru-edition .ru-share{margin-top:0!important}
+body:not(:has(#reader-scroll-area)) .eri-footer{background:#222;color:#ddd;--text:#fff;--text-2:#eee;--text-3:#bbb;--text-muted:#aaa;--border:#404040}
+@media(max-width:850px){
+ body .eri-section.novel-cols{grid-template-columns:minmax(0,1fr)}
+ body .novel-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .ru-book.novel-head{grid-template-columns:155px minmax(0,1fr);gap:20px}
+ body .ru-book .novel-actions-row>a{width:auto;flex:1}
+}
+@media(max-width:660px){
+ body .eri-section.ru-book,body .eri-section.novel-cols,.ru-highlights{width:calc(100% - 30px);margin-top:22px}
+ body .ru-book.novel-head{grid-template-columns:29% minmax(0,1fr);gap:10px 15px;align-items:start}
+ body .ru-book .novel-head-meta{display:contents}
+ body .ru-book .novel-head-cover{display:block;grid-column:1;grid-row:1/5}
+ body .ru-book .novel-title,body .ru-book .novel-author,body .ru-book .novel-eyebrow,.ru-facts{grid-column:2;grid-row:auto;margin:0;order:0}
+ body .ru-book .novel-title{font-size:19px;grid-row:1}
+ body .ru-book .novel-author{font-size:13px;grid-row:2}
+ .ru-facts{grid-row:3;gap:4px 10px;font-size:11px}
+ body .ru-book .novel-eyebrow{grid-row:4;gap:4px}
+ body .ru-book .novel-eyebrow a{font-size:10px}
+ body .ru-book .novel-syn-block{grid-column:1/-1;order:1;padding:13px}
+ .ru-numbers{font-size:11px;gap:6px 12px}
+ body .ru-book .novel-syn{font-size:14px}
+ body .ru-book .novel-actions-row{grid-column:1/-1;margin:0!important;grid-row:6;padding-right:48px;gap:6px}
+ body .ru-book .novel-actions-row>a{font-size:12px;padding:4px;min-height:44px;gap:5px}
+ .ru-icons{position:static;grid-column:1/-1;grid-row:6;justify-self:end;align-self:center;z-index:3}
+ .ru-icons>a{display:none}
+ .ru-highlights .novel-reviews-track>*{flex-basis:87%}
+ .ru-highlights .novel-reviews-title,.ru-chapters h2{font-size:18px}
+ .ru-chapters .novel-sect-controls input{width:110px}
+ body .novel-side{display:flex}
+}
+
+/* Continuous chapter canvas */
+#reader-scroll-area{min-height:100dvh;background:var(--paper-bg);color:var(--paper-text);--bar:60px}
+#reader-scroll-area .reader-shell{grid-template-columns:235px minmax(0,1fr);max-width:1120px;padding:calc(var(--bar) + 32px) 24px calc(var(--bar) + 55px)!important}
+#reader-scroll-area.reader-immersive-on .reader-shell{max-width:1080px!important}
+#reader-scroll-area .reader-shell .reader-paper-wrap{width:100%;margin-inline:auto;padding:0;min-width:0}
+#reader-scroll-area .reader-paper{background:none;border:none;box-shadow:none;padding:0;border-radius:0}
+#reader-scroll-area .reader-body{font-family:var(--sans);line-height:1.9;font-weight:500;letter-spacing:-.01em;text-align:left}
+#reader-scroll-area .reader-body p{margin:0 0 1.35em;text-indent:0}
+.ru-end{text-align:center;color:var(--text-faint);margin:38px 0}
+#reader-scroll-area .reader-react:not(:has(button)){display:none}
+#reader-scroll-area .reader-side{top:78px;border:1px solid var(--border);border-radius:8px}
+.ru-reader-head,.ru-reader-foot{position:fixed;inset:0 0 auto;z-index:61;background:var(--paper-bg);color:var(--paper-text);box-shadow:0 2px 6px #10141d24}
+.ru-reader-foot{inset:auto 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 7px #10141d20}
+.ru-bar{height:var(--bar);max-width:920px;margin:auto;padding:0 18px;display:flex;align-items:center;gap:12px}
+.ru-return,.ru-bar>button,.ru-bar .ru-heart button{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;background:none;color:inherit;padding:0;min-height:40px;min-width:32px;border:0;font-size:22px;box-shadow:none}
+.ru-return{margin-right:auto;min-width:0;justify-content:start}
+.ru-return svg{width:26px;flex-shrink:0}
+.ru-return h1{font:700 17px var(--sans);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ru-bar .ru-heart i{font-size:24px}
+.ru-reader-foot .ru-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.ru-reader-foot .ru-bar>*{display:flex;align-items:center;justify-content:center;flex-direction:row!important;gap:7px!important;font:600 14px var(--sans);color:inherit;min-width:0}
+.ru-reader-foot i{font-size:21px}
+.ru-bar [aria-disabled=true]{opacity:.32}
+.ru-bar :is(a,button):hover,.ru-settings button:hover{color:var(--accent)}
+.ru-settings{position:fixed;top:calc(var(--bar) + 9px);right:max(12px,calc(50vw - 445px));width:min(300px,92vw);z-index:65;padding:20px;box-shadow:0 8px 40px #16112626;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;max-height:calc(100dvh - 150px);overflow:auto}
+.ru-settings>button,.ru-settings>div{display:flex;align-items:center;justify-content:space-between;width:100%;gap:13px;border-bottom:1px solid var(--border);padding:12px 0;font-size:14px}
+.ru-settings button{cursor:pointer}
+.ru-settings span{margin-right:auto}
+.ru-settings b{color:var(--accent)}
+.ru-settings div button{background:var(--surface-2);border-radius:6px;padding:6px 9px}
+.ru-guide{position:fixed;bottom:calc(var(--bar) + 8px);left:calc(50% + 410px);width:118px;z-index:4;text-align:center}
+.ru-guide img{height:160px;width:auto;margin:auto}
+.ru-guide span{display:block;font:650 12px var(--sans);background:var(--accent-soft);color:var(--text);padding:12px 8px;border:1px solid #9973ef55;border-radius:16px 16px 3px 16px;box-shadow:0 6px 22px #7950f222;margin-bottom:8px}
+.ru-guide button{margin:0 0 8px 85px;border-radius:50%;width:24px;height:24px;background:#888;color:white;cursor:pointer}
+.ru-jump{position:fixed;left:50%;transform:translateX(-50%);z-index:5;width:37px;height:37px;border-radius:50%;background:color-mix(in srgb,var(--paper-text) 9%,var(--paper-bg));cursor:pointer;opacity:.72}
+.ru-jump:hover{opacity:1}
+.ru-jump.up{top:calc(var(--bar) + 10px)}
+.ru-jump.down{bottom:calc(var(--bar) + 12px + env(safe-area-inset-bottom))}
+#reader-scroll-area .reader-shell{padding-top:calc(var(--bar) + 62px)!important;padding-bottom:calc(var(--bar) + 70px)!important}
+#reader-progress-bar{height:4px!important;background:#b8b8b8!important}
+@media(max-width:1100px){.ru-guide,.ru-settings .ru-guide-switch{display:none}}
+@media(max-width:1024px){
+ #reader-scroll-area .reader-shell{grid-template-columns:1fr}
+ .ru-settings .ru-side-switch{display:none}
+}
+@media(max-width:640px){
+ #reader-scroll-area{--bar:54px}
+ #reader-scroll-area .reader-shell{padding-inline:19px!important;padding-top:calc(var(--bar) + 26px)!important}
+ .ru-bar{padding-inline:12px;gap:7px}
+ .ru-return h1{font-size:15px}
+ .ru-return svg{width:21px}
+ .ru-bar>button,.ru-bar .ru-heart i{font-size:19px}
+ .ru-reader-foot .ru-bar>*{flex-direction:column!important;font-size:10px;gap:3px!important;padding:0!important}
+ .ru-reader-foot .ru-bar{padding:0 3px}
+ .ru-reader-foot i{font-size:18px}
+ .ru-jump{display:none}
+ #reader-scroll-area .reader-body{line-height:1.8}
+}
+.novel-side .ru-publisher{order:-3}
+.novel-side .ru-other{order:-2}
+.novel-side .ru-related{order:-1}
+body .novel-side .side-h3{font:800 17px var(--sans);text-transform:none;letter-spacing:-.02em;color:var(--text)}
+.novel-side .ru-other .side-item{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;font-size:13px;padding:12px 0}
+.novel-side .ru-other .side-item .eri-cover{width:58px;aspect-ratio:2/3}
+.ru-other small{display:block;color:var(--text-muted);margin-top:7px}
+.ru-scrolled .ru-jump,.reader-v1:not(.reader-immersive-on) .ru-jump{left:auto;right:16px;transform:none}
+@media(min-width:641px){.ru-reader-foot .ru-bar>:last-child{flex-direction:row-reverse!important}}
+@media(max-width:1024px){.ru-jump{display:none}}
+@media(max-width:370px){.ru-chapters .novel-sect-controls{width:100%}.ru-chapters .novel-sect-controls input{width:100%;max-width:none!important}.ru-book .novel-actions-row i{display:none}}
+
+@media(max-width:640px){.ru-settings .ru-width{display:none}}
+body .ru-book .novel-eyebrow a:hover{color:var(--accent)}
+body .ru-book .novel-actions-row>a:hover{filter:brightness(.94)}
+body .ru-order{display:inline-flex;align-items:center;gap:6px}
+body .ru-return h1{font-size:16px}
+body .ru-bar .ru-heart button{background:transparent!important}
+body .ru-bar .ru-heart button .fa-solid{color:var(--err)}
+/* Toolbar icons follow the selected reading paper, including sepia. */
+.ru-reader-head .ru-heart .eri-btn .fa-regular{color:var(--paper-text)!important}
+.ru-reader-head .ru-heart .eri-btn .fa-solid{color:#eb527a!important}
+.ru-reader-foot .ru-bar button[wire\:click] .fa-regular{color:var(--paper-text)}
+.ru-reader-foot .ru-bar button[wire\:click] span{font:600 13px var(--sans)!important;color:var(--paper-text-2)}
+.ru-reader-foot .ru-bar [aria-disabled=true]{opacity:.52}
+.ru-reader-head .ru-bar button:focus-visible,.ru-reader-foot .ru-bar a:focus-visible{outline-offset:1px}
+@media(max-width:640px){
+ .ru-reader-foot .ru-bar button[wire\:click] span{font-size:10px!important}
+ .ru-reader-foot .ru-bar>*{min-height:44px}
+}

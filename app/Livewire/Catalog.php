@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Request;
 class Catalog extends Component {
     use WithPagination;
 
+    public $genre = '';
     public $search = '';
     public $selectedTags = [];
     public $status = '';
@@ -23,7 +24,7 @@ class Catalog extends Component {
     public $author = '';
     public $country = '';
 
-    protected $queryString = ['search', 'selectedTags', 'status', 'sort', 'year', 'author', 'country'];
+    protected $queryString = ['genre', 'search', 'selectedTags', 'status', 'sort', 'year', 'author', 'country'];
 
     public function mount() {
         if (request()->has('tags')) {
@@ -33,6 +34,7 @@ class Catalog extends Component {
 
     public function toggleFilters() { $this->showFilters = !$this->showFilters; }
     public function resetFilters() {
+        $this->genre = '';
         $this->search = '';
         $this->selectedTags = [];
         $this->status = '';
@@ -71,10 +73,18 @@ class Catalog extends Component {
             }
         }
 
+        if ($this->genre) {
+            $query->whereHas('genres', fn ($q) => $q->whereKey((int) $this->genre));
+        }
+
+
         if ($this->search) {
             $query->where(function($q) {
-                $q->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('author_name', 'like', '%' . $this->search . '%');
+                $q->whereLike('title', '%' . $this->search . '%')
+                  ->orWhereLike('author_name', '%' . $this->search . '%')
+                  ->orWhereLike('original_author', '%' . $this->search . '%')
+                  ->orWhereHas('publisher', fn ($p) => $p->whereLike('name', '%'.$this->search.'%'))
+                  ->orWhereHas('tags', fn ($t) => $t->whereLike('name', '%'.$this->search.'%'));
             });
         }
 
@@ -85,9 +95,14 @@ class Catalog extends Component {
         }
 
         if ($this->status) $query->where('status', $this->status);
-        if ($this->year) $query->whereYear('created_at', $this->year);
-        if ($this->author) $query->where('author_name', 'like', '%' . $this->author . '%');
+        if ($this->year) $query->where('release_year', (int) $this->year);
+        if ($this->country) $query->whereLike('country', '%'.$this->country.'%');
+        if ($this->author) {
+            $query->where(fn ($q) => $q->whereLike('author_name', '%'.$this->author.'%')
+                ->orWhereLike('original_author', '%'.$this->author.'%'));
+        }
 
+        $visibleNovels = clone $query;
         switch ($this->sort) {
             case 'popular': $query->orderBy('views', 'desc'); break;
             case 'rating': 
@@ -100,14 +115,16 @@ class Catalog extends Component {
 
         $promotedIds = NovelPromotion::active()
             ->where('type', 'catalog_top')
+            ->where('starts_at', '<=', now())
             ->pluck('novel_id');
 
         $promotedNovels = $promotedIds->isNotEmpty()
-            ? Novel::whereIn('id', $promotedIds)->where('is_published', true)->withCount('chapters')->get()
+            ? $visibleNovels->whereIn('id', $promotedIds)->withCount('chapters')->get()
             : collect();
 
         return view('livewire.catalog', [
-            'novels' => $query->withCount('chapters')->paginate(12),
+            'genres' => \App\Models\Genre::orderBy('name')->get(),
+            'novels' => $query->with(['tags', 'genres', 'publisher'])->withCount('chapters')->paginate(12),
             'tags' => Tag::all(),
             'promotedNovels' => $promotedNovels,
         ])->layout('layouts.app')->title('Каталог');

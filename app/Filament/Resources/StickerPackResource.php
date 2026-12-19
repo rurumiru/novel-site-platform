@@ -25,7 +25,7 @@ class StickerPackResource extends Resource
                     ->helperText('Используется в URL-параметрах. a-z, 0-9, -, _')
                     ->regex('/^[a-z0-9_\-]+$/'),
                 Forms\Components\FileUpload::make('cover_image')
-                    ->image()->disk('s3')->directory('stickers/covers')->visibility('public')
+                    ->image()->disk(config('filesystems.media'))->directory('stickers/covers')->visibility('public')
                     ->label('Обложка набора (необязательно)'),
                 Forms\Components\Toggle::make('is_active')->default(true)->label('Активен'),
                 Forms\Components\TextInput::make('sort_order')->numeric()->default(0)->label('Порядок'),
@@ -38,7 +38,7 @@ class StickerPackResource extends Resource
                         ->label('Загрузить стикеры')
                         ->multiple()
                         ->image()
-                        ->disk('s3')->directory('stickers/img')->visibility('public')
+                        ->disk(config('filesystems.media'))->directory('stickers/img')->visibility('public')
                         ->maxSize(2048)
                         ->helperText('PNG/WEBP, до 2 МБ. Quad-shape (квадратные) лучше всего.')
                         ->dehydrated(false)
@@ -67,7 +67,7 @@ class StickerPackResource extends Resource
     public static function table(Tables\Table $table): Tables\Table
     {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('cover_image')->disk('s3')->label('Обложка'),
+            Tables\Columns\ImageColumn::make('cover_image')->disk(config('filesystems.media'))->label('Обложка'),
             Tables\Columns\TextColumn::make('name')->label('Название')->searchable()->sortable(),
             Tables\Columns\TextColumn::make('slug')->label('Slug')->fontFamily('mono'),
             Tables\Columns\TextColumn::make('stickers_count')->counts('stickers')->label('Стикеров'),

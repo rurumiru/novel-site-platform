@@ -30,82 +30,10 @@
 
 @section('content')
 
-<section class="novel-banner {{ $novel->background_image ? 'has-bg' : 'cover-fallback' }}">
-    <div class="novel-banner-bg">
-        @if($bgUrl)
-            <img src="{{ $bgUrl }}" alt="" fetchpriority="high" loading="eager" decoding="async">
-        @endif
-    </div>
-    <div class="novel-banner-overlay"></div>
-</section>
-
-<section class="novel-head eri-section">
+<section class="novel-head eri-section ru-book">
     <div class="novel-head-cover">
         <x-eriiba.cover :novel="$novel" />
 
-        <div class="novel-actions-row" style="margin-top:16px;flex-direction:column;gap:8px;">
-            @if($novel->next_chapter_at && $novel->next_chapter_at->isFuture())
-                <x-chapter-countdown :date="$novel->next_chapter_at" />
-            @endif
-
-            @if($continueChapter)
-                <x-eriiba.btn variant="primary" block :href="route('novel.read', [$novel->id, $continueChapter->id])"
-                              icon="{{ $lastReadCh ? 'play' : 'book-open' }}">
-                    {{ $lastReadCh ? 'Продолжить' : 'Начать читать' }}
-                </x-eriiba.btn>
-            @endif
-
-            @livewire('favorite-button', ['novel' => $novel])
-
-            @auth
-                @if($novel->publisher && $novel->publisher->id !== Auth::id())
-                    <x-eriiba.btn block :href="route('messages', ['user' => $novel->publisher->id])" icon="message">
-                        Написать издателю
-                    </x-eriiba.btn>
-                @endif
-            @endauth
-        </div>
-
-        <div class="eri-row" style="justify-content:center;gap:24px;margin-top:14px;font-size:13px;color:var(--text-3);">
-            <span class="eri-stat" title="В избранном"><i class="fa-solid fa-heart" style="color:var(--err);"></i> {{ number_format($favoritesCount) }}</span>
-            <span class="eri-stat" title="Лайков на главах"><i class="fa-solid fa-thumbs-up" style="color:var(--accent);"></i> {{ number_format($totalLikes) }}</span>
-        </div>
-
-        <div style="margin-top:18px;">
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;text-align:center;">Поделиться</div>
-            <x-share-buttons :url="route('novel.show', $novel->id)" :title="$novel->title" class="eri-row" style="justify-content:center;" />
-        </div>
-
-        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:grid;gap:8px;font-size:12px;">
-            @if($novel->release_year)
-                <div class="eri-row" style="justify-content:space-between;">
-                    <span class="eri-text-3">Год</span>
-                    <span style="font-weight:600;color:var(--text-2);">{{ $novel->release_year }}</span>
-                </div>
-            @endif
-            <div class="eri-row" style="justify-content:space-between;">
-                <span class="eri-text-3">Опубликовал</span>
-                <a href="{{ route('users.show', $novel->publisher?->id ?? 1) }}" wire:navigate
-                   style="color:var(--accent);font-weight:600;text-decoration:none;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                    {{ $novel->publisher?->name ?? 'Система' }}
-                </a>
-            </div>
-            @if($novel->original_author)
-                <div class="eri-row" style="justify-content:space-between;">
-                    <span class="eri-text-3">Оригинал</span>
-                    <span style="font-weight:600;color:var(--text-2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $novel->original_author }}</span>
-                </div>
-            @endif
-            @if($novel->original_source)
-                <div class="eri-row" style="justify-content:space-between;">
-                    <span class="eri-text-3">Источник</span>
-                    <a href="{{ $novel->original_source }}" target="_blank" rel="noopener"
-                       style="color:var(--accent);font-weight:600;text-decoration:none;">
-                        Ссылка <i class="fa-solid fa-external-link-alt" style="font-size:9px;"></i>
-                    </a>
-                </div>
-            @endif
-        </div>
     </div>
 
     <div class="novel-head-meta">
@@ -131,9 +59,25 @@
                 return null;
             };
         @endphp
+        <div class="ru-icons">
+            <div class="ru-heart">@livewire('favorite-button', ['novel' => $novel])</div>
+            <a href="#discussion" aria-label="Обсуждение книги"><i class="fa-regular fa-comment"></i></a>
+        </div>
+        <h1 class="display novel-title">{{ $novel->title }}</h1>
+
+        <div class="novel-author">
+            <b>Автор</b>
+            <a href="{{ route('users.show', $novel->publisher?->id ?? 1) }}" class="novel-author-link" wire:navigate>{{ $novel->publisher?->name ?? 'Система' }}</a>
+        </div>
+
+        <div class="ru-facts">
+            <span>Просмотры <b>{{ number_format($stats['total']) }}</b></span>
+            <span>Лайки <b>{{ number_format($totalLikes) }}</b></span>
+            <a href="#ratings">Рейтинг <b>{{ $ratingsCount ? number_format($avgRating, 1) : '—' }}</b></a>
+        </div>
         <div class="novel-eyebrow">
             @foreach($novel->genres as $genre)
-                <x-eriiba.chip :variant="$resolveVariant($genre->name)" :href="route('catalog', ['genre' => $genre->id])">{{ $genre->name }}</x-eriiba.chip>
+                <x-eriiba.chip :variant="$resolveVariant($genre->name)" :href="route('catalog', ['genre' => $genre->id])">#{{ $genre->name }}</x-eriiba.chip>
             @endforeach
             @foreach($novel->tags as $tag)
                 <x-eriiba.chip :href="route('catalog', ['tags' => $tag->id])">#{{ $tag->name }}</x-eriiba.chip>
@@ -142,37 +86,16 @@
             <span class="novel-status" style="color: {{ $st['color'] }};">● {{ $st['label'] }}</span>
         </div>
 
-        <h1 class="display novel-title">{{ $novel->title }}</h1>
-
-        <div class="novel-author">
-            <span>от</span>
-            <a href="{{ route('users.show', $novel->publisher?->id ?? 1) }}" class="novel-author-link" wire:navigate>{{ $novel->publisher?->name ?? 'Система' }}</a>
-        </div>
-
-        <div class="novel-rating-row">
-            <div class="novel-rating-num display">{{ number_format($avgRating, 1) }}</div>
-            <div class="novel-rating-stars">
-                <x-eriiba.stars :value="$avgRating" :size="18" />
-                <div class="novel-rating-count">{{ number_format($ratingsCount) }} {{ \Illuminate\Support\Str::plural('оценка', $ratingsCount) }}</div>
+        <div class="novel-syn-block" x-data="{ open: false, clipped: false, measure(){ this.clipped = this.$refs.syn.scrollHeight > this.$refs.syn.clientHeight + 1 } }" x-init="$nextTick(()=>measure())" @resize.window.debounce="if(!open) measure()">
+            <div class="ru-numbers">
+                <span><i class="fa-regular fa-heart"></i> В избранном {{ $favoritesCount }}</span>
+                <span><i class="fa-solid fa-book-open"></i> Главы {{ $publishedCount }}</span>
+                @if($lastPublished)<span><i class="fa-regular fa-clock"></i> {{ $lastPublished->format('d.m.Y') }}</span>@endif
             </div>
-        </div>
-
-        <div class="novel-stats">
-            <div><strong>{{ $publishedCount }}</strong><span>глав</span></div>
-            <div><strong>{{ $totalWords > 1000 ? round($totalWords/1000) . 'K' : $totalWords }}</strong><span>слов</span></div>
-            <div><strong>{{ number_format($favoritesCount) }}</strong><span>читают</span></div>
-            <div><strong>{{ number_format($stats['total']) }}</strong><span>прочтений</span></div>
-            @if($lastPublished)
-                <div><strong>{{ $lastPublished->diffForHumans(null, true) }}</strong><span>назад обновл.</span></div>
-            @endif
-        </div>
-
-        <div class="novel-syn-block" x-data="{ open: false }">
-            <h2 class="display novel-h2" style="font-size:22px; margin-top:28px; margin-bottom:14px;">Синопсис</h2>
-            <div class="novel-syn eriiba-serif" :class="{ 'open': open }">
+            <div class="novel-syn eriiba-serif" x-ref="syn" :class="{ 'open': open, 'clipped': clipped }">
                 {!! \App\Services\ContentRenderer::toHtml($novel->description ?? '') !!}
             </div>
-            <button class="eri-btn ghost sm" @click="open = !open" style="margin-top:8px;">
+            <button x-cloak x-show="clipped" class="eri-btn ghost sm" @click="open = !open" style="margin-top:8px;">
                 <span x-text="open ? 'Свернуть ↑' : 'Читать дальше ↓'"></span>
             </button>
 
@@ -181,6 +104,20 @@
             @endif
         </div>
 
+        <div class="novel-actions-row">
+            @if($novel->next_chapter_at && $novel->next_chapter_at->isFuture())
+                <x-chapter-countdown :date="$novel->next_chapter_at" />
+            @endif
+
+            @if($continueChapter)
+                <x-eriiba.btn variant="primary" :href="route('novel.read', [$novel->id, $continueChapter->id])"
+                              icon="{{ $lastReadCh ? 'play' : 'book-open' }}">
+                    {{ $lastReadCh ? 'Продолжить' : 'Начать читать' }}
+                </x-eriiba.btn>
+            @endif
+
+            <a class="ru-discuss" href="#discussion"><i class="fa-regular fa-comments"></i> Обсудить книгу</a>
+        </div>
     </div>
 </section>
 
@@ -195,19 +132,96 @@
         : collect();
 @endphp
 
+<section class="ru-highlights">
+            @if(\Illuminate\Support\Facades\Route::has('reviews.index') && \Illuminate\Support\Facades\Route::has('reviews.show'))
+            <div class="novel-reviews-section" x-data="{
+                    scrollBy(dir){
+                        const t = $refs.track; if(!t) return;
+                        const step = t.clientWidth * 0.85;
+                        t.scrollBy({ left: dir * step, behavior: 'smooth' });
+                    }
+                }">
+                <div class="novel-reviews-head">
+                    <h3 class="novel-reviews-title">Лучшие обзоры</h3>
+                    <a href="{{ route('reviews.index') }}?novel={{ $novel->id }}" wire:navigate class="novel-reviews-more">
+                        Все обзоры <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+                    </a>
+                </div>
+
+                <div class="novel-reviews-slider">
+                    <button type="button" class="novel-reviews-arrow left" @click="scrollBy(-1)" aria-label="Назад">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+
+                    <div class="novel-reviews-track" x-ref="track">
+                        @foreach($novelReviews as $r)
+                            @php $bodyText = trim(strip_tags($r->body)); $bodyShort = \Illuminate\Support\Str::words($bodyText, 22, '…'); @endphp
+                            <a href="{{ route('reviews.show', $r->id) }}" wire:navigate class="novel-review-card">
+                                <div class="novel-review-head">
+                                    @if($r->user?->avatar_url)
+                                        <img src="{{ $r->user->avatar_url }}" alt="" class="novel-review-avatar">
+                                    @else
+                                        <span class="novel-review-avatar novel-review-avatar-text">{{ mb_strtoupper(mb_substr($r->user?->name ?? '?', 0, 1)) }}</span>
+                                    @endif
+                                    <div class="novel-review-meta-head">
+                                        <div class="novel-review-author">{{ $r->user?->name ?? '—' }}</div>
+                                        <div class="novel-review-cat">[{{ $r->category_label }}]</div>
+                                    </div>
+                                </div>
+                                <div class="novel-review-title">«{{ $r->title }}»</div>
+                                @if($bodyShort)<div class="novel-review-body">{{ $bodyShort }}</div>@endif
+                                <div class="novel-review-stats">
+                                    <span><i class="fa-regular fa-thumbs-up"></i> {{ $r->recommends_count }}</span>
+                                    <span><i class="fa-regular fa-eye"></i> {{ $r->views_count }}</span>
+                                    <span>·</span>
+                                    <span>{{ $r->created_at->diffForHumans() }}</span>
+                                </div>
+                            </a>
+                        @endforeach
+
+                        @php $emptySlots = max(0, 2 - $novelReviews->count()); @endphp
+                        @for($i = 0; $i < $emptySlots; $i++)
+                            <div class="novel-review-empty">
+                                <span>{{ $novelReviews->isEmpty() && $i === 0 ? 'Ещё нет обзоров. Будьте первым!' : 'Напишите свой обзор' }}</span>
+                                @auth
+                                    @if(\Illuminate\Support\Facades\Route::has('reviews.create'))
+                                        <a href="{{ route('reviews.create') }}?novel_id={{ $novel->id }}" wire:navigate class="novel-review-empty-btn">
+                                            <i class="fa-solid fa-pen"></i> Написать обзор
+                                        </a>
+                                    @endif
+                                @else
+                                    <a href="{{ route('login') }}" wire:navigate class="novel-review-empty-btn">
+                                        <i class="fa-solid fa-pen"></i> Войти и написать
+                                    </a>
+                                @endauth
+                            </div>
+                        @endfor
+                    </div>
+
+                    <button type="button" class="novel-reviews-arrow right" @click="scrollBy(1)" aria-label="Далее">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            @endif
+
+</section>
 <section class="eri-section novel-cols">
     <div class="novel-main">
-
-        <div class="novel-sect" x-data="{ q: '' }">
+        <div class="novel-sect ru-chapters" x-data="{ q: '', reverse: false }" :class="{ 'ru-desc': reverse }">
             <div class="novel-sect-head">
-                <h2 class="display novel-h2">Оглавление</h2>
+                <h2>Список глав</h2>
+                <button type="button" class="ru-order" @click="reverse=!reverse" :aria-pressed="reverse">
+                    <i class="fa-solid fa-arrow-down-wide-short"></i> <span x-text="reverse ? 'Сначала новые' : 'С начала'">С начала</span>
+                </button>
                 <div class="novel-sect-controls">
-                    <input type="search" class="eri-input" x-model="q" placeholder="⌕ Поиск глав" style="max-width:240px;font-size:13px;padding:7px 12px;border-radius:var(--r-pill);">
+                    <input type="search" class="eri-input" x-model="q" aria-label="Поиск глав" placeholder="Поиск глав" style="max-width:240px;font-size:13px;padding:7px 12px;border-radius:var(--r-pill);">
                 </div>
             </div>
 
             @php $chapterIndex = 0; @endphp
-            <div class="ch-table">
+            <p x-cloak x-show="q.trim() && !Array.from($refs.contents.querySelectorAll('[data-name]')).some(el => el.dataset.name.toLowerCase().includes(q.trim().toLowerCase()))">Глав с таким названием нет.</p>
+            <div class="ch-table" x-ref="contents">
                 <div class="ch-table-head">
                     <span>№</span>
                     <span>Название</span>
@@ -229,17 +243,17 @@
                                 <span style="font-family:var(--mono);font-size:11px;color:var(--text-muted);font-weight:500;letter-spacing:0.04em;">{{ $volume->chapters->count() }} гл.</span>
                             </span>
                         </button>
-                        <div x-show="open" x-collapse>
+                        <div class="ru-rows" x-show="open || q.trim()" x-collapse>
                     @foreach($volume->chapters as $chapter)
                         @php
                             $chapterIndex++;
                             $volChapterIdx++;
                             $hidden  = !empty($guestLimitEnabled) && $chapterIndex > $guestChapterLimit;
                             $words   = (int) round(mb_strlen(strip_tags($chapter->content ?? '')) / 5.5);
-                            $when    = ($chapter->published_at ?? $chapter->created_at)?->diffForHumans(null, true, true);
+                            $when    = ($chapter->published_at ?? $chapter->created_at)?->format('d.m.y');
                         @endphp
                         @if($hidden)
-                            <div class="ch-row" style="opacity:0.5;cursor:not-allowed;" x-show="q === '' || '{{ \Illuminate\Support\Str::lower(addslashes($chapter->title)) }}'.includes(q.toLowerCase())">
+                            <div class="ch-row" style="opacity:0.5;cursor:not-allowed;" data-name="{{ $chapter->title }}" x-show="$el.dataset.name.toLowerCase().includes(q.trim().toLowerCase())">
                                 <div class="ch-num">{{ $volChapterIdx }}</div>
                                 <div class="ch-title"><i class="fa-solid fa-eye-slash" style="margin-right:6px;color:var(--text-muted);"></i>{{ $chapter->title }}</div>
                                 <div class="ch-meta"><span class="ch-lock">только для зарегистрированных</span></div>
@@ -256,9 +270,10 @@
                             @endphp
                             <a href="{{ route('novel.read', [$novel->id, $chapter->id]) }}" wire:navigate
                                class="ch-row {{ $hl ? 'hl hl-' . $hl : '' }}"
-                               x-show="q === '' || '{{ \Illuminate\Support\Str::lower(addslashes($chapter->title)) }}'.includes(q.toLowerCase())">
+                               data-name="{{ $chapter->title }}" x-show="$el.dataset.name.toLowerCase().includes(q.trim().toLowerCase())">
                                 <div class="ch-num">{{ $volChapterIdx }}</div>
                                 <div class="ch-title">
+                                    <small class="ru-access {{ $chapter->is_locked ? 'paid' : '' }}">{{ $chapter->is_locked ? 'Премиум' : 'Бесплатно' }}</small>
                                     {{ $chapter->title }}
                                     @if($hl && isset($hlLabels[$hl]))
                                         <span class="ch-hl-badge hl-{{ $hl }}" style="margin-left:8px;">{{ $hlLabels[$hl] }}</span>
@@ -268,7 +283,7 @@
                                     @if($words > 0)<span>{{ number_format($words) }} сл</span><span>·</span>@endif
                                     @if($when)<span>{{ $when }}</span>@endif
                                     @if($chapter->is_locked)
-                                        <span class="ch-lock"><i class="fa-solid fa-lock" style="font-size:9px;margin-right:3px;"></i>Premium</span>
+                                        <i class="fa-solid fa-lock" aria-label="Закрытая глава"></i>
                                         @if(($chapter->price ?? 0) > 0)
                                             <span class="ch-price"><i class="fa-solid fa-ruble-sign" style="font-size:9px;margin-right:3px;"></i>{{ $chapter->price }} ₽</span>
                                         @endif
@@ -297,7 +312,7 @@
                                 </span>
                             </button>
                         @endif
-                        <div x-show="open" x-collapse>
+                        <div class="ru-rows" x-show="open || q.trim()" x-collapse>
                     @php $noVolIdx = 0; @endphp
                     @foreach($chaptersWithoutVolume as $chapter)
                         @php
@@ -305,10 +320,10 @@
                             $noVolIdx++;
                             $hidden = !empty($guestLimitEnabled) && $chapterIndex > $guestChapterLimit;
                             $words  = (int) round(mb_strlen(strip_tags($chapter->content ?? '')) / 5.5);
-                            $when   = ($chapter->published_at ?? $chapter->created_at)?->diffForHumans(null, true, true);
+                            $when   = ($chapter->published_at ?? $chapter->created_at)?->format('d.m.y');
                         @endphp
                         @if($hidden)
-                            <div class="ch-row" style="opacity:0.5;cursor:not-allowed;" x-show="q === '' || '{{ \Illuminate\Support\Str::lower(addslashes($chapter->title)) }}'.includes(q.toLowerCase())">
+                            <div class="ch-row" style="opacity:0.5;cursor:not-allowed;" data-name="{{ $chapter->title }}" x-show="$el.dataset.name.toLowerCase().includes(q.trim().toLowerCase())">
                                 <div class="ch-num">{{ $noVolIdx }}</div>
                                 <div class="ch-title"><i class="fa-solid fa-eye-slash" style="margin-right:6px;color:var(--text-muted);"></i>{{ $chapter->title }}</div>
                                 <div class="ch-meta"><span class="ch-lock">только для зарегистрированных</span></div>
@@ -325,9 +340,10 @@
                             @endphp
                             <a href="{{ route('novel.read', [$novel->id, $chapter->id]) }}" wire:navigate
                                class="ch-row {{ $hl ? 'hl hl-' . $hl : '' }}"
-                               x-show="q === '' || '{{ \Illuminate\Support\Str::lower(addslashes($chapter->title)) }}'.includes(q.toLowerCase())">
+                               data-name="{{ $chapter->title }}" x-show="$el.dataset.name.toLowerCase().includes(q.trim().toLowerCase())">
                                 <div class="ch-num">{{ $noVolIdx }}</div>
                                 <div class="ch-title">
+                                    <small class="ru-access {{ $chapter->is_locked ? 'paid' : '' }}">{{ $chapter->is_locked ? 'Премиум' : 'Бесплатно' }}</small>
                                     {{ $chapter->title }}
                                     @if($hl && isset($hlLabels[$hl]))
                                         <span class="ch-hl-badge hl-{{ $hl }}" style="margin-left:8px;">{{ $hlLabels[$hl] }}</span>
@@ -337,7 +353,7 @@
                                     @if($words > 0)<span>{{ number_format($words) }} сл</span><span>·</span>@endif
                                     @if($when)<span>{{ $when }}</span>@endif
                                     @if($chapter->is_locked)
-                                        <span class="ch-lock"><i class="fa-solid fa-lock" style="font-size:9px;margin-right:3px;"></i>Premium</span>
+                                        <i class="fa-solid fa-lock" aria-label="Закрытая глава"></i>
                                         @if(($chapter->price ?? 0) > 0)
                                             <span class="ch-price"><i class="fa-solid fa-ruble-sign" style="font-size:9px;margin-right:3px;"></i>{{ $chapter->price }} ₽</span>
                                         @endif
@@ -379,7 +395,7 @@
             </div>
         @endif
 
-        <div class="novel-sect">
+        <div class="novel-sect" id="ratings">
             <div class="novel-sect-head">
                 <h2 class="display novel-h2">Отзывы и оценки</h2>
             </div>
@@ -388,7 +404,7 @@
                 <div class="rating-summary-num">
                     <div class="display rating-big">{{ number_format($avgRating, 1) }}</div>
                     <x-eriiba.stars :value="$avgRating" :size="18" />
-                    <div class="rating-summary-count">из {{ number_format($ratingsCount) }} {{ \Illuminate\Support\Str::plural('оценка', $ratingsCount) }}</div>
+                    <div class="rating-summary-count">Оценок: {{ number_format($ratingsCount) }}</div>
                 </div>
                 <div class="rating-summary-bars">
                     
@@ -403,78 +419,8 @@
                 </div>
             </div>
 
-            @if(\Illuminate\Support\Facades\Route::has('reviews.index') && \Illuminate\Support\Facades\Route::has('reviews.show'))
-            <div class="novel-reviews-section" x-data="{
-                    scrollBy(dir){
-                        const t = $refs.track; if(!t) return;
-                        const step = t.clientWidth * 0.85;
-                        t.scrollBy({ left: dir * step, behavior: 'smooth' });
-                    }
-                }">
-                <div class="novel-reviews-head">
-                    <h3 class="novel-reviews-title">Обзоры читателей</h3>
-                    <a href="{{ route('reviews.index') }}?novel={{ $novel->id }}" wire:navigate class="novel-reviews-more">
-                        Все обзоры <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
-                    </a>
-                </div>
-
-                <div class="novel-reviews-slider">
-                    <button type="button" class="novel-reviews-arrow left" @click="scrollBy(-1)" aria-label="Назад">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </button>
-
-                    <div class="novel-reviews-track" x-ref="track">
-                        @foreach($novelReviews as $r)
-                            @php $bodyText = trim(strip_tags($r->body)); $bodyShort = \Illuminate\Support\Str::words($bodyText, 22, '…'); @endphp
-                            <a href="{{ route('reviews.show', $r->id) }}" wire:navigate class="novel-review-card">
-                                <div class="novel-review-head">
-                                    @if($r->user?->avatar_url)
-                                        <img src="{{ $r->user->avatar_url }}" alt="" class="novel-review-avatar">
-                                    @else
-                                        <span class="novel-review-avatar novel-review-avatar-text">{{ mb_strtoupper(mb_substr($r->user?->name ?? '?', 0, 1)) }}</span>
-                                    @endif
-                                    <div class="novel-review-meta-head">
-                                        <div class="novel-review-author">{{ $r->user?->name ?? '—' }}</div>
-                                        <div class="novel-review-cat">[{{ $r->category_label }}]</div>
-                                    </div>
-                                </div>
-                                <div class="novel-review-title">«{{ $r->title }}»</div>
-                                @if($bodyShort)<div class="novel-review-body">{{ $bodyShort }}</div>@endif
-                                <div class="novel-review-stats">
-                                    <span><i class="fa-regular fa-thumbs-up"></i> {{ $r->recommends_count }}</span>
-                                    <span><i class="fa-regular fa-eye"></i> {{ $r->views_count }}</span>
-                                    <span>·</span>
-                                    <span>{{ $r->created_at->diffForHumans() }}</span>
-                                </div>
-                            </a>
-                        @endforeach
-
-                        @php $emptySlots = max(0, 3 - $novelReviews->count()); @endphp
-                        @for($i = 0; $i < $emptySlots; $i++)
-                            <div class="novel-review-empty">
-                                <span>{{ $novelReviews->isEmpty() && $i === 0 ? 'Ещё нет обзоров. Будьте первым!' : 'Напишите свой обзор' }}</span>
-                                @auth
-                                    @if(\Illuminate\Support\Facades\Route::has('reviews.create'))
-                                        <a href="{{ route('reviews.create') }}?novel_id={{ $novel->id }}" wire:navigate class="novel-review-empty-btn">
-                                            <i class="fa-solid fa-pen"></i> Написать обзор
-                                        </a>
-                                    @endif
-                                @else
-                                    <a href="{{ route('login') }}" wire:navigate class="novel-review-empty-btn">
-                                        <i class="fa-solid fa-pen"></i> Войти и написать
-                                    </a>
-                                @endauth
-                            </div>
-                        @endfor
-                    </div>
-
-                    <button type="button" class="novel-reviews-arrow right" @click="scrollBy(1)" aria-label="Далее">
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </button>
-                </div>
-            </div>
-            @endif
-
+        </div>
+        <div class="novel-sect" id="discussion">
             <div x-data="{ tab: 'discussion' }">
                 <div class="eri-tabs">
                     <button class="eri-tab" :class="tab === 'discussion' ? 'on' : ''" @click="tab = 'discussion'">
@@ -533,7 +479,46 @@
     </div>
 
     <aside class="novel-side">
-        <div class="side-card">
+        <section class="side-card ru-edition">
+        <div class="ru-share">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;text-align:center;">Поделиться</div>
+            <x-share-buttons :url="route('novel.show', $novel->id)" :title="$novel->title" class="eri-row" style="justify-content:center;" />
+        </div>
+
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:grid;gap:8px;font-size:12px;">
+            @if($novel->release_year)
+                <div class="eri-row" style="justify-content:space-between;">
+                    <span class="eri-text-3">Год</span>
+                    <span style="font-weight:600;color:var(--text-2);">{{ $novel->release_year }}</span>
+                </div>
+            @endif
+            <div class="eri-row" style="justify-content:space-between;">
+                <span class="eri-text-3">Опубликовал</span>
+                <a href="{{ route('users.show', $novel->publisher?->id ?? 1) }}" wire:navigate
+                   style="color:var(--accent);font-weight:600;text-decoration:none;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    {{ $novel->publisher?->name ?? 'Система' }}
+                </a>
+            </div>
+            @if($novel->original_author)
+                <div class="eri-row" style="justify-content:space-between;">
+                    <span class="eri-text-3">Оригинал</span>
+                    <span style="font-weight:600;color:var(--text-2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $novel->original_author }}</span>
+                </div>
+            @endif
+            @if($novel->original_source)
+                <div class="eri-row" style="justify-content:space-between;">
+                    <span class="eri-text-3">Источник</span>
+                    <a href="{{ $novel->original_source }}" target="_blank" rel="noopener"
+                       style="color:var(--accent);font-weight:600;text-decoration:none;">
+                        Ссылка <i class="fa-solid fa-external-link-alt" style="font-size:9px;"></i>
+                    </a>
+                </div>
+            @endif
+        </div>
+            <div class="eri-row"><span>Слов</span><strong>{{ number_format($totalWords, 0, '.', ' ') }}</strong></div>
+            @if($lastPublished)<div class="eri-row"><span>Обновлено</span><time>{{ $lastPublished->format('d.m.Y') }}</time></div>@endif
+        </section>
+        <div class="side-card ru-publisher">
             <h3 class="side-h3">Об авторе</h3>
             <div class="author-card">
                 <div class="av">
@@ -547,7 +532,7 @@
                     <div class="author-name display">{{ $novel->publisher?->name ?? 'Система' }}</div>
                     <div class="author-meta">
                         @if($novel->publisher)
-                            {{ $novel->publisher->novels()->count() }} {{ \Illuminate\Support\Str::plural('новелла', $novel->publisher->novels()->count()) }}
+                            Книг: {{ $novel->publisher->novels()->where('is_published', true)->count() }}
                         @endif
                     </div>
                 </div>
@@ -680,6 +665,7 @@
             if (!empty($genreIds)) {
                 $similar = \App\Models\Novel::where('id', '!=', $novel->id)
                     ->where('is_published', true)
+                    ->when(\App\Services\GeoService::isRu(request()->ip()), fn($q) => $q->where('is_restricted', false))
                     ->when($isGuestSim,    fn($q) => $q->where('hide_from_guests', false))
                     ->when($hideAdultSim,  fn($q) => $q->where('is_adult', false))
                     ->whereHas('genres', fn($q) => $q->whereIn('genres.id', $genreIds))
@@ -692,6 +678,7 @@
                 $more = \App\Models\Novel::where('id', '!=', $novel->id)
                     ->whereNotIn('id', $similar->pluck('id'))
                     ->where('is_published', true)
+                    ->when(\App\Services\GeoService::isRu(request()->ip()), fn($q) => $q->where('is_restricted', false))
                     ->when($isGuestSim,    fn($q) => $q->where('hide_from_guests', false))
                     ->when($hideAdultSim,  fn($q) => $q->where('is_adult', false))
                     ->whereHas('tags', fn($q) => $q->whereIn('tags.id', $tagIds))
@@ -703,6 +690,7 @@
                 $more = \App\Models\Novel::where('id', '!=', $novel->id)
                     ->whereNotIn('id', $similar->pluck('id'))
                     ->where('is_published', true)
+                    ->when(\App\Services\GeoService::isRu(request()->ip()), fn($q) => $q->where('is_restricted', false))
                     ->when($isGuestSim,    fn($q) => $q->where('hide_from_guests', false))
                     ->when($hideAdultSim,  fn($q) => $q->where('is_adult', false))
                     ->orderByDesc('views')
@@ -710,8 +698,29 @@
                 $similar = $similar->concat($more);
             }
         @endphp
+        @php
+            $otherBooks = $novel->publisher?->novels()
+                ->where('is_published', true)->whereKeyNot($novel->id)
+                ->when($isGuestSim, fn($q) => $q->where('hide_from_guests', false))
+                ->when($hideAdultSim, fn($q) => $q->where('is_adult', false))
+                ->when(\App\Services\GeoService::isRu(request()->ip()), fn($q) => $q->where('is_restricted', false))
+                ->with('genres')
+                ->orderByDesc('views')->orderBy('id')->limit(3)->get() ?? collect();
+            $similar = $similar->whereNotIn('id', $otherBooks->pluck('id')->all());
+        @endphp
+        @if($otherBooks->isNotEmpty())
+            <div class="side-card ru-other">
+                <h3 class="side-h3">Другие книги автора</h3>
+                @foreach($otherBooks as $other)
+                    <a href="{{ route('novel.show', $other->id) }}" wire:navigate class="side-item">
+                        <x-eriiba.cover :novel="$other" />
+                        <div><strong>{{ $other->title }}</strong><small>{{ $other->genres->pluck('name')->join(' · ') }}</small></div>
+                    </a>
+                @endforeach
+            </div>
+        @endif
         @if($similar->isNotEmpty())
-            <div class="side-card">
+            <div class="side-card ru-related">
                 <h3 class="side-h3"><i class="fa-solid fa-sparkles" style="margin-right:6px;color:var(--accent);"></i>Похожие истории</h3>
                 <div class="side-list">
                     @foreach($similar as $sim)

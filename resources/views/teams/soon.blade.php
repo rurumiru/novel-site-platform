@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Команды переводчиков — eriiba')
+@section('title', 'Команды переводчиков — ' . \App\Models\Setting::retrieve('site_name', 'Rurumi'))
 @section('meta_description', 'Экосистема для команд переводчиков: гибкие роли, прозрачные доли дохода, инструменты совместной работы и аналитика.')
 
 @section('content')

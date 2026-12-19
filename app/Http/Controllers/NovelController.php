@@ -139,18 +139,28 @@ class NovelController extends Controller {
         }
         $featuredNovels = $featuredNovels->values();
 
-        return view('welcome', compact('banners', 'blocks', 'featuredNovels'));
+        $latest = $this->chapterFeed($isRu)->limit(48)->get();
+        return view('welcome', compact('latest', 'banners', 'blocks', 'featuredNovels'));
     }
     
-    public function updates(Request $request) {
-        $isRu = GeoService::isRu($request->ip());
-        $chapters = Chapter::published()
-            ->whereHas('novel', function($q) use ($isRu) { $q->where('is_published', true)->when($isRu, fn($sq) => $sq->where('is_restricted', false)); })
-            ->with([
-                'novel' => fn($q) => $q->withCount(['chapters' => fn($cq) => $cq->where('is_published', true)])->with('publisher:id,name'),
-            ])
+    private function chapterFeed(bool $isRu)
+    {
+        $guest = auth()->guest();
+        $hideAdult = $guest && filter_var(\App\Models\Setting::retrieve('hide_adult_for_guests', '1'), FILTER_VALIDATE_BOOLEAN);
+
+        return Chapter::published()
+            ->select(['id','novel_id','title','is_locked','published_at','created_at'])
+            ->whereHas('novel', fn($q) => $q->where('is_published', true)
+                ->when($guest, fn($n) => $n->where('hide_from_guests', false))
+                ->when($hideAdult, fn($n) => $n->where('is_adult', false))
+                ->when($isRu, fn($n) => $n->where('is_restricted', false)))
+            ->with('novel:id,title,cover_image')
             ->orderByRaw('COALESCE(published_at, created_at) DESC')
-            ->paginate(30);
+            ->orderByDesc('id');
+    }
+
+    public function updates(Request $request) {
+        $chapters = $this->chapterFeed(GeoService::isRu($request->ip()))->paginate(50);
         return view('updates.index', compact('chapters'));
     }
     public function show(Request $request, $id) {

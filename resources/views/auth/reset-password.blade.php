@@ -4,7 +4,7 @@
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-eyebrow">Eriiba · Новый пароль</div>
+        <div class="auth-eyebrow">Rurumi · Новый пароль</div>
         <h1 class="auth-h">Задайте новый пароль</h1>
         <p class="auth-sub">Придумайте пароль, который вы ещё не использовали.</p>
 
@@ -21,15 +21,15 @@
 
             <div class="field">
                 <label class="eri-label" for="password">Новый пароль</label>
-                <input id="password" type="password" name="password" required autocomplete="new-password" minlength="6"
-                       placeholder="минимум 6 символов" class="eri-input">
+                <input id="password" type="password" name="password" required autocomplete="new-password" minlength="8"
+                       placeholder="минимум 8 символов" class="eri-input">
                 @error('password') <div class="eri-error">{{ $message }}</div> @enderror
             </div>
 
             <div class="field">
                 <label class="eri-label" for="password_confirmation">Повторите пароль</label>
                 <input id="password_confirmation" type="password" name="password_confirmation" required
-                       autocomplete="new-password" minlength="6" placeholder="повторите пароль" class="eri-input">
+                       autocomplete="new-password" minlength="8" placeholder="повторите пароль" class="eri-input">
             </div>
 
             @if($errors->any() && !$errors->hasAny(['email','password']))

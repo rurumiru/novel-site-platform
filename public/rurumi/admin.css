@@ -1,0 +1,26 @@
+html:root .fi-logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.04em}
+html:root .fi-logo:before{content:"";background:url(mark.svg) center/contain no-repeat;width:32px;height:32px}
+html:root.dark{--eri-bg:#10151f;--eri-surface:#182031;--eri-accent:#86b4ff;--eri-border:#2c384f}
+html:root .fi-sidebar-item-active .fi-sidebar-item-button{background:#2865ec22;border-radius:10px}
+html:root .fi-section,html:root .fi-ta-ctn{border-radius:16px}
+html:root,html:root.dark{--eri-display:"Manrope Variable",Arial,sans-serif;--eri-sans:var(--eri-display)}
+
+html:root:not(.dark){--eri-bg:#f5f6fa;--eri-surface:#fff;--eri-accent:#6935dc;--eri-border:#e4e6ed;--eri-accent-soft:#ede8fe}
+html:root.dark{--eri-accent:#b9a2ff;--eri-accent-soft:#30264b}
+html:root body.fi-body{background:var(--eri-bg)!important}
+html:root .fi-sidebar,html:root .fi-topbar nav,html:root .fi-sidebar-header{background:var(--eri-surface)!important;box-shadow:none!important;border-color:var(--eri-border)!important}
+html:root .fi-sidebar-nav{padding:16px 12px!important;scrollbar-width:thin}
+html:root .fi-sidebar-group-label{font:700 12px var(--eri-sans)!important;letter-spacing:.03em!important}
+html:root .fi-sidebar-item-button{min-height:39px;border-radius:7px!important;padding:8px 12px!important}
+html:root .fi-sidebar-item-button:hover,html:root .fi-sidebar-item-active .fi-sidebar-item-button{background:var(--eri-accent-soft)!important;box-shadow:none!important}
+html:root .fi-sidebar-item-active :is(.fi-sidebar-item-label,.fi-sidebar-item-icon){color:var(--eri-accent)!important}
+html:root .fi-header-heading{font:800 26px/1.25 var(--eri-sans)!important;letter-spacing:-.025em}
+html:root :is(.fi-section,.fi-ta-ctn,.fi-wi-stats-overview-stat){background:var(--eri-surface)!important;border:1px solid var(--eri-border)!important;box-shadow:0 2px 3px #13103605!important;border-radius:12px!important}
+html:root .fi-ta-content{max-height:70vh;overflow:auto}
+html:root .fi-ta-table thead{position:sticky;top:0;z-index:2;background:var(--eri-surface)}
+html:root .fi-ta-header-cell{background:var(--eri-surface-2)!important;padding-block:13px!important}
+html:root .fi-ta-row:hover{background:var(--eri-accent-soft)!important}
+html:root .fi-btn{border-radius:7px!important;min-height:36px}
+html:root .fi-input-wrp:focus-within{outline:2px solid var(--eri-accent)}
+html:root .fi-logo:before{filter:hue-rotate(35deg)}
+@media(max-width:760px){html:root .fi-main{padding-inline:14px!important}html:root .fi-header-heading{font-size:22px!important}}

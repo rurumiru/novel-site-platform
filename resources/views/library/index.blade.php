@@ -23,7 +23,7 @@
 
     <div class="lib-head">
         <h1>Моя библиотека</h1>
-        <p>Полки, обновления и прогресс по каждой серии. Здесь — всё, что вы читали, отметили или ждёте от автора.</p>
+
 
         <div class="lib-tabs">
             @foreach($shelves as $shelf)
@@ -62,13 +62,13 @@
             <div x-show="tab === '{{ $shelf['id'] }}'" x-transition style="display:none;">
                 @if($shelf['items']->isEmpty())
                     <div class="lib-empty">
-                        Полка пуста.
+                        <img width="84" src="/rurumi/guide.webp" alt=""><strong>На этой полке пока нет книг</strong>
                         <a href="{{ route('catalog') }}" wire:navigate style="color: var(--accent); font-weight: 600;">
                             Посмотреть каталог →
                         </a>
                     </div>
                 @else
-                    
+
                     <div class="lib-list" x-show="view === 'list'">
                         @foreach($shelf['items'] as $item)
                             @php
@@ -106,7 +106,7 @@
                                         <span>{{ $genreLabel }}</span>
                                         @if($totalChapters)<span>·</span><span>{{ $totalChapters }} гл.</span>@endif
                                     </div>
-                                    
+
                                     @if($chapterTitle)
                                         <div class="lib-chapter-name">
                                             @if($volumeTitle)
@@ -134,7 +134,7 @@
                                     </div>
                                 </div>
                                 @elseif($isBookmark)
-                                
+
                                 <div class="lib-progress">
                                     <div style="display:flex;align-items:center;gap:6px;padding:6px 0;">
                                         <i class="fa-solid fa-bookmark" style="color:var(--accent);font-size:14px;"></i>

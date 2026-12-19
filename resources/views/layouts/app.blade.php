@@ -8,52 +8,15 @@
     <meta name="googlebot" content="noindex, nofollow">
     <meta name="yandex" content="none">
     <meta name="description" content="@yield('meta_description', \App\Models\Setting::retrieve('site_description', 'Библиотека новелл — читайте лучшие произведения'))">
-    <title>@yield('title', \App\Models\Setting::retrieve('site_name', 'eriiba'))</title>
+    <title>@yield('title', $title ?? \App\Models\Setting::retrieve('site_name', 'Rurumi'))</title>
 
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('favicon.ico') }}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Serif+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <style>
-        /* Защита от тофу: пока FA не загружен, скрываем содержимое иконок */
-        .fa, .fas, .far, .fab, .fal, .fad, .fass,
-        [class^="fa-"], [class*=" fa-"] { font-display: block; }
-    </style>
-
+    <link rel="icon" type="image/svg+xml" href="{{ asset('rurumi/mark.svg') }}">
+    <meta name="theme-color" content="#2865ec">
     <link rel="stylesheet" href="{{ asset('css/eriiba.css') }}?v={{ \App\Models\Setting::retrieve('css_version', '5') }}">
     <link rel="stylesheet" href="{{ asset('css/eriiba-pages.css') }}?v={{ \App\Models\Setting::retrieve('css_version', '5') }}">
     <link rel="stylesheet" href="{{ asset('css/reviews.css') }}?v={{ \App\Models\Setting::retrieve('css_version', '5') }}">
 
-    <script>
-        (function(){var w=console.warn;console.warn=function(){if(arguments[0]&&String(arguments[0]).includes('cdn.tailwindcss.com'))return;w.apply(console,arguments);};})();
-    </script>
-    <script src="https://cdn.tailwindcss.com?plugins=typography,forms,aspect-ratio"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Manrope', 'Inter', 'sans-serif'],
-                        serif: ['"Source Serif Pro"', 'Merriweather', 'serif'],
-                        display: ['Fraunces', 'serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
-                    colors: {
-                        slate: { 850: '#1e2028', 900: '#16181d', 950: '#0e0f13' },
-                        // accent теперь синий, как в дизайне Eriiba
-                        accent: { DEFAULT: '#2f6df0', light: '#5b8def', dark: '#2459d6' },
-                        eriiba: { DEFAULT: '#2f6df0', light: '#5b8def', dark: '#2459d6' }
-                    }
-                }
-            }
-        }
-    </script>
+    @vite('resources/css/app.css')
 
     <script>
         (function() {
@@ -115,7 +78,7 @@
     <style>
         [x-cloak] { display: none !important; }
         body { -webkit-tap-highlight-color: transparent; }
-        html:not(.loaded) body{ opacity: 0; }
+
         html.loaded body{ opacity: 1; transition: opacity 0.2s ease-out; }
         .page-transition { view-transition-name: main; }
         .zoomable { cursor: zoom-in; }
@@ -137,6 +100,9 @@
     </style>
     @filamentStyles
     @livewireStyles
+    <link rel="stylesheet" href="{{ asset('rurumi/site.css') }}">
+    <link rel="stylesheet" href="{{ asset('rurumi/reading.css') }}">
+    <link rel="stylesheet" href="{{ asset('rurumi/platform.css') }}">
 </head>
 <body class="flex flex-col min-h-screen antialiased" x-data="themeData()">
 
@@ -166,6 +132,7 @@
             ],
         ];
 
+        $deskLinks = [$deskLinks[0], ...$deskLinks[1]['children'], $deskLinks[2]];
         $deskLinks = collect($deskLinks)->map(function ($lnk) {
             if (!empty($lnk['children'])) {
                 $lnk['children'] = collect($lnk['children'])
@@ -179,7 +146,7 @@
             return !empty($lnk['route']) && \Illuminate\Support\Facades\Route::has($lnk['route']);
         })->values()->all();
 
-        $siteName = \App\Models\Setting::retrieve('site_name', 'eriiba');
+        $siteName = \App\Models\Setting::retrieve('site_name', 'Rurumi');
     @endphp
 
     @hasSection('hideNav')
@@ -191,8 +158,8 @@
                 <i class="fa-solid fa-bars"></i>
             </button>
 
-            <a href="{{ route('home') }}" wire:navigate class="eri-logo">
-                <span class="eri-logo-text">{{ $siteName }}</span>
+            <a href="{{ route('home') }}" wire:navigate class="eri-logo" aria-label="На главную">
+                <img src="/rurumi/mark.svg" width="36" height="36" alt=""><span class="eri-logo-text">{{ $siteName }}</span>
             </a>
 
             <div class="eri-nav-links eri-nav-links-desktop">
@@ -253,7 +220,7 @@
             </div>
 
             <div class="eri-nav-right">
-                
+
                 <form action="{{ route('catalog') }}" method="get" class="eri-search eri-search-desktop">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                     <input type="search" name="search" placeholder="Поиск новелл, авторов, тегов" autocomplete="off">
@@ -312,7 +279,7 @@
                    @click.stop>
                 <div class="eri-drawer-head">
                     <a href="{{ route('home') }}" wire:navigate class="eri-logo" @click="drawerOpen = false">
-                        <span>{{ $siteName }}</span>
+                        <img src="/rurumi/mark.svg" width="32" height="32" alt=""><span>{{ $siteName }}</span>
                     </a>
                     <button type="button" class="eri-icon-btn" @click="drawerOpen = false" aria-label="Закрыть">
                         <i class="fa-solid fa-xmark"></i>
@@ -344,7 +311,7 @@
                 <nav class="eri-drawer-nav">
                     @foreach($deskLinks as $lnk)
                         @if(!empty($lnk['children']))
-                            
+
                             <div class="eri-drawer-group-label">{{ $lnk['label'] }}</div>
                             @foreach($lnk['children'] as $child)
                                 @php $childAct = request()->routeIs($child['match']); @endphp
@@ -384,7 +351,7 @@
                 @auth
                     <div class="eri-drawer-section-title">Личный кабинет</div>
                     <nav class="eri-drawer-nav">
-                        
+
                         @if(Auth::user()->hasRole(['owner', 'super_admin', 'deputy_admin', 'moderator', 'editor', 'author']))
                             <a href="{{ route('messages') }}" wire:navigate @click="drawerOpen = false">
                                 <i class="fa-regular fa-comment-dots"></i><span>Сообщения</span>
@@ -485,7 +452,7 @@
     </nav>
     @endunless
 
-    <main class="flex-grow">
+    <main class="flex-grow site-frame">
         @if(session('error'))
             <div class="eri-section" style="padding-top:14px;padding-bottom:0;">
                 <div class="eri-alert err">{{ session('error') }}</div>

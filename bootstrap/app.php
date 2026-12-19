@@ -13,8 +13,6 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->trustProxies(at: '*');
-
         $middleware->web(prepend: [
             \App\Http\Middleware\SelectDatabaseByDomain::class,
             \App\Http\Middleware\ScraperBlock::class,

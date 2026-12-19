@@ -1,6 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "./fonts.css";
+@import "tailwindcss" source(none);
+@config "../../tailwind.config.js";
+@source "../views";
+@source "../js";
+@source "../../app/Livewire";
+
 
 .chapter-content figcaption,
 .chapter-content .attachment__caption,

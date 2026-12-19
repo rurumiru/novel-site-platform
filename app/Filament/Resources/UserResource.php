@@ -20,7 +20,7 @@ class UserResource extends Resource {
     public static function form(Forms\Form $form): Forms\Form {
         return $form->schema([
             Forms\Components\Section::make('Профиль')->schema([
-                Forms\Components\FileUpload::make('avatar')->image()->directory('avatars')->disk('s3')->visibility('public')->label('Аватар')->avatar(),
+                Forms\Components\FileUpload::make('avatar')->image()->directory('avatars')->disk(config('filesystems.media'))->visibility('public')->label('Аватар')->avatar(),
                 Forms\Components\TextInput::make('name')->required()->label('Имя'),
                 Forms\Components\TextInput::make('username')->label('Логин'),
                 Forms\Components\TextInput::make('email')->email()->required()->label('Email'),
@@ -44,7 +44,7 @@ class UserResource extends Resource {
 
     public static function table(Tables\Table $table): Tables\Table {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('avatar')->disk('s3')->circular()->width(36)->height(36)->label(''),
+            Tables\Columns\ImageColumn::make('avatar')->disk(config('filesystems.media'))->circular()->width(36)->height(36)->label(''),
             Tables\Columns\TextColumn::make('name')->searchable()->weight('bold')->label('Имя'),
             Tables\Columns\TextColumn::make('username')->searchable()->label('Логин')->prefix('@')->color('gray'),
             Tables\Columns\TextColumn::make('email')->searchable()->label('Email')->toggleable(isToggledHiddenByDefault: true),

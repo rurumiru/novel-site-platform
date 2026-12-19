@@ -4,7 +4,7 @@
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-eyebrow">Eriiba · Подтверждение</div>
+        <div class="auth-eyebrow">Rurumi · Подтверждение</div>
         <h1 class="auth-h">Подтвердите почту</h1>
         <p class="auth-sub">
             На <strong style="color:var(--text);font-family:var(--mono);font-size:14px;">{{ Auth::user()->email }}</strong>

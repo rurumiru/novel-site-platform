@@ -26,13 +26,13 @@ class BannerResource extends Resource {
                     Forms\Components\FileUpload::make('image_path')
                         ->label('Десктоп (1920×640)')
                         ->image()->imageEditor()
-                        ->disk('s3')->directory('banners')->visibility('public')
+                        ->disk(config('filesystems.media'))->directory('banners')->visibility('public')
                         ->required()
                         ->columnSpan(1),
                     Forms\Components\FileUpload::make('image_path_mobile')
                         ->label('Мобайл (800×900, необязательно)')
                         ->image()->imageEditor()
-                        ->disk('s3')->directory('banners')->visibility('public')
+                        ->disk(config('filesystems.media'))->directory('banners')->visibility('public')
                         ->columnSpan(1),
                 ]),
 
@@ -95,7 +95,7 @@ class BannerResource extends Resource {
 
     public static function table(Table $table): Table {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('image_path')->disk('s3')->label('Превью')->width(140)->height(56),
+            Tables\Columns\ImageColumn::make('image_path')->disk(config('filesystems.media'))->label('Превью')->width(140)->height(56),
             Tables\Columns\TextColumn::make('title')->label('Заголовок')->limit(40)->searchable(),
             Tables\Columns\TextColumn::make('subtitle')->label('Подзаголовок')->limit(40)->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\TextColumn::make('cta_text')->label('Кнопка')->placeholder('—'),

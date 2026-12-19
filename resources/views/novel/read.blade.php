@@ -45,21 +45,47 @@
 <div id="reader-scroll-area"
      class="page reader-v1"
      x-data="readerData()"
-     x-init="init()"
+     @keydown.escape.window="settingsOpen=false; chaptersOpen=false"
      x-bind:class="immersive ? 'reader-immersive-on' : ''">
 
-    <header class="reader-mobile-head">
-        <a href="{{ route('novel.show', $novel->id) }}" wire:navigate class="reader-mhead-back" title="К новелле">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </a>
-        <div class="reader-mhead-title">
-            <div class="reader-mhead-novel">{{ $novel->title }}</div>
-            <div class="reader-mhead-chapter">Глава {{ $chapter->sort_order }}: {{ $chapter->title }}</div>
+    <header class="ru-reader-head">
+        <div class="ru-bar">
+            <a href="{{ route('novel.show', $novel->id) }}" wire:navigate title="{{ $novel->title }}" class="ru-return">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12 12 2l11 10M4 10v12h16V10"/></svg>
+                <h1>{{ $chapter->title }}</h1>
+            </a>
+            <button type="button" title="Оглавление" @click="chaptersOpen=true"><i class="fa-solid fa-list-ul"></i></button>
+            <div class="ru-heart">@livewire('favorite-button', ['novel' => $novel])</div>
+            <button type="button" aria-label="Настройки чтения" :aria-expanded="settingsOpen" @click="settingsOpen=!settingsOpen"><i class="fa-solid fa-gear"></i></button>
         </div>
-        <button type="button" class="reader-mhead-menu" @click="chaptersOpen = true" title="Содержание">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-        </button>
     </header>
+    <div class="ru-settings" x-show="settingsOpen" x-cloak @click.outside="if(!$event.target.closest('.ru-reader-head')) settingsOpen=false">
+        <strong>Настройки чтения</strong>
+        <div><span>Шрифт</span>
+            <button @click="fontSize=Math.max(14,fontSize-2)" title="Уменьшить шрифт">А−</button>
+            <output x-text="fontSize"></output>
+            <button @click="fontSize=Math.min(32,fontSize+2)" title="Увеличить шрифт">А+</button>
+        </div>
+        <button class="ru-width" @click="cycleWidth()" title="Ширина">Ширина текста <b x-text="readerWidth+' px'"></b></button>
+        <button @click="leading=leading>=2.1 ? 1.5 : +(leading+0.2).toFixed(1)">Межстрочный интервал <b x-text="leading"></b></button>
+        <button @click="cycleTheme()">Тема <b x-text="({light:'Светлая',dark:'Тёмная',sepia:'Сепия'})[currentTheme]"></b></button>
+        <button class="ru-side-switch" @click="toggleImmersive();settingsOpen=false" x-text="immersive ? 'Показать боковое оглавление' : 'Скрыть боковое оглавление'"></button>
+        <button @click="toggleFullscreen(); settingsOpen=false">Полный экран</button>
+        <button class="ru-guide-switch" @click="toggleGuide()" x-text="guide ? 'Скрыть помощницу' : 'Показать помощницу'"></button>
+        @auth
+            <button @click="toggleBookmark()" x-text="bookmarked ? 'Убрать закладку' : 'Добавить закладку'"></button>
+            <button @click="reportOpen=true;settingsOpen=false">Пожаловаться на главу</button>
+        @endauth
+    </div>
+    <div class="ru-guide" x-cloak x-show="guide && immersive && readerWidth <= 780">
+        <button class="ru-guide-switch" @click="toggleGuide()" aria-label="Скрыть помощницу">×</button>
+        <a href="{{ route('novel.show', $novel->id) }}" wire:navigate>
+            <span>Глава {{ $curPos }} из {{ $totalCh }} · {{ $readMin }} мин</span>
+            <img src="/rurumi/guide.webp" alt="Вернуться к книге">
+        </a>
+    </div>
+    <button class="ru-jump up" aria-label="В начало главы" @click="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i></button>
+    <button class="ru-jump down" aria-label="В конец главы" @click="window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})"><i class="fa-solid fa-arrow-down"></i></button>
 
     <div class="reader-shell" x-bind:class="immersive ? 'reader-shell-noside' : ''">
 
@@ -139,50 +165,18 @@
             </div>
         </aside>
 
-        <main class="reader-paper-wrap">
-            <div class="reader-paper" :style="'--reader-fs:' + fontSize + 'px; max-width:' + readerWidth + 'px;'">
-
-                <nav class="reader-crumb">
-                    <a href="{{ route('home') }}" wire:navigate>Главная</a>
-                    <span>›</span>
-                    <a href="{{ route('novel.show', $novel->id) }}" wire:navigate>{{ $novel->title }}</a>
-                    <span>›</span>
-                    <span>Глава {{ $chapter->sort_order }}</span>
-                </nav>
-
-                <header class="reader-h">
-                    <div class="reader-h-num">Глава {{ $chapter->sort_order }}</div>
-                    <h1 class="display reader-h-title">{{ $chapter->title }}</h1>
-                    <div class="reader-h-meta">
-                        <span>≈ {{ $readMin }} мин · {{ number_format($words) }} слов</span>
-                        @if($when)
-                            <span>·</span>
-                            <span>{{ $when->diffForHumans() }}</span>
-                        @endif
-                        @if($isBetaReader)
-                            <span>·</span>
-                            <span style="color:var(--accent);font-weight:600;"><i class="fa-solid fa-pencil"></i> Бета</span>
-                        @endif
-                    </div>
-                </header>
+        <main class="reader-paper-wrap" :style="'--reader-w:' + readerWidth + 'px;'">
+            <div class="reader-paper" :style="'--reader-fs:' + fontSize + 'px; --reader-w:' + readerWidth + 'px;'">
 
                 <article class="reader-body chapter-content"
                          id="chapters-container"
                          data-chapter-id="{{ $chapter->id }}"
-                         :style="'font-size:' + fontSize + 'px;'">
+                         :style="'font-size:' + fontSize + 'px;line-height:' + leading">
                     {!! \App\Services\ContentRenderer::toHtml($chapter->content ?? '') !!}
-                    <hr class="reader-rule">
-                    <p class="reader-end">— конец главы —</p>
+                    <div class="ru-end" aria-label="Конец главы">✦</div>
                 </article>
 
                 <div class="reader-react">
-                    
-                    @livewire('chapter-like', ['chapter' => $chapter])
-
-                    <button class="reader-react-btn" @click="commentsOpen = true">
-                        💬 <span x-text="commentsCount"></span> комментариев
-                    </button>
-
                     @auth
                         @if($isBetaReader)
                             <button class="reader-react-btn" @click="betaNoteOpen = true; betaNoteContent=''; betaNoteSuccess=false"
@@ -193,7 +187,7 @@
                     @endauth
                 </div>
 
-                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:32px;padding:16px 0;border-bottom:1px solid var(--paper-rule);">
+                <div class="ru-social" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:32px;padding:16px 0;border-bottom:1px solid var(--paper-rule);">
                     <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;">Поделиться главой</span>
                     <x-share-buttons :url="route('novel.read', [$novel->id, $chapter->id])"
                                      :title="$chapter->title . ' — ' . $novel->title"
@@ -220,116 +214,27 @@
                     </div>
                 @endif
 
-                <div class="reader-nav">
-                    @if($prevCh)
-                        <a href="{{ route('novel.read', [$novel->id, $prevCh->id]) }}" wire:navigate class="reader-nav-btn prev">
-                            <span class="reader-nav-lbl">← Предыдущая</span>
-                            <span class="reader-nav-title">Глава {{ $prevCh->sort_order }}: {{ $prevCh->title }}</span>
-                        </a>
-                    @else
-                        <span class="reader-nav-btn prev" style="opacity:0.4;cursor:default;">
-                            <span class="reader-nav-lbl">← Предыдущая</span>
-                            <span class="reader-nav-title" style="color:var(--text-muted);">Это первая глава</span>
-                        </span>
-                    @endif
-
-                    @if($nextCh)
-                        <a href="{{ route('novel.read', [$novel->id, $nextCh->id]) }}" wire:navigate class="reader-nav-btn next">
-                            <span class="reader-nav-lbl">Следующая →</span>
-                            <span class="reader-nav-title">Глава {{ $nextCh->sort_order }}: {{ $nextCh->title }}</span>
-                        </a>
-                    @else
-                        <span class="reader-nav-btn next" style="opacity:0.4;cursor:default;">
-                            <span class="reader-nav-lbl">Следующая →</span>
-                            <span class="reader-nav-title" style="color:var(--text-muted);">Это последняя глава</span>
-                        </span>
-                    @endif
-                </div>
             </div>
         </main>
 
-        <div class="reader-tools">
-
-            <a class="tool-btn" href="{{ route('novel.show', $novel->id) }}" wire:navigate title="К странице новеллы">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            </a>
-            @if($prevCh)
-                <a class="tool-btn" href="{{ route('novel.read', [$novel->id, $prevCh->id]) }}" wire:navigate title="Предыдущая глава">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-                </a>
-            @else
-                <span class="tool-btn" style="opacity:0.3;cursor:default;" title="Это первая глава">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-            @endif
-            @if($nextCh)
-                <a class="tool-btn" href="{{ route('novel.read', [$novel->id, $nextCh->id]) }}" wire:navigate title="Следующая глава">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </a>
-            @else
-                <span class="tool-btn" style="opacity:0.3;cursor:default;" title="Это последняя глава">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-            @endif
-
-            <div class="tool-spacer"></div>
-
-            <button class="tool-btn" title="Меньше шрифт" @click="fontSize = Math.max(14, fontSize - 2)">A−</button>
-            <button class="tool-btn" title="Больше шрифт" @click="fontSize = Math.min(32, fontSize + 2)">A+</button>
-            <button class="tool-btn" title="Тема (light/sepia/dark)" @click="cycleTheme()">
-                <span x-show="currentTheme === 'light'">☀</span>
-                <span x-show="currentTheme === 'dark'" x-cloak>☾</span>
-                <span x-show="currentTheme === 'sepia'" x-cloak>✦</span>
-            </button>
-            <button class="tool-btn" title="Ширина" @click="cycleWidth()">⇔</button>
-
-            <div class="tool-spacer"></div>
-
-            <button class="tool-btn" title="Комментарии" @click="commentsOpen = true" style="position:relative;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                <span x-show="commentsCount > 0" x-text="commentsCount > 99 ? '99+' : commentsCount" x-cloak
-                      style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;
-                             background:var(--accent);color:#fff;border-radius:999px;
-                             font-size:9px;font-weight:700;display:grid;place-items:center;
-                             border:2px solid var(--surface);font-family:var(--sans);"></span>
-            </button>
-
-            @auth
-                <button class="tool-btn" title="Закладка на эту главу"
-                        @click="toggleBookmark()"
-                        x-bind:style="bookmarked ? 'color: var(--accent);' : ''">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                </button>
-                <button class="tool-btn" title="Пожаловаться на главу" @click="reportOpen = true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                </button>
-            @endauth
-
-            <div class="tool-spacer"></div>
-
-            <button class="tool-btn"
-                    @click="toggleImmersive()"
-                    x-bind:title="immersive ? 'Показать сайдбар (содержание, прогресс)' : 'Скрыть сайдбар'"
-                    x-bind:style="!immersive ? 'color: var(--accent);' : ''">
-                
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="16" rx="2"/>
-                    <line x1="9" y1="4" x2="9" y2="20"/>
-                </svg>
-            </button>
-            <button class="tool-btn" title="На весь экран" @click="toggleFullscreen()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-            </button>
-
-            <div class="tool-spacer"></div>
-
-            <button class="tool-btn" title="Содержание" @click="chaptersOpen = true">≡</button>
-            <button class="tool-btn" title="Наверх" @click="window.scrollTo({top:0, behavior:'smooth'})">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-            </button>
-        </div>
     </div>
-
+    <footer class="ru-reader-foot">
+        <nav class="ru-bar">
+            @if($prevCh)
+                <a href="{{ route('novel.read', [$novel->id, $prevCh->id]) }}" wire:navigate><i class="fa-regular fa-circle-left"></i> Назад</a>
+            @else
+                <span aria-disabled="true"><i class="fa-regular fa-circle-left"></i> Назад</span>
+            @endif
+            <a href="{{ route('library') }}" wire:navigate><i class="fa-solid fa-clock-rotate-left"></i> Библиотека</a>
+            @livewire('chapter-like', ['chapter' => $chapter])
+            <button @click="commentsOpen=true"><i class="fa-regular fa-comment"></i> Обсудить</button>
+            @if($nextCh)
+                <a href="{{ route('novel.read', [$novel->id, $nextCh->id]) }}" wire:navigate><i class="fa-regular fa-circle-right"></i> Далее</a>
+            @else
+                <span aria-disabled="true"><i class="fa-regular fa-circle-right"></i> Далее</span>
+            @endif
+        </nav>
+    </footer>
     <template x-teleport="body">
     <div x-show="chaptersOpen" x-cloak
          class="eri-modal-overlay"
@@ -586,10 +491,23 @@
 </style>
 <script>
 function readerData() {
+    const listeners = new AbortController();
+    let saveTimer;
     return {
+        destroy() {
+            listeners.abort();
+            clearInterval(saveTimer);
+        },
         // sidebar / search
         tocQuery: '',
         // ui state
+        settingsOpen: false,
+        leading: Number(localStorage.getItem('ru_leading')) || 1.9,
+        guide: localStorage.getItem('ru_guide') !== 'off',
+        toggleGuide() {
+            this.guide = !this.guide;
+            localStorage.setItem('ru_guide', this.guide ? 'on' : 'off');
+        },
         chaptersOpen: false, commentsOpen: false,
         lightboxOpen: false, lightboxSrc: '',
         betaNoteOpen: false, betaNoteContent: '', betaNoteSubmitting: false, betaNoteSuccess: false,
@@ -600,7 +518,7 @@ function readerData() {
         errorSubmitting: false, errorSuccess: false, errorFail: false,
         // settings (persist)
         fontSize: parseInt(localStorage.getItem('reader_font_size') || '19', 10),
-        readerWidth: parseInt(localStorage.getItem('reader_width') || '720', 10),
+        readerWidth: parseInt(localStorage.getItem('reader_width') || '680', 10),
         // currentTheme внутри читалки может быть 'sepia' (только для читалки) либо
         // зеркалит глобальную тему (light/dark). Sepia сохраняется отдельно как
         // reader_paper, чтобы при выходе из читалки сепия не «утекала» на сайт.
@@ -652,9 +570,9 @@ function readerData() {
             }
         },
         cycleWidth() {
-            const widths = [640, 720, 880, 1100];
+            const widths = [580, 680, 780, 900];
             const cur = widths.indexOf(this.readerWidth);
-            this.readerWidth = widths[(cur + 1) % widths.length] || 720;
+            this.readerWidth = widths[(cur + 1) % widths.length] || 680;
         },
         toggleImmersive() {
             this.immersive = !this.immersive;
@@ -709,6 +627,7 @@ function readerData() {
         },
 
         init() {
+            this.$watch('leading', v => localStorage.setItem('ru_leading', String(v)));
             this.$watch('fontSize',    v => localStorage.setItem('reader_font_size', String(v)));
             this.$watch('readerWidth', v => localStorage.setItem('reader_width', String(v)));
             // Применяем reader_paper=sepia при загрузке (если выбрано)
@@ -773,14 +692,15 @@ function readerData() {
                 const p = total > 0 ? (window.scrollY / total) * 100 : 0;
                 const bar = document.getElementById('reader-progress-bar');
                 if (bar) bar.style.width = p + '%';
+                this.$el.classList.toggle('ru-scrolled', window.scrollY > 40);
                 localStorage.setItem('read_percent_' + this.currentChapterId, String(p));
             };
-            window.addEventListener('scroll', updateProgress, { passive: true });
+            window.addEventListener('scroll', updateProgress, { passive: true, signal: listeners.signal });
             updateProgress();
 
             // Авто-сохранение прогресса каждые 4 сек
             @auth
-            setInterval(() => {
+            saveTimer = setInterval(() => {
                 const total = document.documentElement.scrollHeight - window.innerHeight;
                 const p = total > 0 ? (window.scrollY / total) * 100 : 0;
                 fetch('{{ route("progress.save") }}', {
@@ -848,13 +768,13 @@ function readerData() {
                     this.errorSelectedText = text;
                     this.errorBubbleVisible = true;
                 }, 10);
-            });
+            }, {signal: listeners.signal});
             document.addEventListener('selectionchange', () => {
                 const sel = window.getSelection();
                 if (!sel || !sel.toString().trim()) {
                     setTimeout(() => { if (!this.errorModalOpen) this.errorBubbleVisible = false; }, 200);
                 }
-            });
+            }, {signal: listeners.signal});
             @endauth
         },
 

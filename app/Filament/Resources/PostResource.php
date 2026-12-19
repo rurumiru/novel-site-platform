@@ -19,9 +19,9 @@ class PostResource extends Resource {
     public static function form(Forms\Form $form): Forms\Form {
         $schema = [
             Forms\Components\TextInput::make('title')->required()->label('Заголовок'),
-            Forms\Components\FileUpload::make('image')->image()->disk('s3')->directory('blog')->visibility('public'),
+            Forms\Components\FileUpload::make('image')->image()->disk(config('filesystems.media'))->directory('blog')->visibility('public'),
             Forms\Components\MarkdownEditor::make('content')
-                ->fileAttachmentsDisk('s3')
+                ->fileAttachmentsDisk(config('filesystems.media'))
                 ->fileAttachmentsDirectory('blog_media')
                 ->fileAttachmentsVisibility('public')
                 ->required()
@@ -39,7 +39,7 @@ class PostResource extends Resource {
 
     public static function table(Tables\Table $table): Tables\Table {
         $columns = [
-            Tables\Columns\ImageColumn::make('image')->disk('s3'),
+            Tables\Columns\ImageColumn::make('image')->disk(config('filesystems.media')),
             Tables\Columns\TextColumn::make('title')->searchable(),
             Tables\Columns\TextColumn::make('views')->label('Просмотры'),
             Tables\Columns\ToggleColumn::make('is_published'),

@@ -50,7 +50,7 @@ class PasswordResetController extends Controller
         $request->validate([
             'token'    => 'required',
             'email'    => 'required|email',
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|string|min:8|confirmed',
         ], [
             'password.min'       => 'Пароль должен быть не короче 6 символов.',
             'password.confirmed' => 'Пароли не совпадают.',

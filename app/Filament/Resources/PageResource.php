@@ -26,7 +26,7 @@ class PageResource extends Resource {
                 ->afterStateUpdated(fn ($state, callable $set) => $set('slug', Str::slug($state))),
             Forms\Components\TextInput::make('slug')->required()->unique(ignoreRecord: true),
             Forms\Components\RichEditor::make('content')
-                ->fileAttachmentsDisk('s3')
+                ->fileAttachmentsDisk(config('filesystems.media'))
                 ->fileAttachmentsDirectory('pages_media')
                 ->fileAttachmentsVisibility('public')
                 ->columnSpanFull(),

@@ -75,6 +75,7 @@ class Novel extends Model {
         if (str_starts_with($path, 'http')) return $path;
         $path = ltrim(str_replace('\\', '/', trim($path)), '/');
         $path = preg_replace('#^storage/#', '', $path);
+        if (str_starts_with($path, 'rurumi/')) return asset($path);
         $base = config('filesystems.disks.s3.url');
         return $base ? rtrim($base, '/') . '/' . $path : '/storage/' . $path;
     }

@@ -49,18 +49,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '24'
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           tools: composer
 
       - name: Install dependencies
         run: |
           composer install --no-dev --optimize-autoloader
-          npm ci
+          npm ci --include=dev
 
       - name: Build frontend
         run: npm run build

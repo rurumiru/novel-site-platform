@@ -31,7 +31,7 @@ class StickerResource extends Resource
                 ->unique(ignoreRecord: true),
             Forms\Components\FileUpload::make('image_path')
                 ->label('Изображение')
-                ->image()->disk('s3')->directory('stickers/img')->visibility('public')
+                ->image()->disk(config('filesystems.media'))->directory('stickers/img')->visibility('public')
                 ->required()->maxSize(2048),
             Forms\Components\Toggle::make('is_active')->default(true)->label('Активен'),
             Forms\Components\TextInput::make('sort_order')->numeric()->default(0)->label('Порядок'),
@@ -41,7 +41,7 @@ class StickerResource extends Resource
     public static function table(Tables\Table $table): Tables\Table
     {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('image_path')->disk('s3')->label('Стикер')->size(56),
+            Tables\Columns\ImageColumn::make('image_path')->disk(config('filesystems.media'))->label('Стикер')->size(56),
             Tables\Columns\TextColumn::make('name')->label('Название')->searchable(),
             Tables\Columns\TextColumn::make('slug')->label('Slug')->fontFamily('mono')->searchable()->copyable(),
             Tables\Columns\TextColumn::make('pack.name')->label('Набор')->sortable(),

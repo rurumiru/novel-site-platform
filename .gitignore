@@ -28,3 +28,6 @@ Thumbs.db
 composer.phar
 *.sqlite
 /database/database.sqlite
+
+/.local/
+/storage/framework/cache/facade-*.php

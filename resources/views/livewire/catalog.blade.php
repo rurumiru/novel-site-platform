@@ -1,18 +1,25 @@
-<div>
-    
+<div class="ru-catalog" x-data="{ filters: false }" :class="{ 'filters-open': filters }">
     <div class="cat-head">
         <h1>Каталог</h1>
-        <p>Полный список новелл на платформе. Уточните жанр, статус, год, автора — найдите свою следующую серию.</p>
+    
         <div class="count-line">
-            {{ $novels->total() }} серий · {{ $tags->count() }} тегов · обновляется ежедневно
+            Найдено книг: {{ $novels->total() }}
         </div>
     </div>
 
+    <button class="ru-filters" type="button" @click="filters=!filters" :aria-expanded="filters">
+        <i class="fa-solid fa-sliders"></i> <span x-text="filters ? 'Показать книги' : 'Поиск и фильтры'">Поиск и фильтры</span>
+    </button>
     <div class="cat-layout">
         
         <aside class="cat-side">
             
             <div class="cat-filter">
+                <label for="catalog-genre">Жанр</label>
+                <select id="catalog-genre" wire:model.live="genre" class="eri-input mb-4">
+                    <option value="">Все жанры</option>
+                    @foreach($genres as $item)<option value="{{ $item->id }}">{{ $item->name }}</option>@endforeach
+                </select>
                 <h3>Поиск</h3>
                 <input type="text"
                        class="eri-input"
@@ -59,9 +66,10 @@
                        placeholder="Корея, Китай...">
             </div>
 
+            @if($tags->isNotEmpty())
             <div class="cat-filter">
                 <h3>
-                    Теги и жанры
+                    Теги
                     @if(count($selectedTags) > 0)
                         · {{ count($selectedTags) }} выбрано
                     @endif
@@ -76,6 +84,7 @@
                 @endforeach
             </div>
 
+            @endif
             <div class="cat-filter-actions">
                 <button type="button" wire:click="resetFilters">Сбросить</button>
             </div>
@@ -85,10 +94,15 @@
             
             <div class="cat-toolbar">
                 @php
-                    $hasActive = $search || $status || $year || $author || $country || count($selectedTags);
+                    $hasActive = $genre || $search || $status || $year || $author || $country || count($selectedTags);
                 @endphp
 
                 @if($hasActive)
+                    @if($genre)
+                        <span class="applied-chip">{{ $genres->firstWhere('id', $genre)?->name }}
+                            <button type="button" wire:click="$set('genre', '')" aria-label="Убрать жанр">×</button>
+                        </span>
+                    @endif
                     @if($search)
                         <span class="applied-chip">
                             Поиск: {{ $search }}
@@ -181,7 +195,7 @@
                                     @endif
                                 </div>
                                 <h3>{{ $novel->title }}</h3>
-                                <div class="author">{{ $novel->author_name ?? '—' }}</div>
+                                <div class="author">{{ $novel->original_author ?: $novel->author_name ?: $novel->publisher?->name }}</div>
                                 <div class="meta">
                                     @if(isset($novel->average_rating) && $novel->average_rating)
                                         <span><strong>★ {{ number_format((float)$novel->average_rating, 1) }}</strong></span>
@@ -208,7 +222,7 @@
                 <div class="cat-grid">
                     @foreach($novels as $novel)
                         @php
-                            $genreTag = $novel->relationLoaded('tags') ? $novel->tags->first() : null;
+                            $genreTag = $novel->genres->first() ?? $novel->tags->first();
                         @endphp
                         <a href="{{ route('novel.show', $novel->id) }}" wire:navigate class="cat-card">
                             <div class="cover">
@@ -225,7 +239,7 @@
                                 @endif
                             </div>
                             <h3>{{ $novel->title }}</h3>
-                            <div class="author">{{ $novel->author_name ?? '—' }}</div>
+                            <div class="author">{{ $novel->original_author ?: $novel->author_name ?: $novel->publisher?->name }}</div>
                             <div class="meta">
                                 @if(isset($novel->average_rating) && $novel->average_rating)
                                     <span><strong>★ {{ number_format((float)$novel->average_rating, 1) }}</strong></span>

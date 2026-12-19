@@ -13,8 +13,8 @@ NC='\033[0m' # No Color
 echo -e "${YELLOW}[1/10]${NC} Updating system packages..."
 sudo apt update
 sudo apt install -y nginx postgresql redis-server \
-  php8.2-fpm php8.2-cli php8.2-pgsql php8.2-redis php8.2-mbstring \
-  php8.2-gd php8.2-intl php8.2-zip php8.2-bcmath php8.2-curl php8.2-fileinfo
+  php8.3-fpm php8.3-cli php8.3-pgsql php8.3-redis php8.3-mbstring \
+  php8.3-gd php8.3-intl php8.3-zip php8.3-bcmath php8.3-curl php8.3-xml
 
 # Step 2: Create application directory
 echo -e "${YELLOW}[2/10]${NC} Creating application directory..."
@@ -31,7 +31,7 @@ sudo composer install --no-dev --optimize-autoloader
 
 # Step 5: Install NPM dependencies and build
 echo -e "${YELLOW}[5/10]${NC} Installing NPM dependencies..."
-sudo npm ci
+sudo npm ci --include=dev
 echo -e "${YELLOW}[6/10]${NC} Building frontend assets..."
 sudo npm run build
 
@@ -68,6 +68,6 @@ echo "1. Edit .env with your production database and Redis credentials"
 echo "2. Configure Nginx (see deployment documentation)"
 echo "3. Set up HTTPS with Certbot"
 echo "4. Start services:"
-echo "   sudo systemctl start nginx postgresql redis-server php8.2-fpm"
+echo "   sudo systemctl start nginx postgresql redis-server php8.3-fpm"
 echo "5. Set up queue worker with Supervisor (if needed)"
 echo "6. Configure cron for scheduler: * * * * * cd /var/www/shiba && php artisan schedule:run"

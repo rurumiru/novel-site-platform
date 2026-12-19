@@ -10,19 +10,25 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Locked;
 
 class NovelEditor extends Component implements HasForms {
     use WithFileUploads, InteractsWithForms;
 
+    #[Locked]
     public $novelId;
     public $title, $description, $status = 'ongoing', $price = 0, $tags = [], $genres = [];
     public $cover_image, $background_image;
+    #[Locked]
     public $existingCover, $existingBackground;
     public $author_name, $original_author, $original_source, $release_year, $extra_info;
     public $is_adult = false;
     public $auto_unlock_interval_days;
+    #[Locked]
     public bool $isEditor = false;
+    #[Locked]
     public bool $editorCanReadPaid = false;
 
     public function mount($id = null) {
@@ -56,63 +62,63 @@ class NovelEditor extends Component implements HasForms {
         $this->form->fill(['description' => $this->description ?? '']);
     }
 
-    public function updatedCoverImage() {
-        $this->validateUploadSafely('cover_image', 5 * 1024 * 1024, 'Обложка');
+    private function mediaDisk(): string
+    {
+        return config('filesystems.media');
     }
 
-    public function updatedBackgroundImage() {
-        $this->validateUploadSafely('background_image', 10 * 1024 * 1024, 'Баннер');
+    protected function rules(): array
+    {
+        return [
+            'title' => 'required|string|min:3|max:255',
+            'description' => 'required|string|min:10|max:12000',
+            'author_name' => 'nullable|string|max:255',
+            'original_author' => 'nullable|string|max:255',
+            'original_source' => 'nullable|string|url:http,https|max:255',
+            'release_year' => 'nullable|integer|between:1900,2100',
+            'status' => 'required|in:ongoing,completed,hiatus',
+            'price' => 'required|numeric|decimal:0,2|between:0,99999999.99',
+            'auto_unlock_interval_days' => 'nullable|integer|between:1,365',
+            'extra_info' => 'nullable|string|max:5000',
+            'tags' => 'array',
+            'tags.*' => 'integer|distinct|exists:tags,id',
+            'genres' => 'array',
+            'genres.*' => 'integer|distinct|exists:genres,id',
+            'is_adult' => 'boolean',
+            'cover_image' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:5120',
+            'background_image' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:10240',
+        ];
     }
 
-    private function validateUploadSafely(string $prop, int $maxBytes, string $label): void {
-        $file = $this->{$prop};
-        if (!$file) return;
+    protected function messages(): array
+    {
+        return [
+            'title.*' => 'Укажите название от 3 до 255 символов.',
+            'description.*' => 'Аннотация должна содержать от 10 до 12 000 символов.',
+            'price.*' => 'Введите цену от 0 до 99 999 999,99 ₽ с точностью до копеек.',
+            'status.*' => 'Выберите статус из списка.',
+            'original_source.*' => 'Укажите адрес с http:// или https:// до 255 символов.',
+            'release_year.*' => 'Укажите год от 1900 до 2100.',
+            'auto_unlock_interval_days.*' => 'Введите интервал от 1 до 365 дней или оставьте поле пустым.',
+            'author_name.*' => 'Сократите псевдоним до 255 символов.',
+            'original_author.*' => 'Сократите имя автора до 255 символов.',
+            'extra_info.*' => 'Сократите примечание до 5 000 символов.',
+            'genres.*.*' => 'Проверьте выбранные жанры.',
+            'tags.*.*' => 'Проверьте выбранные теги.',
+            'cover_image.*' => 'Выберите изображение JPG, PNG, GIF или WebP до 5 МБ.',
+            'background_image.*' => 'Выберите изображение JPG, PNG, GIF или WebP до 10 МБ.',
+        ];
+    }
 
-        try {
-            $ext  = strtolower((string) $file->getClientOriginalExtension());
-            $size = (int) $file->getSize();
-        } catch (\Throwable $e) {
+    public function updated($field): void
+    {
+        if (in_array($field, ['cover_image','background_image'], true)) {
             try {
-                $readProtected = static function ($obj, string $name) {
-                    try {
-                        $r = new \ReflectionObject($obj);
-                        if ($r->hasProperty($name)) {
-                            $p = $r->getProperty($name);
-                            $p->setAccessible(true);
-                            return $p->getValue($obj);
-                        }
-                    } catch (\Throwable $ignore) {}
-                    return null;
-                };
-                \Log::error('NovelEditor upload broken: ' . $e->getMessage(), [
-                    'prop'           => $prop,
-                    'exception'      => get_class($e),
-                    'class'          => is_object($file) ? get_class($file) : gettype($file),
-                    'orig_name'      => is_object($file) && method_exists($file, 'getClientOriginalName') ? @$file->getClientOriginalName() : null,
-                    'real_path'      => is_object($file) && method_exists($file, 'getRealPath')         ? @$file->getRealPath()         : null,
-                    'reflect_path'   => is_object($file) ? $readProtected($file, 'path')    : null,
-                    'reflect_disk'   => is_object($file) ? $readProtected($file, 'disk')    : null,
-                    'temp_disk'      => config('livewire.temporary_file_upload.disk'),
-                    'temp_dir'       => config('livewire.temporary_file_upload.directory'),
-                    'default_disk'   => config('filesystems.default'),
-                ]);
-            } catch (\Throwable $logFail) {
-                \Log::error('NovelEditor upload broken (and logging failed): ' . $e->getMessage() . ' | log error: ' . $logFail->getMessage());
+                $this->validateOnly($field);
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                $this->{$field} = null;
+                throw $e;
             }
-            $this->{$prop} = null;
-            $this->addError($prop, $label . ': не удалось обработать файл, попробуйте ещё раз.');
-            return;
-        }
-
-        if (!in_array($ext, ['jpg','jpeg','png','gif','webp'], true)) {
-            $this->{$prop} = null;
-            $this->addError($prop, $label . ': допустимы только JPG, PNG, GIF, WebP.');
-            return;
-        }
-        if ($size > $maxBytes) {
-            $this->{$prop} = null;
-            $this->addError($prop, $label . ': максимум ' . (int) round($maxBytes / 1024 / 1024) . ' МБ.');
-            return;
         }
     }
 
@@ -121,112 +127,74 @@ class NovelEditor extends Component implements HasForms {
             MarkdownEditor::make('description')
                 ->label('')
                 ->placeholder('Краткое описание новеллы. Поддерживается Markdown.')
-                ->fileAttachmentsDisk('s3')
+                ->fileAttachmentsDisk($this->mediaDisk())
                 ->fileAttachmentsDirectory('novels_media')
                 ->fileAttachmentsVisibility('public')
                 ->required(),
         ]);
     }
 
-    public function save() {
-        $this->validate([
-            'title' => 'required|min:3',
-            'description' => 'required|min:10',
-            'cover_image' => 'nullable|file|mimes:jpeg,jpg,png,gif,webp|max:5120',
-            'background_image' => 'nullable|file|mimes:jpeg,jpg,png,gif,webp|max:10240',
-        ], [
-            'cover_image.mimes' => 'Обложка: допустимы только JPG, PNG, GIF, WebP.',
-            'cover_image.max' => 'Обложка: максимум 5 МБ.',
-            'background_image.mimes' => 'Баннер: допустимы только JPG, PNG, GIF, WebP.',
-            'background_image.max' => 'Баннер: максимум 10 МБ.',
-        ]);
+    public function save()
+    {
+        $user = Auth::user();
+        abort_unless($user, 403);
+        $creating = !$this->novelId;
+        $novel = $creating ? new Novel : Novel::findOrFail($this->novelId);
+        abort_unless($creating || $novel->user_id === $user->id || $user->hasRole(['super_admin','moderator']), 403);
 
-        $data = [
-            'title' => $this->title,
-            'description' => $this->description,
-            'status' => $this->status,
-            'price' => $this->price,
-            'author_name' => $this->author_name,
-            'original_author' => $this->original_author,
-            'original_source' => $this->original_source,
-            'release_year' => $this->release_year,
-            'extra_info' => $this->extra_info,
-            'user_id' => Auth::id(),
-            'auto_unlock_interval_days' => $this->auto_unlock_interval_days ?: null,
-        ];
+        foreach (['title','description','author_name','original_source','original_author','release_year','auto_unlock_interval_days'] as $key) {
+            if (is_string($this->$key)) {
+                $value = trim($this->$key);
+                $this->$key = $value === '' ? null : $value;
+            }
+        }
+        $data = $this->validate();
+        unset($data['tags'], $data['genres'], $data['cover_image'], $data['background_image']);
+        if (!$user->hasRole('super_admin')) unset($data['is_adult']);
 
-        if (Auth::user()->hasRole('super_admin')) {
-            $data['is_adult'] = $this->is_adult;
+        $review = !$user->can_create_novels && !$user->hasRole('super_admin');
+        if ($creating) {
+            $data['user_id'] = $user->id;
+            $data['is_published'] = !$review;
+            $data['moderation_status'] = $review ? 'pending' : 'approved';
+        }
+        if ($creating || $this->cover_image) {
+            $data['cover_moderation_status'] = $review ? 'pending' : 'approved';
+        }
+        if ($review && ($creating || trim((string)ContentRenderer::htmlToMarkdown($novel->description)) !== $this->description)) {
+            $data['description_moderation_status'] = 'pending';
         }
 
+        $disk = $this->mediaDisk();
+        $uploaded = [];
         try {
-            if ($this->cover_image) {
-                $data['cover_image'] = $this->cover_image->store('covers', 's3');
+            foreach (['cover_image'=>'covers','background_image'=>'backgrounds'] as $field => $folder) {
+                if (!$this->$field) continue;
+                $path = $this->$field->store($folder, $disk);
+                if (!$path) throw new \RuntimeException('Media write failed');
+                $uploaded[] = $path;
+                $data[$field] = $path;
             }
-            if ($this->background_image) {
-                $data['background_image'] = $this->background_image->store('backgrounds', 's3');
-            }
+            DB::transaction(function () use ($novel, $data) {
+                $novel->fill($data)->saveOrFail();
+                $novel->tags()->sync($this->tags);
+                $novel->genres()->sync($this->genres);
+            });
         } catch (\Throwable $e) {
-            \Log::error('NovelEditor save images: ' . $e->getMessage());
-            session()->flash('error', 'Ошибка сохранения изображений.');
+            report($e);
+            if ($uploaded) Storage::disk($disk)->delete($uploaded);
+            $this->addError('save', 'Не удалось сохранить тайтл. Данные остались в форме. Повторите попытку.');
             return;
         }
 
-        $needsModeration = !Auth::user()->can_create_novels && !Auth::user()->hasRole('super_admin');
-        if ($this->novelId) {
-            $novel = Novel::find($this->novelId);
-            if ($this->cover_image) $data['cover_moderation_status'] = $needsModeration ? 'pending' : 'approved';
-            if ($needsModeration && trim((string)$novel->description) !== trim((string)$this->description)) {
-                $data['description_moderation_status'] = 'pending';
-            }
-            $novel->update($data);
-        } else {
-            if ($needsModeration) {
-                $data['moderation_status'] = 'pending';
-                $data['is_published'] = false;
-                $data['cover_moderation_status'] = 'pending';
-                $data['description_moderation_status'] = 'pending';
-            }
-            $novel = Novel::create($data);
-            $this->novelId = $novel->id;
-        }
-
-        $tagIds = array_values(array_filter(array_map('intval', (array) $this->tags), fn($id) => $id > 0));
-        $novel->tags()->sync($tagIds);
-
-        $genreIds = array_values(array_filter(array_map('intval', (array) ($this->genres ?? [])), fn($id) => $id > 0));
-        $novel->genres()->sync($genreIds);
-
-        if ($this->cover_image) {
-            $this->existingCover = $novel->fresh()->cover_image;
-            $this->cover_image = null;
-        }
-        if ($this->background_image) {
-            $this->existingBackground = $novel->fresh()->background_image;
-            $this->background_image = null;
-        }
-
-        session()->flash('success', $needsModeration && !$this->novelId 
-            ? 'Новелла создана и отправлена на модерацию. Она появится на сайте после одобрения.' 
-            : 'Сохранено!');
-    }
-
-    public function toggleGenre($id) {
-        $arr = $this->genres ?? [];
-        if (in_array($id, $arr)) {
-            $this->genres = array_values(array_diff($arr, [$id]));
-        } else {
-            $this->genres = array_merge($arr, [$id]);
-        }
-    }
-
-    public function toggleTag($id) {
-        $arr = $this->tags ?? [];
-        if (in_array($id, $arr)) {
-            $this->tags = array_values(array_diff($arr, [$id]));
-        } else {
-            $this->tags = array_merge($arr, [$id]);
-        }
+        $this->novelId = $novel->id;
+        $this->existingCover = $novel->cover_image;
+        $this->existingBackground = $novel->background_image;
+        $this->cover_image = $this->background_image = null;
+        session()->flash('success', $creating
+            ? ($review ? 'Тайтл отправлен на модерацию.' : 'Тайтл создан. Теперь можно добавить главы.')
+            : 'Изменения сохранены.');
+        if ($creating) return redirect()->route('author.novel.edit', $novel->id);
     }
 
     public function render() {

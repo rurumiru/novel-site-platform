@@ -47,19 +47,19 @@ class NovelResource extends Resource {
                     ->helperText('Новелла полностью невидима для незарегистрированных'),
             ])->columns(4),
             Forms\Components\Section::make('Медиа')->schema([
-                Forms\Components\FileUpload::make('cover_image')->image()->directory('covers')->disk('s3')->visibility('public')->label('Обложка'),
-                Forms\Components\FileUpload::make('background_image')->image()->directory('backgrounds')->disk('s3')->visibility('public')->label('Фон'),
+                Forms\Components\FileUpload::make('cover_image')->image()->directory('covers')->disk(config('filesystems.media'))->visibility('public')->label('Обложка'),
+                Forms\Components\FileUpload::make('background_image')->image()->directory('backgrounds')->disk(config('filesystems.media'))->visibility('public')->label('Фон'),
             ])->columns(2)->collapsible(),
             Forms\Components\Section::make('Описание')->schema([
                 Forms\Components\MarkdownEditor::make('description')
-                    ->fileAttachmentsDisk('s3')->fileAttachmentsDirectory('novels_media')->fileAttachmentsVisibility('public')
+                    ->fileAttachmentsDisk(config('filesystems.media'))->fileAttachmentsDirectory('novels_media')->fileAttachmentsVisibility('public')
                     ->label('Описание')->columnSpanFull(),
                 Forms\Components\Textarea::make('extra_info')->label('Доп. информация')->rows(3)->columnSpanFull(),
             ])->collapsible(),
             Forms\Components\Section::make('Монетизация')->schema([
                 Forms\Components\TextInput::make('price')->numeric()->label('Цена подписки (₽)')->default(0),
                 Forms\Components\MarkdownEditor::make('subscription_info')
-                    ->fileAttachmentsDisk('s3')->fileAttachmentsDirectory('novels_media')->fileAttachmentsVisibility('public')
+                    ->fileAttachmentsDisk(config('filesystems.media'))->fileAttachmentsDirectory('novels_media')->fileAttachmentsVisibility('public')
                     ->label('Описание подписки'),
             ])->collapsible()->collapsed(),
             Forms\Components\Section::make('Авто-открытие платных глав')
@@ -81,7 +81,7 @@ class NovelResource extends Resource {
 
     public static function table(Tables\Table $table): Tables\Table {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('cover_image')->disk('s3')->width(40)->height(56)->label(''),
+            Tables\Columns\ImageColumn::make('cover_image')->getStateUsing(fn (Novel $record) => Novel::storageUrl($record->cover_image))->width(40)->height(56)->label(''),
             Tables\Columns\TextColumn::make('title')->searchable()->weight('bold')->limit(40)->label('Название'),
             Tables\Columns\TextColumn::make('publisher.name')->label('Издатель')->searchable(),
             Tables\Columns\TextColumn::make('status')->badge()->formatStateUsing(fn($state) => match($state) {

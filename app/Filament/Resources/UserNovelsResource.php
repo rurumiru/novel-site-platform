@@ -26,7 +26,7 @@ class UserNovelsResource extends Resource {
 
     public static function table(Table $table): Table {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('avatar')->disk('s3')->circular(),
+            Tables\Columns\ImageColumn::make('avatar')->disk(config('filesystems.media'))->circular(),
             Tables\Columns\TextColumn::make('name')->label('Автор')->searchable()->weight('bold'),
             Tables\Columns\TextColumn::make('novels_count')->counts('novels')->label('Новелл')->badge(),
             Tables\Columns\TextColumn::make('total_chapters')

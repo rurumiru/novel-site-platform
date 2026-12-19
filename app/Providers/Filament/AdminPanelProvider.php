@@ -31,24 +31,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('eriiba')
-            ->favicon(asset('favicon.ico'))
+            ->brandName('Rurumi')
+            ->favicon(asset('rurumi/mark.svg'))
             ->darkMode(true)
-            ->defaultThemeMode(ThemeMode::Dark)
+            ->defaultThemeMode(ThemeMode::System)
+            ->sidebarWidth('17rem')
             ->colors([
-                'primary' => [
-                    50  => '#eff4ff',
-                    100 => '#dbe7fe',
-                    200 => '#bfd4fe',
-                    300 => '#92b7fd',
-                    400 => '#5d90fa',
-                    500 => '#3a70f4',
-                    600 => '#2459d6',
-                    700 => '#1c47ad',
-                    800 => '#1d3f88',
-                    900 => '#1d386b',
-                    950 => '#162447',
-                ],
+                'primary' => Color::Violet,
                 'danger'  => Color::Rose,
                 'warning' => Color::Amber,
                 'success' => Color::Emerald,
@@ -90,10 +79,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): HtmlString => new HtmlString(
-                    '<link rel="preconnect" href="https://fonts.googleapis.com">' .
-                    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' .
-                    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Serif+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">' .
-                    '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">' .
+                    '<link rel="stylesheet" href="' . \Illuminate\Support\Facades\Vite::asset('resources/css/fonts.css') . '">' .
+                    '<link rel="stylesheet" href="' . asset('rurumi/admin.css') . '">' .
                     '<link rel="stylesheet" href="' . asset('css/eriiba-admin-v3.css?v=' . \App\Models\Setting::retrieve('css_version', '5')) . '">'
                 )
             )

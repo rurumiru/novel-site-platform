@@ -1,4 +1,4 @@
-<div class="editor-shell">
+<div class="editor-shell ru-author">
     <div class="editor-head">
         <div>
             <h1>Кабинет автора</h1>

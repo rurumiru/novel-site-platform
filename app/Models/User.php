@@ -43,8 +43,7 @@ class User extends Authenticatable implements FilamentUser {
     }
 
     public function canAccessPanel(Panel $panel): bool {
-        return $this->hasRole(['owner', 'super_admin', 'deputy_admin', 'moderator'])
-            || $this->email === 'admin@localhost';
+        return $this->hasRole(['owner', 'super_admin', 'deputy_admin', 'moderator']);
     }
 
     public function isOwner(): bool {

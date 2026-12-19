@@ -31,7 +31,7 @@ class AuthController extends Controller {
             'username' => 'required|string|min:3|max:30|alpha_dash|unique:users',
             'email'    => 'required|email|unique:users',
             'social_link' => 'required|string',
-            'password' => 'required|min:6|confirmed'
+            'password' => 'required|string|min:8|confirmed'
         ], [
             'username.unique'    => 'Этот логин уже занят.',
             'username.alpha_dash'=> 'Логин может содержать только латинские буквы, цифры и символ _.',

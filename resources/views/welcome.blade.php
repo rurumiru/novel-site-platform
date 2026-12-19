@@ -17,6 +17,22 @@
             return !empty($svc['route']) && \Illuminate\Support\Facades\Route::has($svc['route']);
         })->values()->all();
     @endphp
+    @php
+        $isGuest_W   = !\Illuminate\Support\Facades\Auth::check();
+        $hideAdult_W = $isGuest_W && filter_var(\App\Models\Setting::retrieve('hide_adult_for_guests', '1'), FILTER_VALIDATE_BOOLEAN);
+        $isRu_W      = \App\Services\GeoService::isRu(request()->ip());
+
+        $heroTopAllTime = \App\Models\Novel::where('is_published', true)
+            ->when($isRu_W,      fn($q) => $q->where('is_restricted', false))
+            ->when($hideAdult_W, fn($q) => $q->where('is_adult', false))
+            ->when($isGuest_W,   fn($q) => $q->where('hide_from_guests', false))
+            ->with(['publisher:id,name', 'genres'])
+            ->orderByDesc('views')->orderBy('id')
+            ->take(7)->get();
+    @endphp
+    @if($heroTopAllTime->isNotEmpty())
+        @include('partials.rurumi-feature')
+    @endif
     @if(!empty($services))
         <section class="eri-section" style="padding-top:14px;padding-bottom:0;">
             <div class="home-services">
@@ -32,31 +48,22 @@
         </section>
     @endif
 
-    @php
-        $isGuest_W   = !\Illuminate\Support\Facades\Auth::check();
-        $hideAdult_W = $isGuest_W && filter_var(\App\Models\Setting::retrieve('hide_adult_for_guests', '1'), FILTER_VALIDATE_BOOLEAN);
-        $isRu_W      = \App\Services\GeoService::isRu(request()->ip());
+    @if($latest->isNotEmpty())
+        @include('partials.chapter-feed', ['chapters' => $latest, 'home' => true])
+    @endif
 
-        $heroTopAllTime = \App\Models\Novel::where('is_published', true)
-            ->when($isRu_W,      fn($q) => $q->where('is_restricted', false))
-            ->when($hideAdult_W, fn($q) => $q->where('is_adult', false))
-            ->when($isGuest_W,   fn($q) => $q->where('hide_from_guests', false))
-            ->with('publisher:id,name')
-            ->orderByDesc('views')
-            ->take(7)->get();
-    @endphp
     @if($heroTopAllTime->isNotEmpty())
         <section class="eri-section hero-section">
             <div class="hero-popular">
                 <div class="hero-popular-head">
-                    <h2 class="hero-popular-title">Популярное за всё время</h2>
+                    <h2 class="hero-popular-title">Популярные новеллы</h2>
                     <a href="{{ route('rankings') }}" wire:navigate class="hero-popular-more">Все рейтинги →</a>
                 </div>
                 <div class="hero-popular-row">
                     @foreach($heroTopAllTime as $n)
                         <a href="{{ route('novel.show', $n->id) }}" wire:navigate class="hero-popular-card">
                             <div class="hero-popular-cover">
-                                <x-eriiba.cover :novel="$n" />
+                                <x-eriiba.cover :novel="$n" :rank="$loop->iteration" />
                             </div>
                             <div class="hero-popular-name">{{ $n->title }}</div>
                             <div class="hero-popular-author">{{ $n->publisher?->name ?? '—' }}</div>
@@ -484,7 +491,7 @@
             ->when($isRuM,      fn($q) => $q->where('is_restricted', false))
             ->when($hideAdultM, fn($q) => $q->where('is_adult', false))
             ->when($isGuestM,   fn($q) => $q->where('hide_from_guests', false))
-            ->orderByDesc('views')
+            ->orderByDesc('views')->orderBy('id')
             ->take(7)->get();
     @endphp
     @if($millionPicks->count() >= 4)
@@ -595,65 +602,45 @@
         $hideAdultHot = $isGuestHot && filter_var(\App\Models\Setting::retrieve('hide_adult_for_guests', '1'), FILTER_VALIDATE_BOOLEAN);
         $isRuHot      = \App\Services\GeoService::isRu(request()->ip());
 
-        $hotPlus = \App\Models\Novel::where('is_published', true)
-            ->where('price', '>', 0)
-            ->when($isRuHot,    fn($q) => $q->where('is_restricted', false))
+        $shelf = \App\Models\Novel::where('is_published', true)
+            ->when($isRuHot, fn($q) => $q->where('is_restricted', false))
             ->when($hideAdultHot, fn($q) => $q->where('is_adult', false))
             ->when($isGuestHot, fn($q) => $q->where('hide_from_guests', false))
-            ->withCount('chapters')
-            ->latest()->take(6)->get();
-
-        $hotCompleted = \App\Models\Novel::where('is_published', true)
-            ->where('status', 'completed')
-            ->when($isRuHot,    fn($q) => $q->where('is_restricted', false))
-            ->when($hideAdultHot, fn($q) => $q->where('is_adult', false))
-            ->when($isGuestHot, fn($q) => $q->where('hide_from_guests', false))
-            ->withCount('chapters')
-            ->latest()->take(6)->get();
+            ->whereHas('chapters', fn($q) => $q->published())
+            ->withCount(['chapters' => fn($q) => $q->published()])
+            ->with('genres')->latest('updated_at')->orderByDesc('id');
+        $shelves = collect([
+            'Завершённые истории' => (clone $shelf)->where('status','completed')->take(6)->get(),
+            'Новинки Plus' => (clone $shelf)->where('price','>',0)->take(6)->get(),
+        ])->filter(fn($items) => $items->isNotEmpty());
     @endphp
-    @if($hotPlus->count() || $hotCompleted->count())
-        <section class="eri-section" x-data="{ hotTab: '{{ $hotPlus->count() ? 'plus' : 'completed' }}' }">
-            <x-eriiba.section-head title="Горячая новая работа" sub="свежие новинки в Plus и завершённые истории" :more="route('catalog')" moreLabel="Весь каталог →" />
-
-            <div class="home-hot-tabs">
-                @if($hotPlus->count())
-                    <button type="button" class="home-hot-tab" :class="hotTab==='plus' ? 'on' : ''" @click="hotTab='plus'">
-                        <i class="fa-solid fa-crown" style="margin-right:5px;color:#f59e0b;"></i>Новый Plus работает
-                    </button>
-                @endif
-                @if($hotCompleted->count())
-                    <button type="button" class="home-hot-tab" :class="hotTab==='completed' ? 'on' : ''" @click="hotTab='completed'">
-                        <i class="fa-solid fa-flag-checkered" style="margin-right:5px;"></i>Новые завершённые
-                    </button>
-                @endif
-            </div>
-
-            @if($hotPlus->count())
-                <div x-show="hotTab==='plus'" class="home-hot-grid">
-                    @foreach($hotPlus as $n)
-                        <a href="{{ route('novel.show', $n->id) }}" wire:navigate class="continue-card" style="padding:0;flex-direction:column;align-items:stretch;background:transparent;border:0;">
-                            <div class="continue-cover" style="width:100%;aspect-ratio:2/3;margin-bottom:8px;">
-                                <x-eriiba.cover :novel="$n" />
-                            </div>
-                            <div class="continue-title" style="font-size:13px;line-height:1.3;">{{ $n->title }}</div>
-                            <div class="continue-chapter" style="font-size:11px;">{{ $n->chapters_count }} гл.</div>
-                        </a>
+    @if($shelves->isNotEmpty())
+        <section class="eri-section finished-shelf" x-data="{ selected: 0 }">
+            <x-eriiba.section-head :title="$shelves->count() === 1 ? $shelves->keys()->first() : 'Что почитать'" :more="route('catalog')" moreLabel="Весь каталог →" />
+            @if($shelves->count() > 1)
+                <div class="ne-tabs">
+                    @foreach($shelves as $label => $items)
+                        <button class="ne-tab" type="button" :class="{on: selected === {{ $loop->index }}}" @click="selected = {{ $loop->index }}" :aria-pressed="selected === {{ $loop->index }}">{{ $label }}</button>
                     @endforeach
                 </div>
             @endif
-            @if($hotCompleted->count())
-                <div x-show="hotTab==='completed'" x-cloak class="home-hot-grid">
-                    @foreach($hotCompleted as $n)
-                        <a href="{{ route('novel.show', $n->id) }}" wire:navigate class="continue-card" style="padding:0;flex-direction:column;align-items:stretch;background:transparent;border:0;">
-                            <div class="continue-cover" style="width:100%;aspect-ratio:2/3;margin-bottom:8px;">
-                                <x-eriiba.cover :novel="$n" />
+            @foreach($shelves as $items)
+                <div class="finished-books" x-show="selected === {{ $loop->index }}" @if(!$loop->first) x-cloak @endif>
+                    @foreach($items as $book)
+                        <a href="{{ route('novel.show', $book->id) }}" wire:navigate>
+                            <div><x-eriiba.cover :novel="$book" /></div>
+                            <div>
+                                <small>{{ $book->genres->first()?->name }}</small>
+                                <strong>{{ $book->title }}</strong>
+                                <span>{{ $book->chapters_count }}&nbsp;гл.</span>
+                                @if($items->count() === 1)
+                                    <p>{{ \Illuminate\Support\Str::limit(strip_tags($book->description), 220) }}</p>
+                                @endif
                             </div>
-                            <div class="continue-title" style="font-size:13px;line-height:1.3;">{{ $n->title }}</div>
-                            <div class="continue-chapter" style="font-size:11px;">Завершено · {{ $n->chapters_count }} гл.</div>
                         </a>
                     @endforeach
                 </div>
-            @endif
+            @endforeach
         </section>
     @endif
 
@@ -744,53 +731,6 @@
                             @endif
                             <div class="overlay">
                                 <div class="title">{{ $ev->novel->title }}</div>
-                            </div>
-                        </a>
-                    @endif
-                @endforeach
-            </div>
-        </section>
-    @endif
-
-    @php
-        $isGuestLast = !\Illuminate\Support\Facades\Auth::check();
-        $hideAdultLast = $isGuestLast && filter_var(\App\Models\Setting::retrieve('hide_adult_for_guests', '1'), FILTER_VALIDATE_BOOLEAN);
-        $latestChaptersRaw = \App\Models\Chapter::published()
-            ->with(['novel' => fn($q) => $q->select('id','title','cover_image','slug','user_id','is_adult','hide_from_guests')
-                ->withCount(['chapters as total_chapters_count' => fn($q2) => $q2->published()])
-                ->with('publisher:id,name,username')])
-            ->when($isGuestLast, fn($q) => $q->whereHas('novel', fn($nq) => $nq->where('hide_from_guests', false)))
-            ->when($hideAdultLast, fn($q) => $q->whereHas('novel', fn($nq) => $nq->where('is_adult', false)))
-            ->select(['chapters.id','chapters.novel_id','chapters.title','chapters.sort_order','chapters.is_locked','chapters.is_published','chapters.published_at','chapters.created_at'])
-            ->orderByRaw('COALESCE(published_at, created_at) DESC')
-            ->take(100)->get();
-        $latestByNovel = $latestChaptersRaw->unique('novel_id')->take(12)->values();
-    @endphp
-    @if($latestByNovel->count())
-        <section class="eri-section">
-            <x-eriiba.section-head title="Последние обновления" sub="новеллы со свежими главами" :more="route('updates')" moreLabel="Все обновления →" />
-            <div class="updates-list">
-                @foreach($latestByNovel as $chapter)
-                    @if($chapter->novel)
-                        @php
-                            $whenAgo = \Carbon\Carbon::parse($chapter->published_at ?? $chapter->created_at)->diffForHumans(null, true, true);
-                            $totalCh = $chapter->novel->total_chapters_count ?? 0;
-                        @endphp
-                        <a href="{{ route('novel.show', $chapter->novel->id) }}" wire:navigate class="updates-row">
-                            <div class="updates-cover">
-                                <x-eriiba.cover :novel="$chapter->novel" :lock="$chapter->is_locked ?? false" />
-                            </div>
-                            <div class="updates-info">
-                                <div class="updates-novel" title="{{ $chapter->novel->title }}">{{ $chapter->novel->title }}</div>
-                                <div class="updates-chapter" title="{{ $chapter->title }}">
-                                    <i class="fa-solid fa-circle-arrow-up"></i>
-                                    <span class="updates-chapter-name">{{ $chapter->title }}</span>
-                                    <span class="updates-chapter-time">· {{ $whenAgo }}</span>
-                                </div>
-                            </div>
-                            <div class="updates-count" title="Всего глав в новелле">
-                                <div class="updates-count-num">{{ $totalCh }}</div>
-                                <div class="updates-count-label">глав</div>
                             </div>
                         </a>
                     @endif

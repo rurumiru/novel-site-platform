@@ -23,7 +23,10 @@
     $initials = mb_strtoupper(mb_substr($user->name, 0, 2));
 @endphp
 
-<div x-data="{ tab: window.location.hash.slice(1) || 'history' }">
+<div class="account-page" x-data="{ tabs: @js(array_column($tabs, 'key')), tab: 'history',
+        syncTab() { const key = location.hash.slice(1); this.tab = this.tabs.includes(key) ? key : 'history' }
+    }" x-init="syncTab()" @hashchange.window="syncTab()">
+    <div class="account-sky" aria-hidden="true"></div>
 
     <div class="profile-banner">
         <div class="profile-banner-inner">
@@ -112,8 +115,8 @@
         </div>
         <div class="stat-card">
             <div class="lbl">Баланс</div>
-            <div class="val">{{ number_format((float)$user->balance, 0, ',', ' ') }}</div>
-            <div class="delta neg">рублей</div>
+            <div class="val">{{ number_format((float)$user->balance, 0, ',', ' ') }} ₽</div>
+
         </div>
         <div class="stat-card">
             <div class="lbl">С нами с</div>

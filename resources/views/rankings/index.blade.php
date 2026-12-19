@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Рейтинги — eriiba')
+@section('title', 'Рейтинги — ' . \App\Models\Setting::retrieve('site_name', 'Rurumi'))
 
 @section('content')
 @php
@@ -58,7 +58,7 @@
 
 <div class="rk-head">
     <h1>Рейтинги</h1>
-    <p>Самые читаемые, самые любимые и самые подписываемые серии. Фильтруйте по периоду и метрике, чтобы посмотреть, что в моменте на верху.</p>
+
 
     <div class="rk-controls">
         
@@ -86,8 +86,8 @@
         $silver = $podium[1];
         $bronze = $podium[2];
         $podiumOrder = [
+            ['n' => $gold,   'place' => 1, 'cls' => 'gold',   'label' => '1-е место'],
             ['n' => $silver, 'place' => 2, 'cls' => 'silver', 'label' => '2-е место'],
-            ['n' => $gold,   'place' => 1, 'cls' => 'gold',   'label' => '★ 1-е место'],
             ['n' => $bronze, 'place' => 3, 'cls' => 'bronze', 'label' => '3-е место'],
         ];
     @endphp

@@ -1303,7 +1303,7 @@
   margin-bottom: 12px; text-wrap: pretty;
 }
 .novel-syn.open { max-height: none; }
-.novel-syn:not(.open)::after {
+.novel-syn.clipped:not(.open)::after {
   content: "";
   position: absolute; bottom: 0; left: 0; right: 0;
   height: 60px;

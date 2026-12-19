@@ -4,6 +4,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'media' => env('AWS_BUCKET') ? 's3' : 'public',
+
     'disks' => [
 
         'local' => [
