@@ -1,8 +1,26 @@
-            - name: Laravel Cloud Deploy
-  # You may pin to the exact commit or the version.
-  # uses: nhedger/laravel-cloud-deploy@ca557316aa8cf08fed0efdb740c0c093d4e423f7
-  uses: nhedger/laravel-cloud-deploy@v1.0.0
-  with:
-    # The webhook URL to trigger the deployment
-    webhook: 
-          
+name: Copilot setup steps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+      - .github/actions/prepare/action.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+      - .github/actions/prepare/action.yml
+
+permissions:
+  contents: read
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare

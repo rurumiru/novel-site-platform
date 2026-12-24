@@ -1,0 +1,46 @@
+name: Prepare Laravel
+description: Install the PHP and frontend dependencies and migrate an isolated SQLite database.
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: dom, gd, intl, mbstring, pdo_sqlite, zip
+        tools: composer:v2
+        coverage: none
+
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '22'
+        cache: npm
+
+    - name: Configure a fresh workspace
+      shell: bash
+      run: |
+        set -eu
+        cp .env.example .env
+        touch database/database.sqlite
+        sed -i -E '/^(DB_CONNECTION|DB_DATABASE|CACHE_STORE|SESSION_DRIVER|QUEUE_CONNECTION|MAIL_MAILER)=/d' .env
+        cat >> .env <<EOF
+
+        DB_CONNECTION=sqlite
+        DB_DATABASE=$GITHUB_WORKSPACE/database/database.sqlite
+        CACHE_STORE=array
+        SESSION_DRIVER=array
+        QUEUE_CONNECTION=sync
+        MAIL_MAILER=array
+        EOF
+
+    - name: Install PHP dependencies and migrate
+      shell: bash
+      run: |
+        composer install --prefer-dist --no-interaction --no-progress
+        php artisan key:generate
+        php artisan migrate --force
+
+    - name: Build Vite assets
+      shell: bash
+      run: |
+        npm ci
+        npm run build
