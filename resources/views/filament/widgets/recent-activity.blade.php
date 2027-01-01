@@ -10,7 +10,7 @@
         @else
             <div class="eri-admin-feed">
                 @foreach($items as $it)
-                    <a href="{{ url($it['href']) }}" class="eri-admin-feed-item">
+                    <a @if($it['href']) href="{{ $it['href'] }}" @endif class="eri-admin-feed-item">
                         <span class="eri-admin-feed-icon {{ $it['class'] }}">
                             <i class="fa-solid {{ $it['icon'] }}"></i>
                         </span>

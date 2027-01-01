@@ -1,6 +1,6 @@
-<button wire:click="toggle"
-        style="background:none;border:0;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:var(--r-sm);font-family:inherit;color:{{ $isLiked ? 'var(--err)' : 'var(--text-muted)' }};transition:background 0.15s;"
-        onmouseover="this.style.background='var(--surface-2)'" onmouseout="this.style.background='transparent'">
-    <i class="{{ $isLiked ? 'fa-solid' : 'fa-regular' }} fa-heart" style="font-size:20px;"></i>
-    <span style="font-size:11px;font-weight:700;font-family:var(--mono);">{{ $count }}</span>
+<button type="button" @auth wire:click="toggle" wire:loading.attr="disabled" @else @click="$dispatch('reader-login')" @endauth class="rv-recommend"
+        aria-pressed="{{ $isLiked ? 'true' : 'false' }}"
+        title="{{ $isLiked ? 'Отменить рекомендацию' : 'Рекомендовать главу' }}">
+    <svg aria-hidden="true"><use href="#rv-like"/></svg>
+    <span><span class="rv-desktop-label">Рекомендовать</span><span class="rv-mobile-label">Нравится</span><small> ({{ number_format($count, 0, ',', ' ') }})</small></span>
 </button>

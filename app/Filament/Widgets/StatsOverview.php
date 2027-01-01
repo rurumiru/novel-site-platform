@@ -1,7 +1,7 @@
 <?php
+
 namespace App\Filament\Widgets;
 
-use App\Models\ChapterError;
 use App\Models\Chapter;
 use App\Models\Comment;
 use App\Models\Novel;
@@ -9,90 +9,59 @@ use App\Models\NovelView;
 use App\Models\Subscription;
 use App\Models\Transaction;
 use App\Models\User;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Schema;
 
-class StatsOverview extends StatsOverviewWidget
+class StatsOverview extends Widget
 {
     protected static ?int $sort = -3;
+
+    protected static bool $isLazy = false;
+
+    protected string $view = 'filament.widgets.metrics';
+
     protected int|string|array $columnSpan = 'full';
 
-    protected function getColumns(): int
+    public int $period = 7;
+
+    protected function getViewData(): array
     {
-        return 4;
-    }
+        $days = in_array($this->period, [7, 30, 90], true) ? $this->period : 7;
+        $today = now()->toDateString();
+        $start = now()->subDays($days - 1)->toDateString();
+        $format = fn ($n) => number_format($n, 0, ',', ' ');
 
-    protected function getStats(): array
-    {
-        $usersTotal     = User::count();
-        $novelsTotal    = Novel::where('is_published', true)->count();
-        $chaptersTotal  = Chapter::where('is_published', true)->count();
-
-        $today          = now()->toDateString();
-        $weekStart      = now()->subDays(7)->toDateString();
-        $monthStart     = now()->subDays(30)->toDateString();
-
-        $newUsersWeek   = User::where('created_at', '>=', now()->subDays(7))->count();
-        $newUsersToday  = User::whereDate('created_at', $today)->count();
-
-        $viewsToday     = NovelView::where('viewed_at', $today)->count();
-        $viewsWeek      = NovelView::where('viewed_at', '>=', $weekStart)->count();
-
-        $commentsToday  = Comment::whereDate('created_at', $today)->count();
-        $commentsWeek   = Comment::where('created_at', '>=', now()->subDays(7))->count();
-
-        $revenueWeek = (int) Transaction::where('status', 'completed')
-            ->where('created_at', '>=', now()->subDays(7))
-            ->sum('amount');
-        $revenueToday = (int) Transaction::where('status', 'completed')
-            ->whereDate('created_at', $today)
-            ->sum('amount');
-
-        $activeSubs = Schema::hasTable('subscriptions')
-            ? Subscription::where('status', 'active')->count()
-            : 0;
-        $newSubsWeek = Schema::hasTable('subscriptions')
-            ? Subscription::where('status', 'active')->where('created_at', '>=', now()->subDays(7))->count()
-            : 0;
+        $traffic = NovelView::whereBetween('viewed_at', [$start, $today])
+            ->selectRaw('viewed_at, COUNT(*) as n')->groupBy('viewed_at')->pluck('n', 'viewed_at');
+        $daily = collect(range($days - 1, 0))->map(fn ($offset) => [
+            'day' => now()->subDays($offset)->format('d.m'),
+            'count' => (int) $traffic->get(now()->subDays($offset)->toDateString(), 0),
+        ]);
+        $max = max(1, $daily->max('count'));
+        $signups = User::where('created_at', '>=', $start)->count();
+        $comments = Comment::where('created_at', '>=', $start)->count();
+        $commentsToday = Comment::whereDate('created_at', $today)->count();
+        $payments = Transaction::where('status', 'completed')->where('created_at', '>=', $start);
+        $revenue = (clone $payments)->sum('amount');
+        $revenueToday = $payments->whereDate('created_at', $today)->sum('amount');
+        $active = Subscription::where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+        $subs = Schema::hasTable('subscriptions') ? (clone $active)->count() : 0;
+        $newSubs = $subs ? $active->where('created_at', '>=', $start)->count() : 0;
+        $books = Novel::where('is_published', true)->count();
+        $chapters = Chapter::published()->whereHas('novel', fn ($q) => $q->where('is_published', true))->count();
+        $period = 'за '.$days.' дней';
 
         return [
-            Stat::make('Пользователи', number_format($usersTotal, 0, '.', ' '))
-                ->description("+{$newUsersWeek} за неделю · {$newUsersToday} сегодня")
-                ->descriptionIcon('heroicon-m-arrow-trending-up')
-                ->color($newUsersWeek > 0 ? 'success' : 'gray'),
-
-            Stat::make('Просмотры за неделю', $this->humanize($viewsWeek))
-                ->description($this->humanize($viewsToday) . ' сегодня')
-                ->descriptionIcon('heroicon-m-eye')
-                ->color('info'),
-
-            Stat::make('Доход за неделю', number_format($revenueWeek, 0, '.', ' ') . ' ₽')
-                ->description(number_format($revenueToday, 0, '.', ' ') . ' ₽ сегодня')
-                ->descriptionIcon('heroicon-m-banknotes')
-                ->color($revenueWeek > 0 ? 'success' : 'gray'),
-
-            Stat::make('Активные подписки', number_format($activeSubs, 0, '.', ' '))
-                ->description("+{$newSubsWeek} новых за неделю")
-                ->descriptionIcon('heroicon-m-credit-card')
-                ->color($activeSubs > 0 ? 'success' : 'gray'),
-
-            Stat::make('Новеллы', number_format($novelsTotal, 0, '.', ' '))
-                ->description($chaptersTotal . ' опубликованных глав')
-                ->descriptionIcon('heroicon-m-book-open')
-                ->color('primary'),
-
-            Stat::make('Комментарии за неделю', number_format($commentsWeek, 0, '.', ' '))
-                ->description($commentsToday . ' сегодня')
-                ->descriptionIcon('heroicon-m-chat-bubble-left-right')
-                ->color($commentsToday > 0 ? 'success' : 'gray'),
+            'days' => $days, 'daily' => $daily, 'max' => $max,
+            'metrics' => [
+                ['Просмотры', $format($traffic->sum()), $format($traffic->get($today, 0)).' сегодня', 'eye', null],
+                ['Пользователи', $format(User::count()), '+'.$format($signups).' '.$period, 'users', url('/admin/users')],
+                ['Книги', $format($books), 'Глав опубликовано · '.$format($chapters), 'book-open', url('/admin/novels')],
+                ['Комментарии '.$period, $format($comments), $format($commentsToday).' сегодня', 'comments', url('/admin/comments')],
+                ['Активные подписки', $format($subs), '+'.$format($newSubs).' '.$period, 'bookmark', null],
+                ['Доход '.$period, $format($revenue).' ₽', $format($revenueToday).' ₽ сегодня', 'wallet', null],
+            ],
         ];
-    }
-
-    private function humanize(int $n): string
-    {
-        if ($n >= 1_000_000) return round($n / 1_000_000, 1) . 'M';
-        if ($n >= 1_000)     return round($n / 1_000, 1) . 'K';
-        return (string) $n;
     }
 }

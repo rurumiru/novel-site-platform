@@ -17,17 +17,19 @@ class RatingWidget extends Component {
         }
     }
 
-    public function rate($score) {
+    public function rate(int $score) {
         if (!Auth::check()) {
             return redirect()->route('login');
         }
         
+        if ($score < 1 || $score > 5) return;
         $this->novel->ratings()->updateOrCreate(
             ['user_id' => Auth::id()],
             ['score' => $score]
         );
         
         $this->myRating = $score;
+        $this->dispatch('book-rated', score: $this->novel->average_rating);
     }
 
     public function render() {

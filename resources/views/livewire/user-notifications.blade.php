@@ -1,6 +1,6 @@
-<div class="eri-section" style="max-width:760px;">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;gap:12px;flex-wrap:wrap;">
-        <h1 style="font-family:var(--display);font-size:32px;font-weight:500;letter-spacing:-0.02em;color:var(--text);margin:0;">Уведомления</h1>
+<div class="eri-section inbox-page">
+    <div class="section-bar">
+        <h1>Уведомления</h1>
         @if(($counts[$tab] ?? 0) > 0)
             <button wire:click="markAllAsRead" class="eri-btn ghost sm">
                 <i class="fa-solid fa-check-double"></i> Прочитать все
@@ -37,6 +37,7 @@
                     'new_chapter'    => ['icon' => 'fa-book-open',             'color' => 'var(--ok)'],
                     'new_message'    => ['icon' => 'fa-envelope',              'color' => 'var(--accent)'],
                     'beta_chapter'   => ['icon' => 'fa-users',                 'color' => 'var(--tag-mystery-fg)'],
+                    'forum.new_reply'=> ['icon' => 'fa-comments', 'color' => 'var(--accent)'],
                     'new_comment'    => ['icon' => 'fa-comments',              'color' => 'var(--accent)'],
                 ];
                 $icon = $iconMap[$type] ?? ['icon' => 'fa-bell', 'color' => 'var(--text-muted)'];
@@ -92,8 +93,8 @@
                 @endif
             </div>
         @empty
-            <div style="text-align:center;padding:64px 20px;color:var(--text-muted);">
-                <i class="fa-regular fa-bell" style="font-size:42px;opacity:0.4;display:block;margin-bottom:12px;"></i>
+            <div class="inbox-empty">
+                <i class="fa-regular fa-bell" style="font-size:42px;opacity:0.4;display:inline-block;margin-bottom:12px;"></i>
                 <p style="font-weight:500;margin:0 0 4px;color:var(--text-3);">Нет уведомлений</p>
                 <p style="font-size:13px;margin:0;">В этом разделе пока пусто</p>
             </div>

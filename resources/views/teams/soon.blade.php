@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Команды переводчиков — eriiba')
+@section('title', 'Команды переводчиков — ' . \App\Models\Setting::retrieve('site_name', 'Rurumi'))
 @section('meta_description', 'Экосистема для команд переводчиков: гибкие роли, прозрачные доли дохода, инструменты совместной работы и аналитика.')
 
 @section('content')
@@ -13,13 +13,11 @@
         <div class="tsoon-hero-inner">
             <div class="tsoon-badge">
                 <i class="fa-solid fa-flask"></i>
-                Beta · в закрытом тестировании
+                Закрытое тестирование
             </div>
             <h1 class="tsoon-title">Команды<br>переводчиков</h1>
             <p class="tsoon-lead">
-                Полноценная среда для совместной работы: гибкие роли,
-                прозрачные доли дохода, общий глоссарий, внутренние обсуждения
-                и подробная аналитика — на одной платформе.
+                Распределяйте задачи, ведите общий глоссарий и следите за выпуском глав вместе с редакторами.
             </p>
             <div class="tsoon-hero-cta">
                 <a href="#mockups" class="eri-btn primary">

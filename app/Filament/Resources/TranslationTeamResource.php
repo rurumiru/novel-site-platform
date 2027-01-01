@@ -1,6 +1,14 @@
 <?php
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\TranslationTeamResource\Pages;
 use App\Filament\Resources\TranslationTeamResource\RelationManagers;
 use App\Models\TranslationTeam;
@@ -9,20 +17,19 @@ use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Infolists;
-use Filament\Infolists\Infolist;
 
 class TranslationTeamResource extends Resource {
     protected static ?string $model = TranslationTeam::class;
-    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-users';
     protected static ?string $navigationLabel = 'Команды';
-    protected static ?string $navigationGroup = 'Сообщество';
+    protected static string | \UnitEnum | null $navigationGroup = 'Сообщество';
     protected static ?int $navigationSort = 10;
     protected static ?string $modelLabel = 'Команда';
     protected static ?string $pluralModelLabel = 'Команды переводчиков';
 
-    public static function form(Forms\Form $form): Forms\Form {
-        return $form->schema([
-            Forms\Components\Section::make('Основное')->schema([
+    public static function form(Schema $schema): Schema {
+        return $schema->components([
+            Section::make('Основное')->schema([
                 Forms\Components\TextInput::make('name')
                     ->required()->maxLength(120)->label('Название'),
                 Forms\Components\TextInput::make('slug')
@@ -36,7 +43,7 @@ class TranslationTeamResource extends Resource {
                     ->rows(4)->label('Описание'),
             ])->columns(2),
 
-            Forms\Components\Section::make('Статус и настройки')->schema([
+            Section::make('Статус и настройки')->schema([
                 Forms\Components\Select::make('status')
                     ->options([
                         'active'     => '🔵 Активна',
@@ -63,14 +70,14 @@ class TranslationTeamResource extends Resource {
                     ->label('Минимальный trust level для заявки'),
             ])->columns(2),
 
-            Forms\Components\Section::make('Финансы')->schema([
+            Section::make('Финансы')->schema([
                 Forms\Components\TextInput::make('balance')
                     ->numeric()->suffix('₽')->label('Баланс команды'),
                 Forms\Components\TextInput::make('total_earned')
                     ->numeric()->suffix('₽')->label('Всего заработано')->disabled(),
             ])->columns(2)->collapsible()->collapsed(),
 
-            Forms\Components\Section::make('Контакты')->schema([
+            Section::make('Контакты')->schema([
                 Forms\Components\TextInput::make('discord')->url()->label('Discord')->prefix('https://'),
                 Forms\Components\TextInput::make('telegram')->url()->label('Telegram')->prefix('https://'),
                 Forms\Components\TextInput::make('vk')->url()->label('ВКонтакте')->prefix('https://'),
@@ -133,33 +140,33 @@ class TranslationTeamResource extends Resource {
                 Tables\Filters\TernaryFilter::make('is_official')->label('Официальные'),
                 Tables\Filters\TernaryFilter::make('is_featured')->label('На витрине'),
             ])
-            ->actions([
-                Tables\Actions\Action::make('view_site')
+            ->recordActions([
+                Action::make('view_site')
                     ->label('На сайте')->icon('heroicon-o-arrow-top-right-on-square')
                     ->url(fn($r) => route('teams.show', $r->slug))->openUrlInNewTab(),
-                Tables\Actions\EditAction::make()->label(''),
-                Tables\Actions\DeleteAction::make()->label(''),
+                EditAction::make()->label(''),
+                DeleteAction::make()->label(''),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\BulkAction::make('make_official')
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('make_official')
                         ->label('Сделать официальными')->icon('heroicon-o-check-badge')
                         ->action(fn($r) => $r->each->update(['is_official' => true])),
-                    Tables\Actions\BulkAction::make('feature')
+                    BulkAction::make('feature')
                         ->label('На витрину')->icon('heroicon-o-star')
                         ->action(fn($r) => $r->each->update(['is_featured' => true])),
-                    Tables\Actions\BulkAction::make('disband')
+                    BulkAction::make('disband')
                         ->label('Распустить')->color('danger')
                         ->requiresConfirmation()
                         ->action(fn($r) => $r->each->update(['status' => 'disbanded'])),
-                    Tables\Actions\DeleteBulkAction::make(),
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
 
-    public static function infolist(Infolist $infolist): Infolist {
-        return $infolist->schema([
-            Infolists\Components\Section::make('Информация')->schema([
+    public static function infolist(Schema $schema): Schema {
+        return $schema->components([
+            Section::make('Информация')->schema([
                 Infolists\Components\TextEntry::make('name')->label('Название'),
                 Infolists\Components\TextEntry::make('slug')->label('Slug')->copyable(),
                 Infolists\Components\TextEntry::make('leader.name')->label('Лидер'),
@@ -167,7 +174,7 @@ class TranslationTeamResource extends Resource {
                 Infolists\Components\TextEntry::make('mission')->label('Девиз'),
                 Infolists\Components\TextEntry::make('description')->label('Описание')->columnSpanFull(),
             ])->columns(3),
-            Infolists\Components\Section::make('Финансы')->schema([
+            Section::make('Финансы')->schema([
                 Infolists\Components\TextEntry::make('balance')->label('Баланс')->suffix(' ₽'),
                 Infolists\Components\TextEntry::make('total_earned')->label('Заработано')->suffix(' ₽'),
                 Infolists\Components\TextEntry::make('leader_share')->label('Доля лидера')->suffix('%'),

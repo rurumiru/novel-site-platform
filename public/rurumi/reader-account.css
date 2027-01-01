@@ -1,0 +1,267 @@
+/* Shared reader pages */
+.ra { width:min(calc(100% - 40px),1040px); margin:0 auto 86px; color:var(--text); font:550 14px/1.5 var(--sans); min-height:62vh }
+.ra :is(h1,h2,h3) { margin:0; color:var(--text); overflow-wrap:anywhere; letter-spacing:-.035em; font-weight:800; line-height:1.28 }
+.ra h1 { font-size:32px }
+.ra h2 { font-size:22px }
+.ra h3 { font-size:16px }
+.ra button,.ra a { transition:background .16s,color .16s,opacity .16s }
+.ra button { cursor:pointer }
+.ra button:disabled { cursor:default }
+.ra-nav,.ra-nav a,.ra-heading,.ra-tools,.ra-shelves,.ra-switches,.ra-resume,.ra-button,.ra-account>a,.ra-account button,.ra-progress,.ra-book-actions,.ra-book-actions>a,.ra-query,.ra-query label,.ra-themes,.ra-themes button,.ra-upload,.ra-file,.ra-save { display:flex; align-items:center; gap:10px }
+.ra-nav { border-bottom:1px solid var(--border); margin:0 0 30px; gap:32px }
+.ra-nav a { position:relative; padding:22px 0 19px; font-size:15px; font-weight:700; color:var(--text-muted) }
+.ra-nav a i { font-size:14px }
+.ra-nav a:is(:hover,[aria-current]),.ra-account a[aria-current] { color:var(--text) }
+.ra-nav a[aria-current]:after { content:""; position:absolute; inset:auto 0 -1px; height:3px; background:currentColor; border-radius:3px }
+.ra-button,.ra-resume,.ra-book-actions>a { justify-content:center; font-size:13px; font-weight:750; border-radius:10px; white-space:nowrap; padding:12px 19px; background:var(--text); color:var(--surface); width:fit-content }
+.ra-button:hover,.ra-resume:hover,.ra-book-actions>a:hover { opacity:.78 }
+.ra-notice { display:block; font-size:14px; padding:14px 18px; margin:16px 0; border-radius:10px; background:var(--surface-2); border-left:3px solid var(--text); overflow-wrap:anywhere }
+.ra-notice i { margin-right:12px }
+.ra-notice[role=alert] { font-weight:750 }
+.ra .ra-hero { min-height:192px; padding:34px 40px }
+.ra-hero .writer-art { object-position:68% 42% }
+.ra-hero h1 { margin:5px 0 9px; color:#fff; font-size:clamp(25px,3vw,37px) }
+.ra-hero .writer-face { width:92px }
+.ra-hero .writer-name i { margin-left:3px }
+.ra-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:24px 0 40px }
+.ra-metrics a { display:grid; justify-items:center; gap:3px; font-size:13px; color:var(--text-muted) }
+.ra-metrics a+a { border-left:1px solid var(--border) }
+.ra-metrics b { font-size:25px; letter-spacing:-.04em; font-weight:800; color:var(--text) }
+.ra-metrics a:hover { color:var(--text); text-decoration:underline; text-underline-offset:4px }
+.ra-columns,.ra-settings { display:grid; grid-template-columns:minmax(0,1fr) 292px; gap:45px; align-items:start }
+.ra-heading,.ra-tools,.ra-switches { justify-content:space-between }
+.ra-heading { margin:0 0 18px }
+.ra-heading>a,.ra-back,.ra-external { font-size:13px; font-weight:700; color:var(--text-3) }
+.ra-heading i,.ra-external i { font-size:11px; margin-left:5px }
+.ra-back { display:inline-block; margin-bottom:22px }
+.ra-gap { margin-top:32px }
+.ra-account { padding:18px; border-radius:16px; background:var(--surface-2); min-width:0 }
+.ra-account h2 { font-size:18px; margin:2px 9px 13px }
+.ra-account>a,.ra-account button { width:100%; min-height:44px; padding:10px 9px; gap:12px; border-radius:9px; font-size:14px; font-weight:650; color:var(--text-2); text-align:left }
+.ra-account>a:hover,.ra-account button:hover,.ra-account>a[aria-current] { background:var(--surface) }
+.ra-account a>i:first-child,.ra-account button i { width:18px; text-align:center }
+.ra-account strong,.ra-account a>i:last-child:not(:first-child) { margin-left:auto }
+.ra-account a>i:last-child:not(:first-child) { font-size:11px }
+.ra-account form { border-top:1px solid var(--border-strong); margin-top:10px; padding-top:10px }
+.ra-recent { display:grid; grid-template-columns:62px minmax(0,1fr) auto; gap:19px; align-items:center; padding:15px 0; border-bottom:1px solid var(--border) }
+.ra-recent:first-of-type { padding-top:0 }
+.ra .eri-cover { width:100%; aspect-ratio:2/3; border-radius:8px; box-shadow:0 2px 9px #0001 }
+.ra-recent p,.ra-caption p,.ra-caption small,.ra-parent,.ra-visit time,.ra-day small,.ra-hint { font-size:13px; color:var(--text-muted); overflow-wrap:anywhere }
+.ra-recent p,.ra-caption p { margin:5px 0 }
+.ra-progress { font-size:12px; font-weight:700; font-variant-numeric:tabular-nums }
+.ra-recent .ra-progress { max-width:225px; margin-top:9px }
+.ra-progress progress { display:block; height:5px; width:100%; min-width:0; overflow:hidden; appearance:none; border:none; border-radius:8px; color:var(--text); background:var(--surface-3) }
+.ra-progress progress::-webkit-progress-bar { background:var(--surface-3) }
+.ra-progress progress::-webkit-progress-value { background:var(--text); border-radius:8px }
+.ra-progress progress::-moz-progress-bar { background:var(--text); border-radius:8px }
+.ra-resume i,.ra-book-actions>a i { font-size:11px }
+.ra-recent:not(:first-of-type) .ra-resume,.ra-visit .ra-resume { background:var(--surface-2); color:var(--text) }
+.ra .ra-resume:hover,.ra-book-actions>a:hover { color:var(--surface); background:var(--text); opacity:.85 }
+.ra-strip { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:15px }
+.ra-strip strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:9px; line-height:1.35; font-size:13px; font-weight:800; overflow-wrap:anywhere }
+.ra-strip a:hover strong,.ra h3 a:hover,.ra-heading>a:hover,.ra-parent:hover,.ra-back:hover,.ra-external:hover { text-decoration:underline; text-underline-offset:3px }
+.ra-empty { display:flex; flex-direction:column; text-align:center; align-items:center; border-radius:15px; padding:36px 20px; background:var(--surface-2) }
+.ra-empty>i { font-size:23px; margin-bottom:16px }
+.ra-empty p { max-width:46ch; margin:7px 0 20px; font-size:14px; color:var(--text-muted) }
+.ra-primary { min-width:0 }
+
+/* Shelves and history */
+.ra-tools { margin:4px 0 26px; flex-wrap:wrap }
+.ra-query { gap:10px }
+.ra-query label,.ra-query select { min-height:43px; padding:0 13px; border-radius:10px; font:600 13px var(--sans); background:var(--surface-2); color:var(--text); border:none }
+.ra-query label { width:276px; justify-content:space-between; min-width:0 }
+.ra-query select { cursor:pointer; padding-right:30px }
+.ra-query input[type=search] { background:transparent; color:var(--text); border:none; min-width:0; width:100%; font:inherit; outline:none; box-shadow:none; padding:10px 0 }
+.ra-query input::placeholder { color:var(--text-muted) }
+.ra-query label:focus-within { outline:1px solid currentColor }
+.ra-query button { font-size:15px; padding:8px 0 8px 7px }
+.ra-switches { margin-bottom:25px; padding-bottom:19px; border-bottom:1px solid var(--border) }
+.ra-shelves { position:relative; gap:7px; flex-wrap:wrap; min-width:0 }
+.ra-shelves a { padding:9px 14px; border-radius:30px; font-size:13px; color:var(--text-2); background:var(--surface-2); font-weight:700; white-space:nowrap }
+.ra-shelves a:hover { background:var(--surface-3) }
+.ra-shelves span { opacity:.72; margin-left:4px; font-size:12px }
+.ra-shelves a[aria-current] { background:var(--text); color:var(--surface) }
+.ra-switches .mode-switch { display:flex; flex:none }
+.ra-library { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:32px 22px }
+.ra-book { min-width:0; display:flex; flex-direction:column; gap:12px }
+.ra-book .eri-cover { border-radius:12px }
+.ra-cover { display:block; min-width:0 }
+.ra-cover:hover img,.ra-strip a:hover img { transform:scale(1.05) }
+.ra-caption { min-width:0; display:flex; flex-direction:column; flex:1 }
+.ra-caption small { font-size:12px }
+.ra-caption h3 { margin-top:4px }
+.ra-caption p,.ra-caption small,.ra-recent p { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.ra-caption .ra-progress { margin-top:auto; padding-top:7px }
+.ra-book-actions { gap:6px; justify-content:space-between }
+.ra-book-actions>a { width:100%; background:var(--surface-2); color:var(--text); padding:10px 4px; font-size:12px; gap:6px }
+.ra-remove button { display:grid; place-items:center; width:36px; height:38px; border-radius:10px; border:1px solid var(--border); font-size:15px }
+.ra-remove button:hover { background:var(--surface-3) }
+.ra-library.ra-list { display:block }
+.ra-list .ra-book { display:grid; grid-template-columns:73px minmax(0,1fr) 185px; gap:18px; align-items:center; padding:17px 0; border-bottom:1px solid var(--border) }
+.ra-list .ra-progress { max-width:260px; padding-top:0 }
+.ra-list .ra-book-actions>a { max-width:138px; margin-left:auto }
+.ra-day { margin-top:30px }
+.ra-day h2 { display:flex; align-items:baseline; gap:12px; font-size:20px; padding-bottom:13px; border-bottom:2px solid var(--text) }
+.ra-day small { font-weight:550; letter-spacing:0 }
+.ra-visit { display:grid; grid-template-columns:46px 48px minmax(0,1fr) 132px 137px 33px; align-items:center; gap:20px; padding:16px 0; border-bottom:1px solid var(--border) }
+.ra-visit .ra-resume { justify-self:end; width:128px; padding:10px; font-size:12px }
+.ra-visit time { font-variant-numeric:tabular-nums }
+.ra-visit .ra-remove button { border:none; color:var(--text-muted) }
+.ra-hint { margin:-10px 0 20px }
+
+/* Settings */
+.ra-settings { grid-template-columns:245px minmax(0,1fr) }
+.ra-settings .ra-account { position:sticky; top:98px; padding:10px }
+.ra-fields { min-width:0 }
+.ra-fields section { scroll-margin-top:106px; border-top:1px solid var(--border); padding:26px 0; display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
+.ra-fields section:first-child#appearance { padding-top:4px; border:none }
+.ra-fields h2 { font-size:20px }
+.ra-fields p,.ra-fields small { color:var(--text-muted); font:500 13px/1.55 var(--sans); overflow-wrap:anywhere }
+.ra-fields small { font-size:12px }
+.ra-fields label:not(.ra-file),.ra-fields :is(#mail,#security) form { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; font-weight:700; min-width:0 }
+.ra-fields :is(#mail,#security) form { gap:15px }
+.ra-fields .ra-length { float:right }
+.ra-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.ra-fields :is(input:not([type=file]),textarea,select) { padding:12px 14px; width:100%; min-width:0; border:1px solid var(--border-strong); border-radius:9px; color:var(--text); background-color:var(--surface); font:550 14px/1.5 var(--sans) }
+.ra-fields :is(input:not([type=file]),textarea,select):focus { border-color:var(--text); outline:1px solid var(--text); box-shadow:none }
+.ra-fields :is(input[readonly],select:disabled) { background:var(--surface-2); color:var(--text-muted) }
+[data-theme=dark] .ra-fields input[type=date] { color-scheme:dark }
+.ra-fields textarea { resize:vertical; min-height:112px }
+.ra-upload { gap:20px; flex-wrap:wrap }
+.ra-upload .author-face { width:78px; font-size:24px }
+.ra-upload .ra-banner { width:116px; aspect-ratio:16/9; overflow:hidden; display:grid; place-items:center; background:var(--surface-2); border-radius:9px; color:var(--text-muted) }
+.ra-upload img { width:100%; height:100%; object-fit:cover }
+.ra-upload>div:nth-last-child(2) { flex:1; min-width:150px }
+.ra-file { position:relative; width:fit-content; overflow:hidden; cursor:pointer; border:1px solid var(--border-strong); font-size:13px; padding:9px 15px; border-radius:9px; font-weight:750; margin-bottom:5px }
+.ra-file input { position:absolute; inset:0; opacity:0; cursor:pointer }
+.ra-file:focus-within { outline:2px solid var(--text) }
+.ra-file:hover,.ra-themes button:hover { background:var(--surface-2) }
+.ra-save { position:sticky; z-index:2; bottom:0; justify-content:flex-end; padding:14px 0; border-top:1px solid var(--border); background:var(--bg); gap:22px }
+.ra-themes button { border-radius:10px; padding:12px 25px; border:1px solid var(--border-strong); font-size:14px; font-weight:700 }
+.ra-themes button[aria-pressed=true] { background:var(--text); border-color:var(--text); color:var(--surface) }
+
+@media(max-width:980px) {
+    .ra-library { grid-template-columns:repeat(4,minmax(0,1fr)); gap:26px 17px }
+    .ra-columns { grid-template-columns:minmax(0,1fr) 250px; gap:24px }
+    .ra-settings { grid-template-columns:210px minmax(0,1fr); gap:28px }
+    .ra-recent { gap:13px }
+    .ra-strip { grid-template-columns:repeat(4,minmax(0,1fr)) }
+    .ra-visit { grid-template-columns:39px 48px minmax(0,1fr) 110px 128px 33px; gap:13px }
+    .ra-save { bottom:67px }
+}
+@media(max-width:780px) {
+    .ra-columns,.ra-settings { display:flex; flex-direction:column; gap:24px; align-items:stretch }
+    .ra-settings .ra-account { position:static; display:flex; gap:4px; background:none; padding:0 0 7px; overflow-x:auto; scrollbar-width:none }
+    .ra-settings .ra-account a { white-space:nowrap; padding:8px 13px; font-size:12px; min-height:36px; background:var(--surface-2) }
+    .ra-switches { align-items:flex-start }
+    .ra-shelves { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none }
+    .ra-shelves a { padding-inline:12px }
+    .ra-library { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .ra-query { width:100% }
+    .ra-query label { flex:1 }
+    .ra-visit { grid-template-columns:40px 43px minmax(0,1fr) 98px 37px 31px; gap:12px }
+    .ra-visit .ra-resume { width:36px }
+    .ra-visit .ra-resume span { display:none }
+}
+@media(max-width:620px) {
+    .ra { width:calc(100% - 30px); margin-bottom:106px }
+    .ra-nav { justify-content:space-between; margin:0 0 20px; gap:4px }
+    .ra-nav a { font-size:clamp(11px,3vw,14px); gap:5px; padding:17px 0 }
+    .ra-nav a i { display:none }
+    .ra .ra-hero { padding:21px 16px; min-height:0; gap:14px 12px; grid-template-columns:58px minmax(0,1fr) }
+    .ra-hero .writer-face { width:58px; font-size:19px }
+    .ra-hero .writer-name h1 { font-size:22px; margin:4px 0 7px }
+    .ra-hero .writer-actions a { padding:10px 13px; font-size:12px }
+    .ra-metrics { margin:20px 0 28px }
+    .ra-metrics a { font-size:clamp(10px,2.8vw,12px); letter-spacing:-.03em }
+    .ra-metrics b { font-size:20px }
+    .ra h1 { font-size:25px }
+    .ra h2 { font-size:18px }
+    .ra h3 { font-size:14px }
+    .ra-heading { gap:5px; margin-bottom:15px }
+    .ra-heading>a { font-size:12px; white-space:nowrap }
+    .ra-heading>a i { margin-left:1px }
+    .ra-recent { grid-template-columns:50px minmax(0,1fr) 37px; gap:12px }
+    .ra-recent .ra-resume { padding:0; width:37px; height:37px }
+    .ra-recent .ra-resume span { display:none }
+    .ra-recent p,.ra-caption p,.ra-caption small,.ra-progress,.ra-hint { font-size:12px }
+    .ra-recent .ra-progress { margin:4px 0 0 }
+    .ra-strip { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none }
+    .ra-strip a { flex:none; width:32%; scroll-snap-align:start }
+    .ra-library { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 14px }
+    .ra-book { gap:9px }
+    .ra-tools { gap:17px; margin-bottom:17px }
+    .ra-tools .ra-external { font-size:12px }
+    .ra-query { gap:7px }
+    .ra-query select { max-width:42%; font-size:12px; padding-left:9px; padding-right:25px; background-position:right 5px center }
+    .ra-query label { padding:0 9px; gap:4px }
+    .ra-query input[type=search] { font-size:12px }
+    .ra-switches { gap:6px; margin-bottom:17px; padding-bottom:14px }
+    .ra-shelves { gap:6px }
+    .ra-shelves a { font-size:12px; padding:9px 11px }
+    .ra-switches .mode-switch button { width:31px }
+    .ra-book-actions { gap:4px }
+    .ra-book-actions>a { font-size:11px; height:36px; padding:0 4px }
+    .ra-remove button { width:32px; height:36px; font-size:13px }
+    .ra-list .ra-book { grid-template-columns:73px minmax(0,1fr); gap:9px 14px }
+    .ra-list .ra-cover { grid-row:1/3; align-self:start }
+    .ra-list .ra-book-actions { grid-column:2; justify-content:start; gap:8px }
+    .ra-list .ra-book-actions>a { margin-left:0 }
+    .ra-list .ra-caption .ra-progress { width:100% }
+    .ra-visit { grid-template-columns:46px minmax(0,1fr) 33px; gap:4px 12px; position:relative }
+    .ra-visit time { grid-row:2; font-size:11px; align-self:start }
+    .ra-visit .ra-cover { grid-column:1; grid-row:1 }
+    .ra-visit .ra-caption { grid-column:2; grid-row:1 }
+    .ra-visit .ra-progress { grid-row:2; grid-column:2 }
+    .ra-visit .ra-resume { grid-column:3; grid-row:1; align-self:start }
+    .ra-visit .ra-remove { position:absolute; bottom:10px; right:1px }
+    .ra-parent { font-size:12px }
+    .ra-pair { grid-template-columns:1fr; gap:15px }
+    .ra-fields section { padding:21px 0; gap:15px; scroll-margin-top:74px }
+    .ra-settings { gap:14px }
+    .ra-upload { gap:12px }
+    .ra-upload .author-face { width:64px }
+    .ra-fields :is(input:not([type=file]),textarea,select) { font-size:16px }
+    .ra-save { bottom:calc(67px + env(safe-area-inset-bottom)); gap:14px; padding-block:10px; font-size:13px }
+    .ra-save .ra-button { padding-inline:14px; font-size:12px }
+}
+@media(max-width:365px) {
+    .ra-book-actions>a i { display:none }
+    .ra-heading h2 { font-size:16px }
+    .ra-tools .ra-external { width:100% }
+    .ra-themes button { padding:10px 16px }
+}
+
+.ra-complete { display:inline-flex; gap:9px; align-items:center; justify-content:center; padding:11px 16px; font:700 13px var(--sans); color:var(--text); background:var(--surface-2); border:1px solid var(--border-strong); border-radius:10px }
+.ra-complete:enabled:hover { background:var(--text); color:var(--surface) }
+.ra-complete:disabled { border-color:transparent; color:var(--text-muted) }
+.ra-progress span { flex:none }
+.ra-fields .ra-pair label { align-content:start }
+.ra-query select { appearance:auto; background-image:none; padding-right:10px }
+
+.ra-record,.reader-review { display:flex; align-items:center; gap:18px; padding:20px 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere }
+.ra-record { justify-content:space-between }
+.ra-record>:last-child { text-align:right; flex:none }
+.ra-record small,.reader-review small,.reader-public h2 small,.ra-balance small { display:block; font-size:12px; color:var(--text-muted) }
+.ra-record h3,.reader-review h3 { margin-top:5px }
+.ra-balance { padding:20px; border-radius:14px; background:var(--surface-2); flex-wrap:wrap; margin-bottom:30px }
+.ra-balance>div { max-width:100% }
+.reader-public { margin-top:34px }
+.reader-public h2 { font:800 21px/1.3 var(--sans); letter-spacing:-.03em }
+.reader-public h2 small { display:inline; margin-left:6px; font-size:15px }
+.reader-public .ra-heading { justify-content:space-between; padding-bottom:16px; border-bottom:2px solid var(--text) }
+.reader-review .eri-cover,.ra-quote { width:82px; aspect-ratio:2/3; flex:none; border-radius:8px }
+.ra-quote { display:grid; place-items:center; font-size:25px; background:var(--surface-2) }
+.reader-review h3 { font:800 18px/1.4 var(--sans); letter-spacing:-.02em }
+.reader-review p { font:500 14px/1.6 var(--sans); margin:7px 0 0; color:var(--text-3) }
+.reader-review>i { margin-left:auto; color:var(--text-muted); font-size:12px }
+.reader-review:hover h3 { text-decoration:underline; text-underline-offset:3px }
+@media(max-width:620px) {
+    .reader-public .ra-heading { flex-wrap:wrap }
+    .reader-public h2 { font-size:18px }
+    .reader-review { align-items:start; gap:14px }
+    .reader-review .eri-cover,.ra-quote { width:62px }
+    .reader-review h3 { font-size:15px }
+    .reader-review p { font-size:13px }
+    .reader-review>i { display:none }
+}

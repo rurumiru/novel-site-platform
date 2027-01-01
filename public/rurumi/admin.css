@@ -1,0 +1,133 @@
+/* Rurumi publishing desk · Filament 5 */
+html:root {
+    --eri-bg:#f6f6f6; --eri-surface:#fff; --eri-surface-2:#f6f6f6; --eri-surface-3:#eee;
+    --eri-border:#e6e6e6; --eri-text:#141414; --eri-text-2:#333; --eri-text-muted:#676767;
+    --eri-accent:#181818; --eri-r-sm:8px;
+    --eri-display:"Manrope Variable",Arial,sans-serif; --eri-sans:var(--eri-display); --eri-mono:var(--eri-sans);
+    --font-family:var(--eri-sans); --eri-serif:var(--eri-sans);
+}
+html:root.dark {
+    --eri-bg:#101010; --eri-surface:#191919; --eri-surface-2:#242424; --eri-surface-3:#323232;
+    --eri-text:#f9f9f9; --eri-text-2:#ddd; --eri-text-muted:#aaa; --eri-border:#303030; --eri-accent:#fff;
+}
+html:root body.fi-body { background:var(--eri-bg); font-family:var(--eri-sans); color:var(--eri-text) }
+html:root .fi-logo { display:flex; align-items:center; gap:9px; font:800 22px var(--eri-sans); letter-spacing:-.05em }
+.fi-logo:before { content:''; background:url(mark.svg) center/contain no-repeat; width:30px; height:30px }
+.dark .fi-logo:before { filter:invert(1) }
+html:root .fi-sidebar,html:root .fi-sidebar-header,html:root .fi-topbar nav,html:root .fi-topbar {
+    background:var(--eri-surface); border-color:var(--eri-border); box-shadow:none
+}
+html:root .fi-sidebar { border-right:1px solid var(--eri-border) }
+html:root .fi-topbar { border-bottom:1px solid var(--eri-border) }
+html:root .fi-sidebar-nav { padding:18px 14px; gap:20px; scrollbar-width:thin }
+html:root .fi-sidebar-item-btn { border-radius:9px; padding:10px 12px }
+html:root .fi-sidebar-group-label { color:var(--eri-text-muted); font:700 12px var(--eri-sans) }
+html:root .fi-sidebar-item-label { font:650 14px var(--eri-sans) }
+
+
+.eri-admin-site-link { display:flex; align-items:center; gap:10px; padding:15px; border-top:1px solid var(--eri-border); font-size:13px }
+html:root .fi-header-heading { font:800 30px/1.18 var(--eri-sans); letter-spacing:-.04em }
+html:root .fi-header-subheading { font-size:14px; color:var(--eri-text-muted) }
+html:root .fi-btn { border-radius:9px; min-height:38px; font-weight:700 }
+html:root :is(.fi-section,.fi-ta-ctn,.fi-simple-main) {
+    background:var(--eri-surface); border:1px solid var(--eri-border); box-shadow:0 2px 6px #00000004; border-radius:15px
+}
+html:root .fi-section-header-heading { font:800 17px/1.3 var(--eri-sans); letter-spacing:-.02em }
+html:root .fi-section-header-description { font-size:13px }
+html:root .fi-ta-content { max-height:72vh; overflow:auto }
+html:root .fi-ta-table thead { position:sticky; top:0; z-index:2; background:var(--eri-surface-2) }
+html:root .fi-ta-header-cell { padding-block:14px; font-size:13px }
+html:root .fi-ta-row:hover { background:var(--eri-surface-2) }
+html:root .fi-input-wrp:focus-within { outline:2px solid var(--eri-accent) }
+.desk-queue a,.eri-admin-feed-item { display:flex; align-items:center; gap:14px; padding:12px 0; font-size:14px; font-weight:650 }
+.desk-queue a+a,.eri-admin-feed-item+.eri-admin-feed-item { border-top:1px solid var(--eri-border) }
+.desk-queue a:hover span,.eri-admin-feed-item[href]:hover .eri-admin-feed-meta { text-decoration:underline; text-underline-offset:3px }
+.desk-queue a>i:first-child,.eri-admin-feed-icon { display:grid; flex:none; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--eri-surface-2) }
+.desk-queue b { margin-left:auto; background:var(--eri-surface-2); padding:3px 9px; border-radius:8px }
+.desk-queue b.waiting { background:var(--eri-text); color:var(--eri-surface) }
+.desk-queue a>i:last-child { font-size:10px; color:var(--eri-text-muted) }
+.eri-admin-feed-time { margin-left:auto; color:var(--eri-text-muted); white-space:nowrap; font-size:12px }
+.eri-admin-feed-meta { overflow-wrap:anywhere; min-width:0; font-weight:500; color:var(--eri-text-2) }
+
+
+/* Workspace navigation */
+html:root .fi-sidebar { background:#171717; color:#fafafa; border-right:0; --sidebar-text:#dadada }
+html:root .fi-sidebar .fi-sidebar-header { background:transparent; color:white; border-bottom:1px solid #ffffff1a }
+html:root .fi-sidebar .fi-logo { color:white }
+html:root .fi-sidebar .fi-logo::before { filter:invert(1) }
+html:root .fi-sidebar .fi-sidebar-group-label { color:#b3b3b3; letter-spacing:.04em; font-weight:750 }
+html:root .fi-sidebar .fi-sidebar-item-btn { color:var(--sidebar-text); background:transparent; transition:background .16s; padding:10px 13px }
+html:root .fi-sidebar .fi-sidebar-item-btn :is(.fi-sidebar-item-label,.fi-icon,.fi-sidebar-item-icon) { color:inherit }
+html:root .fi-sidebar .fi-sidebar-item-btn:hover { background:#292929; color:white }
+html:root .fi-sidebar .fi-sidebar-item.fi-active>.fi-sidebar-item-btn { background:white; color:#151515; box-shadow:none }
+html:root .fi-sidebar :is(.fi-sidebar-group-btn,.fi-sidebar-header) .fi-icon { color:#cdcdcd }
+html:root .fi-sidebar .fi-sidebar-item-grouped-border { background:transparent }
+html:root .fi-sidebar-nav { scrollbar-color:#555 transparent; gap:15px; padding:16px 13px }
+html:root .fi-sidebar .eri-admin-site-link { display:flex; align-items:center; justify-content:center; gap:10px; padding:11px 6px; border:1px solid #ffffff38; border-radius:11px; color:#efefef; font-size:13px }
+html:root .fi-sidebar .eri-admin-site-link:hover { background:#333 }
+html:root .fi-main { max-width:1650px }
+html:root .fi-header-heading { font:800 clamp(26px,2.4vw,36px)/1.2 var(--eri-sans); letter-spacing:-.05em }
+html:root .fi-header-subheading { margin-top:5px; font-size:14px; color:var(--eri-text-muted) }
+html:root .fi-btn { border-radius:10px; font-weight:700; min-height:36px }
+html:root :is(.fi-section,.fi-ta-ctn) { border-radius:16px; border-color:var(--eri-border); box-shadow:0 2px 6px #00000004 }
+html:root .fi-ta-header-cell { background:var(--eri-surface-2); font-weight:750 }
+html:root .fi-ta-table td { border-color:var(--eri-border); vertical-align:middle }
+html:root .fi-input-wrp { border-radius:10px; min-height:38px; align-items:center }
+html:root .fi-ta-row:hover { background:color-mix(in srgb,var(--eri-text) 5%,var(--eri-surface)) }
+html:root .fi-ta-content { scrollbar-width:thin }
+.desk-summary { padding:21px; background:var(--eri-surface); border:1px solid var(--eri-border); border-radius:18px }
+.desk-summary>header,.desk-range,.desk-save { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.desk-summary h2 { font:800 19px/1.3 var(--eri-sans); letter-spacing:-.035em }
+.desk-range { background:var(--eri-surface-2); padding:4px; border-radius:10px; gap:2px }
+.desk-range button { border-radius:7px; color:var(--eri-text-muted); font:700 13px/1.4 var(--eri-sans); padding:7px 14px; cursor:pointer }
+.desk-range button[aria-pressed=true] { color:var(--eri-surface); background:var(--eri-text) }
+.desk-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; transition:opacity .15s; margin-top:17px }
+.desk-wait { opacity:.62 }
+.desk-metric { position:relative; border:1px solid var(--eri-border); border-radius:13px; display:flex; flex-direction:column; padding:16px; gap:5px }
+.desk-metric:has(a):hover { border-color:var(--eri-text) }
+.desk-metric>div { display:flex; align-items:center; gap:9px; color:var(--eri-text-muted); margin-bottom:auto; font:650 13px/1.35 var(--eri-sans) }
+.desk-metric :is(strong,a) { font:800 clamp(21px,1.9vw,30px)/1.15 var(--eri-sans); letter-spacing:-.04em; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; margin-top:7px }
+.desk-metric a::after { content:''; position:absolute; inset:0 }
+.desk-metric a i { position:absolute; right:14px; bottom:17px; font-size:11px; color:var(--eri-text-muted) }
+.desk-metric small { color:var(--eri-text-muted); font-size:12px }
+.desk-metric:first-child { grid-column:span 2; background:#1b1b1b; border-color:#1b1b1b; color:white; padding:19px 22px }
+.desk-metric:first-child :is(small,div) { color:#ddd }
+.desk-metric:first-child strong { font-size:36px }
+.desk-activity { display:flex; align-items:end; gap:2px; position:absolute; right:5%; bottom:20px; width:45%; height:58%; margin:0 }
+.desk-activity span { flex:1; background:#fafafa; border-radius:3px; transition:height .25s }
+.desk-activity .quiet { opacity:.4 }
+.desk-metric:nth-child(n+4) { grid-column:span 1 }
+.desk-metric:last-child { grid-column:span 2 }
+.desk-config .desk-save { background:var(--eri-surface); position:sticky; bottom:10px; z-index:5; border:1px solid var(--eri-border); border-radius:14px; padding:15px 20px; font-weight:750; box-shadow:0 6px 26px #0001; margin-top:20px }
+@media(min-width:1201px){
+    .desk-metrics { grid-template-columns:repeat(7,minmax(0,1fr)) }
+    .desk-metric:first-child { grid-column:span 2 }
+    .desk-metric:last-child { grid-column:span 1 }
+    .desk-metric { padding:14px }
+    .desk-metric>div i,.desk-metric a i { display:none }
+    .desk-activity { height:40%; width:38% }
+}
+@media(min-width:1201px) and (max-width:1520px) {
+    .desk-metrics { grid-template-columns:repeat(5,minmax(0,1fr)) }
+    .desk-metric:first-child { grid-row:span 2; grid-column:span 2; justify-content:start }
+    .desk-metric:first-child>div { margin-bottom:0 }
+    .desk-activity { height:38%; width:88%; right:6% }
+    .desk-metric:last-child { grid-column:span 2 }
+}
+@media(max-width:850px) {
+    .desk-summary { padding:14px }
+    .desk-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+    .desk-metric { padding:12px }
+    .desk-metric>div,.desk-range button { font-size:12px }
+    .desk-metric>div i,.desk-metric a i { display:none }
+    .desk-range { width:100% }
+    .desk-range button { flex:1; padding-inline:4px }
+    .desk-activity { height:47%; width:38% }
+    html:root .fi-main { padding-inline:14px }
+    html:root .fi-header-heading { font-size:25px }
+    .eri-admin-feed-item { font-size:12px }
+    .desk-save span { display:none }
+}
+
+
+html:root .fi-sidebar .fi-sidebar-item.fi-active>.fi-sidebar-item-btn :is(.fi-sidebar-item-label,.fi-icon,.fi-sidebar-item-icon){color:#151515}

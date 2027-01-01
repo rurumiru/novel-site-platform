@@ -12,7 +12,7 @@ runs:
 
     - uses: actions/setup-node@v6
       with:
-        node-version: '22'
+        node-version: '24'
         cache: npm
 
     - name: Configure a fresh workspace
@@ -35,11 +35,7 @@ runs:
     - name: Install PHP dependencies and migrate
       shell: bash
       run: |
-        # The original source snapshot stores its matching lock as composer.lock1.
-        if [ ! -f composer.lock ]; then
-          cp composer.lock1 composer.lock
-        fi
-        composer validate --no-check-publish
+        composer validate --no-check-publish --strict
         composer install --prefer-dist --no-interaction --no-progress
         php artisan key:generate
         php artisan migrate --force

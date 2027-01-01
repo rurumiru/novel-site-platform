@@ -1,37 +1,29 @@
-@php
-    $siteName = \App\Models\Setting::retrieve('site_name', 'eriiba');
-@endphp
-<footer class="eri-footer">
-    <div class="eri-footer-inner" style="grid-template-columns: 2fr 1fr 1fr;">
-        <div>
-            <div class="eri-logo" style="margin-bottom:12px;">
-                <span>{{ $siteName }}</span>
-            </div>
-            <p style="font-size:13px;color:var(--text-3);max-width:420px;margin:0;line-height:1.55;">
-                Сайт создан для тестов функционала и для команды <strong style="color:var(--text-2);">«Эльфийские Сказания»</strong>.
-            </p>
-        </div>
-        <div>
-            <h4>Разделы</h4>
-            <ul>
-                <li><a href="{{ route('catalog') }}" wire:navigate>Каталог</a></li>
-                <li><a href="{{ route('updates') }}" wire:navigate>Обновления</a></li>
-                <li><a href="{{ route('rankings') }}" wire:navigate>Рейтинги</a></li>
-                <li><a href="{{ route('blog.index') }}" wire:navigate>Блог</a></li>
-                <li><a href="{{ route('users.index') }}" wire:navigate>Люди</a></li>
-            </ul>
-        </div>
-        <div>
-            <h4>Информация</h4>
-            <ul>
-                <li><a href="{{ url('/info/about') }}" wire:navigate>О проекте</a></li>
-                <li><a href="{{ url('/info/rules') }}" wire:navigate>Правила</a></li>
-                <li><a href="{{ url('/info/privacy') }}" wire:navigate>Конфиденциальность</a></li>
-            </ul>
-        </div>
+<footer class="imprint">
+    <div>
+        <section>
+            <a href="{{ route('home') }}" wire:navigate class="imprint-logo">
+                <img src="{{ asset('rurumi/mark.svg') }}?v={{ filemtime(public_path('rurumi/mark.svg')) }}" width="32" height="32" alt="">{{ $siteName }}
+            </a>
+            <p>Читайте веб-новеллы и публикуйте собственные истории по главам.</p>
+        </section>
+        @foreach([
+            'Книги'=>['catalog'=>'Каталог','updates'=>'Обновления','rankings'=>'Рейтинги','subscription.index'=>'Подписка Plus'],
+            'Сообщество'=>['reviews.index'=>'Обзоры','blog.index'=>'Блог','forum.index'=>'Форум','users.index'=>'Люди','teams.index'=>'Команды'],
+            'Помощь'=>['guide'=>'Руководство','support.index'=>'Поддержка','recruitment.index'=>'Вакансии']
+        ] as $group=>$links)
+            <nav aria-label="{{ $group }}">
+                <h3>{{ $group }}</h3>
+                @foreach($links as $routeName=>$label)
+                    <a href="{{ route($routeName) }}" wire:navigate>{{ $label }}</a>
+                @endforeach
+            </nav>
+        @endforeach
     </div>
-    <div class="eri-footer-bottom">
+    <div class="imprint-bottom">
         <span>© {{ date('Y') }} {{ $siteName }}</span>
-        <span>Команда «Эльфийские Сказания»</span>
+        @foreach(\App\Models\Page::where('is_published', true)->whereIn('slug',['about','rules','privacy','terms','privacy-policy'])->orderBy('id')->get(['slug','title']) as $info)
+            <a href="{{ route('page.show',$info->slug) }}" wire:navigate>{{ $info->title }}</a>
+        @endforeach
+        <a class="imprint-credit" href="https://github.com/rurumiru/novel-site-platform" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> Rurumi · GitHub</a>
     </div>
 </footer>

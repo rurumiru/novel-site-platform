@@ -1,82 +1,47 @@
-name: Deploy to GitHub Pages
+name: Build and verify demo
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  verify-demo:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
-      pages: write
-      id-token: write
-
+    timeout-minutes: 15
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Create deployment
-        id: deployment
-        uses: actions/github-script@v8
+      - uses: actions/checkout@v6
         with:
-          script: |
-            const deployment = await github.rest.repos.createDeployment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: context.ref,
-              environment: 'production',
-              description: 'Deploying novel-site-platform',
-              auto_merge: false,
-              required_contexts: []
-            });
-            core.setOutput('deployment_id', deployment.data.id);
+          persist-credentials: false
 
-      - name: Update deployment status to in_progress
-        uses: actions/github-script@v8
+      - uses: actions/setup-node@v6
         with:
-          script: |
-            await github.rest.repos.createDeploymentStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              deployment_id: ${{ steps.deployment.outputs.deployment_id }},
-              state: 'in_progress'
-            });
+          node-version: '24'
+          cache: npm
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          tools: composer
+          extensions: dom, gd, intl, mbstring, pdo_sqlite, zip
+          tools: composer:v2
+          coverage: none
 
-      - name: Install dependencies
+      - name: Install runtime dependencies
         run: |
-          # The original source snapshot stores its matching lock as composer.lock1.
-          if [ ! -f composer.lock ]; then
-            cp composer.lock1 composer.lock
-          fi
-          composer validate --no-check-publish
-          composer install --no-dev --optimize-autoloader
+          composer validate --no-check-publish --strict
+          composer install --no-dev --prefer-dist --optimize-autoloader --no-progress --no-interaction
           npm ci
+          npm run build
 
-      - name: Build frontend
-        run: npm run build
-
-      - name: Update deployment status to success
-        uses: actions/github-script@v8
-        with:
-          script: |
-            await github.rest.repos.createDeploymentStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              deployment_id: ${{ steps.deployment.outputs.deployment_id }},
-              state: 'success'
-            });
+      - name: Check the published quick start
+        run: |
+          php scripts/demo.php
+          php artisan migrate:status
+          php artisan route:list --except-vendor > /dev/null
+          if php scripts/demo.php; then
+            echo "A second setup must refuse to overwrite the existing demo."
+            exit 1
+          fi

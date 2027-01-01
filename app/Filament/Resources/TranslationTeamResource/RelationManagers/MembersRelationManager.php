@@ -1,8 +1,16 @@
 <?php
 namespace App\Filament\Resources\TranslationTeamResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -13,8 +21,8 @@ class MembersRelationManager extends RelationManager {
     protected static ?string $modelLabel = 'участника';
     protected static ?string $pluralModelLabel = 'Участники';
 
-    public function form(Form $form): Form {
-        return $form->schema([
+    public function form(Schema $schema): Schema {
+        return $schema->components([
             Forms\Components\Select::make('user_id')
                 ->relationship('user', 'name')
                 ->searchable()->preload()->required()->label('Пользователь')
@@ -39,7 +47,7 @@ class MembersRelationManager extends RelationManager {
             Forms\Components\Toggle::make('is_active')->label('Активен')->default(true)->inline(false),
             Forms\Components\Toggle::make('display_on_profile')->label('Показывать на странице команды')->default(true)->inline(false),
 
-            Forms\Components\Section::make('Привилегии')->schema([
+            Section::make('Привилегии')->schema([
                 Forms\Components\Toggle::make('can_assign_novels')
                     ->label('Назначать новеллы')->inline(false)->default(false),
                 Forms\Components\Toggle::make('can_invite_members')
@@ -119,20 +127,20 @@ class MembersRelationManager extends RelationManager {
                 Tables\Filters\TernaryFilter::make('is_active')->label('Только активные'),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make()
+                CreateAction::make()
                     ->label('Добавить участника')
-                    ->mutateFormDataUsing(function (array $data): array {
+                    ->mutateDataUsing(function (array $data): array {
                         $data['joined_at'] ??= now();
                         return $data;
                     }),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()->label(''),
-                Tables\Actions\Action::make('kick')
+            ->recordActions([
+                EditAction::make()->label(''),
+                Action::make('kick')
                     ->label('Исключить')->color('danger')
                     ->icon('heroicon-o-user-minus')
                     ->modalHeading('Исключить участника')
-                    ->form([
+                    ->schema([
                         Forms\Components\Textarea::make('reason')
                             ->label('Причина исключения')->rows(3)->required(),
                     ])
@@ -143,15 +151,15 @@ class MembersRelationManager extends RelationManager {
                             'note'      => ($record->note ? $record->note . "\n" : '') . '[Исключён] ' . $data['reason'],
                         ]);
                     }),
-                Tables\Actions\DeleteAction::make()->label(''),
+                DeleteAction::make()->label(''),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\BulkAction::make('deactivate')
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('deactivate')
                         ->label('Деактивировать')->color('warning')
                         ->requiresConfirmation()
                         ->action(fn($r) => $r->each->update(['is_active' => false, 'left_at' => now()])),
-                    Tables\Actions\DeleteBulkAction::make(),
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

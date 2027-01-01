@@ -17,7 +17,7 @@ class ReactionController extends BaseForumController
 
     public function thread(Request $request, Thread $thread)
     {
-        \abort_unless($request->user(), 401);
+        abort_if(app(\App\Forum\Services\AccessService::class)->isBanned($request->user()), 403);
         \abort_unless($this->access->canViewThread($request->user(), $thread), 403);
 
         $data = $request->validate(['emoji' => ['required', 'string', 'max:32']]);
@@ -27,8 +27,9 @@ class ReactionController extends BaseForumController
 
     public function post(Request $request, Post $post)
     {
-        \abort_unless($request->user(), 401);
-        \abort_unless($this->access->canViewThread($request->user(), $post->thread), 403);
+        abort_if(app(\App\Forum\Services\AccessService::class)->isBanned($request->user()), 403);
+        abort_if(!$post->thread || $post->is_first, 404);
+        $this->authorize('view', $post->thread);
 
         $data = $request->validate(['emoji' => ['required', 'string', 'max:32']]);
         $result = $this->reactions->toggle($request->user(), $post, $data['emoji']);

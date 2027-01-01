@@ -2,9 +2,13 @@
 @section('title', 'Вход')
 
 @section('content')
-<div class="auth-wrap">
+<div class="auth-wrap access-page" x-data="{ visible: false }">
+    <aside class="access-art">
+        <img src="{{ asset('rurumi/garden.webp') }}" alt="">
+        <div><small>Из библиотеки Rurumi</small><h2>Сад Стеклянных Звёзд</h2><a href="{{ route('catalog') }}">Перейти в каталог →</a></div>
+    </aside>
     <div class="auth-card">
-        <div class="auth-eyebrow">Eriiba · Вход</div>
+        <div class="auth-eyebrow">Rurumi · Вход</div>
         <h1 class="auth-h">С возвращением</h1>
         <p class="auth-sub">Войдите, чтобы продолжить чтение и синхронизировать прогресс.</p>
 
@@ -27,8 +31,12 @@
                     <label class="eri-label" for="password" style="margin:0;">Пароль</label>
                     <a href="{{ route('password.request') }}">Забыли пароль?</a>
                 </div>
-                <input id="password" type="password" name="password" required autocomplete="current-password"
+                <div class="access-password"><input id="password" type="password" :type="visible ? 'text' : 'password'"  name="password" required autocomplete="current-password"
                        placeholder="••••••••" class="eri-input">
+                    <button type="button" @click="visible=!visible" :aria-label="visible ? 'Скрыть пароль' : 'Показать пароль'" :aria-pressed="visible">
+                        <i class="fa-regular" :class="visible ? 'fa-eye-slash' : 'fa-eye'"></i>
+                    </button>
+                </div>
                 @error('password') <div class="eri-error">{{ $message }}</div> @enderror
             </div>
 

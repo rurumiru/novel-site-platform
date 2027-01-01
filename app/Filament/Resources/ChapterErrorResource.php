@@ -1,6 +1,10 @@
 <?php
 namespace App\Filament\Resources;
 
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\ChapterErrorResource\Pages;
 use App\Models\ChapterError;
 use App\Models\User;
@@ -8,15 +12,14 @@ use App\Notifications\ChapterErrorResolved;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Tables\Actions\Action;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Notifications\Notification;
 
 class ChapterErrorResource extends Resource {
     protected static ?string $model            = ChapterError::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-exclamation-triangle';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-exclamation-triangle';
     protected static ?string $navigationLabel  = 'Ошибки в тексте';
-    protected static ?string $navigationGroup  = 'Контент';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Контент';
     protected static ?int    $navigationSort   = 2;
     protected static ?string $modelLabel       = 'Ошибка в тексте';
     protected static ?string $pluralModelLabel = 'Ошибки в тексте';
@@ -95,7 +98,7 @@ class ChapterErrorResource extends Resource {
                         'fixed'    => 'Исправлены',
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('review')
                     ->label('Проверено')
                     ->icon('heroicon-o-eye')
@@ -122,11 +125,11 @@ class ChapterErrorResource extends Resource {
                         Notification::make()->title('Ошибка отмечена как исправленная')->success()->send();
                     }),
 
-                Tables\Actions\DeleteAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->paginated([25, 50, 100]);

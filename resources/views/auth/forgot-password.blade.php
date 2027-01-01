@@ -4,7 +4,7 @@
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-eyebrow">Eriiba · Восстановление</div>
+        <div class="auth-eyebrow">Rurumi · Восстановление</div>
         <h1 class="auth-h">Забыли пароль?</h1>
         <p class="auth-sub">Введите email от аккаунта — мы отправим ссылку для установки нового пароля.</p>
 

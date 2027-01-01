@@ -45,14 +45,40 @@ class PasswordResetController extends Controller
         ]);
     }
 
+    public function change(Request $request)
+    {
+        $validated = $request->validate([
+            'current_password' => 'required|string|current_password:web',
+            'password' => 'required|string|min:8|max:72|different:current_password|confirmed',
+        ], [
+            'current_password.required' => 'Введите текущий пароль.',
+            'current_password.current_password' => 'Текущий пароль указан неверно.',
+            'password.required' => 'Введите новый пароль.',
+            'password.min' => 'В новом пароле должно быть не меньше 8 символов.',
+            'password.max' => 'В новом пароле допускается до 72 символов.',
+            'password.different' => 'Новый пароль совпадает с текущим.',
+            'password.confirmed' => 'Повторите новый пароль без ошибок.',
+        ]);
+
+        $user = $request->user();
+        $user->forceFill([
+            'password' => Hash::make($validated['password']),
+            'remember_token' => Str::random(60),
+        ])->saveOrFail();
+        Password::deleteToken($user);
+        $request->session()->regenerate();
+
+        return to_route('profile.settings')->with('success', 'Пароль изменён.');
+    }
+
     public function reset(Request $request)
     {
         $request->validate([
             'token'    => 'required',
             'email'    => 'required|email',
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|string|min:8|confirmed',
         ], [
-            'password.min'       => 'Пароль должен быть не короче 6 символов.',
+            'password.min'       => 'Пароль должен быть не короче 8 символов.',
             'password.confirmed' => 'Пароли не совпадают.',
         ]);
 

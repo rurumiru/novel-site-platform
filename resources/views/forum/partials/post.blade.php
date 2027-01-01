@@ -1,100 +1,48 @@
-
-@php
-    $isAuthor = auth()->check() && auth()->id() === $post->user_id;
-    $canEdit  = auth()->check() && auth()->user()->can('update', $post);
-    $canDelete = auth()->check() && auth()->user()->can('delete', $post);
-    $canReact = auth()->check() && auth()->user()->can('react', $post);
-@endphp
-
-<article class="forum-post {{ $post->is_first ? 'is-first' : '' }}" id="post-{{ $post->id }}">
-    <aside class="forum-post__aside">
-        <a href="{{ route('users.show', ['id' => $post->user_id]) }}" class="forum-post__avatar">
-            <img src="{{ optional($post->author)->avatar_url ?? '' }}" alt="" loading="lazy" onerror="this.style.display='none'">
-        </a>
-        <div class="forum-post__author">
-            <a href="{{ route('users.show', ['id' => $post->user_id]) }}">{{ optional($post->author)->name ?? '—' }}</a>
-            @if(optional($post->author)->hasRole('author'))
-                <span class="forum-post__role" title="Автор">A</span>
-            @endif
+<article id="post-{{ $post->id }}" class="talk-entry" x-data="{open:true}" @board-expand.window="open=$event.detail">
+    <header>
+        <div>
+            @if($post->author)
+                <a class="talk-name" href="{{ route('users.show',$post->author) }}">{{ $post->author->name }}</a>
+            @else <b>Читатель</b> @endif
+            @if($post->user_id === $thread->user_id)<span class="talk-author">Автор темы</span>@endif
+            <time>{{ $post->created_at->format('d.m.Y · H:i') }}{{ $post->edited_at?' · изменено':'' }}</time>
         </div>
-        <time class="forum-post__time" datetime="{{ $post->created_at?->toIso8601String() }}">
-            {{ $post->created_at?->diffForHumans() }}
-        </time>
-    </aside>
-
-    <div class="forum-post__main">
-        @if($post->parent)
-            <div class="forum-post__quote">
-                <i class="fa-solid fa-quote-left"></i>
-                <a href="#post-{{ $post->parent->id }}">{{ optional($post->parent->author)->name }}</a>
-                писал(а):
-                <blockquote>{{ \Illuminate\Support\Str::limit(strip_tags($post->parent->body_html ?? $post->parent->body), 200) }}</blockquote>
-            </div>
+        @if($post->author)
+            <a class="talk-avatar" href="{{ route('users.show',$post->author) }}" aria-label="{{ $post->author->name }}">
+                @if($post->author->avatar)<img loading="lazy" src="{{ $post->author->avatar_url }}" alt="">@else{{ $post->author->initials }}@endif
+            </a>
         @endif
-
-        <div class="forum-post__body forum-md" data-post-body>
-            {!! $post->body_html !!}
-        </div>
-
-        @if($post->edited_at)
-            <div class="forum-post__edited">
-                <i class="fa-solid fa-pen"></i> отредактировано {{ $post->edited_at->diffForHumans() }}
-            </div>
-        @endif
-
-        <footer class="forum-post__footer">
-            <div class="forum-post__reactions" data-post-reactions="{{ $post->id }}">
-                @php
-                    $breakdown = $post->reactions->groupBy('emoji')->map->count();
-                    $myReactions = auth()->check()
-                        ? $post->reactions->where('user_id', auth()->id())->pluck('emoji')->all()
-                        : [];
-                @endphp
-                @foreach(\App\Forum\Models\Reaction::ALLOWED as $emoji)
-                    @php
-                        $count = $breakdown[$emoji] ?? 0;
-                        $mine  = in_array($emoji, $myReactions, true);
-                    @endphp
-                    <button
-                        type="button"
-                        class="forum-react {{ $mine ? 'is-on' : '' }} {{ $count === 0 ? 'is-empty' : '' }}"
-                        data-emoji="{{ $emoji }}"
-                        data-url="{{ route('forum.posts.react', $post) }}"
-                        {{ $canReact ? '' : 'disabled' }}
-                        title="{{ ucfirst($emoji) }}">
-                        <span class="forum-react__icon forum-react__icon--{{ $emoji }}"></span>
-                        <span class="forum-react__count">{{ $count > 0 ? $count : '' }}</span>
-                    </button>
-                @endforeach
-            </div>
-            <div class="forum-post__tools">
-                @auth
-                    <button type="button" class="forum-link-btn" data-forum-quote="{{ $post->id }}">
-                        <i class="fa-solid fa-reply"></i> Ответить
-                    </button>
-                @endauth
-                @if($canEdit)
-                    <button type="button" class="forum-link-btn" data-forum-edit-post="{{ $post->id }}"
-                            data-source="{{ e($post->body) }}">
-                        <i class="fa-solid fa-pen"></i> Изм.
-                    </button>
-                @endif
-                @if($canDelete)
-                    <form method="POST" action="{{ route('forum.posts.destroy', $post) }}"
-                          onsubmit="return confirm('Удалить сообщение?')" class="forum-inline">
-                        @csrf @method('DELETE')
-                        <button class="forum-link-btn forum-link-btn--danger">
-                            <i class="fa-solid fa-trash"></i> Удалить
-                        </button>
-                    </form>
-                @endif
-                @auth
-                    <button type="button" class="forum-link-btn" data-forum-report-post="{{ $post->id }}"
-                            data-url="{{ route('forum.posts.report', $post) }}">
-                        <i class="fa-solid fa-flag"></i> Пожаловаться
-                    </button>
-                @endauth
-            </div>
-        </footer>
+    </header>
+    <div class="talk-body">
+        @if($depth > 0)<a class="board-address" href="#post-{{ $post->parent_id }}"><i class="fa-solid fa-reply"></i> {{ $post->parent->author?->name }}</a>@endif
+        {!! $post->body_html !!}
     </div>
+    <div class="talk-actions">
+        @if($post->replies->count())
+            <button class="talk-show" @click="open=!open" :aria-expanded="open"><i class="fa-solid" :class="open?'fa-chevron-up':'fa-chevron-down'"></i> Ответы ({{ $post->replies->count() }})</button>
+        @endif
+        @if($canReply)
+            <button @click="write({{ $post->id }},@js($post->author?->name))"><i class="fa-solid fa-reply"></i> Ответить</button>
+        @endif
+        @include('forum.partials.reaction',['item'=>$post,'main'=>false])
+        <button aria-label="Скопировать ссылку" title="Скопировать ссылку" @click="copyLink(@js($post->url()))"><i class="fa-solid fa-link"></i></button>
+        @auth
+            @can('update',$post)
+                <button title="Редактировать ответ" aria-label="Редактировать ответ" @click="edit(@js(route('forum.posts.update',$post)),@js(\App\Forum\Support\ReplyContent::unpack($post->body)))"><i class="fa-regular fa-pen-to-square"></i></button>
+            @endcan
+            @can('delete',$post)
+                <button title="Удалить ответ" aria-label="Удалить ответ" @click="removeItem(@js(route('forum.posts.destroy',$post)))"><i class="fa-regular fa-trash-can"></i></button>
+            @endcan
+            @if(auth()->id() !== $post->user_id)
+                <button title="Пожаловаться" aria-label="Пожаловаться" @click="report(@js(route('forum.posts.report',$post)))"><i class="fa-regular fa-flag"></i></button>
+            @endif
+        @endauth
+    </div>
+    @if($post->replies->count())
+        <div class="talk-replies" x-show="open">
+            @foreach($post->replies as $child)
+                @include('forum.partials.post',['post'=>$child,'depth'=>$depth+1])
+            @endforeach
+        </div>
+    @endif
 </article>

@@ -32,7 +32,7 @@ class ListGenres extends ListRecords
                 ->label('Импорт CSV')
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('gray')
-                ->form([
+                ->schema([
                     Forms\Components\FileUpload::make('file')
                         ->label('CSV-файл')
                         ->required()

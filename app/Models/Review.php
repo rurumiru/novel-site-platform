@@ -23,6 +23,13 @@ class Review extends Model {
     public function comments(): MorphMany { return $this->morphMany(Comment::class, 'commentable')->latest(); }
 
     public function scopePublished($q) { return $q->where('is_published', true); }
+    public function scopeForShelf($query)
+    {
+        $visibility = app(\App\Services\BookVisibility::class);
+        return $query->published()
+            ->where(fn ($q) => $q->whereNull('novel_id')->orWhereHas('novel', $visibility->books(...)));
+    }
+
     public function scopePinned($q) { return $q->where('is_pinned', true); }
     public function scopeCategory($q, string $cat) { return $q->where('category', $cat); }
 
@@ -37,9 +44,9 @@ class Review extends Model {
 
     public function getCategoryLabelAttribute(): string {
         return match($this->category) {
-            'notice'    => 'Уведомление',
+            'notice'    => 'Объявление',
             'promotion' => 'Продвижение',
-            default     => 'Обзор работ',
+            default     => 'Рецензия',
         };
     }
 }

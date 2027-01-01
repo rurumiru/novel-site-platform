@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Filament\Widgets;
 
 use App\Models\User;
@@ -6,23 +7,35 @@ use Filament\Widgets\ChartWidget;
 
 class RegistrationsChartWidget extends ChartWidget
 {
-    protected static ?string $heading = 'Регистрации за 30 дней';
-    protected static ?string $description = 'Новые пользователи по дням';
-    protected static ?int $sort = 3;
-    protected int|string|array $columnSpan = ['md' => 2, 'xl' => 1];
-    protected static ?string $maxHeight = '260px';
+    protected ?string $heading = 'Регистрации';
+
+    protected ?string $description = 'Новые пользователи по дням';
+
+    protected static ?int $sort = 2;
+
+    protected int|string|array $columnSpan = 1;
+
+    protected ?string $maxHeight = '235px';
+
+    public ?string $filter = '30';
+
+    protected function getFilters(): ?array
+    {
+        return ['7' => '7 дней', '30' => '30 дней', '90' => '90 дней'];
+    }
 
     protected function getData(): array
     {
+        $days = in_array($this->filter, ['7', '30', '90'], true) ? (int) $this->filter : 30;
         $labels = [];
         $values = [];
 
-        $rows = User::where('created_at', '>=', now()->subDays(30)->startOfDay())
+        $rows = User::where('created_at', '>=', now()->subDays($days - 1)->startOfDay())
             ->selectRaw('DATE(created_at) as d, COUNT(*) as total')
             ->groupBy('d')
             ->pluck('total', 'd');
 
-        for ($i = 29; $i >= 0; $i--) {
+        for ($i = $days - 1; $i >= 0; $i--) {
             $date = now()->subDays($i)->toDateString();
             $labels[] = now()->subDays($i)->format('d.m');
             $values[] = (int) ($rows[$date] ?? 0);
@@ -33,8 +46,8 @@ class RegistrationsChartWidget extends ChartWidget
                 [
                     'label' => 'Регистрации',
                     'data' => $values,
-                    'backgroundColor' => '#a78bfa',
-                    'borderColor' => '#8b5cf6',
+                    'backgroundColor' => '#777777',
+                    'borderColor' => '#797979',
                     'borderRadius' => 4,
                     'borderWidth' => 0,
                 ],
@@ -58,7 +71,7 @@ class RegistrationsChartWidget extends ChartWidget
                 'y' => [
                     'beginAtZero' => true,
                     'ticks' => ['precision' => 0],
-                    'grid' => ['color' => 'rgba(125, 138, 160, 0.1)'],
+                    'grid' => ['color' => 'rgba(125, 125, 125, 0.1)'],
                 ],
                 'x' => [
                     'grid' => ['display' => false],

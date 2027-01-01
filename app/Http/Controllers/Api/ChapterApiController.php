@@ -18,11 +18,14 @@ class ChapterApiController extends Controller
 {
     public function comments($chapter_id)
     {
-        $chapter = Chapter::where('is_published', true)->findOrFail($chapter_id);
+        $chapter = Chapter::published()->findOrFail($chapter_id);
         $comments = $chapter->comments()
             ->whereNull('parent_id')
-            ->with(['user:id,name,avatar', 'replies' => fn($q) => $q->with(['user:id,name,avatar'])->latest()])
+            ->with(['user:id,name,avatar', 'replies' => fn ($q) => $q->with('user:id,name,avatar')->withCount('likes')
+                ->withExists(['likes as viewer_liked' => fn ($likes) => $likes->where('user_id', Auth::id())])
+                ->reorder('created_at')])
             ->withCount('likes')
+            ->withExists(['likes as viewer_liked' => fn ($likes) => $likes->where('user_id', Auth::id())])
             ->latest()
             ->get()
             ->map(fn($c) => $this->formatComment($c));
@@ -38,12 +41,16 @@ class ChapterApiController extends Controller
         if (!Auth::check()) {
             return response()->json(['error' => 'Войдите, чтобы оставить комментарий'], 401);
         }
-        $request->validate(['content' => 'required|min:2|max:5000']);
-        $chapter = Chapter::where('is_published', true)->findOrFail($chapter_id);
+        $request->validate(['content' => 'required|string|min:2|max:5000', 'parent_id' => 'nullable|integer']);
+        $chapter = Chapter::published()->findOrFail($chapter_id);
+
+        if ($request->filled('parent_id') && !$chapter->comments()->whereNull('parent_id')->whereKey($request->parent_id)->exists()) {
+            return response()->json(['error' => 'Комментарий уже недоступен. Обновите обсуждение.'], 422);
+        }
 
         $isAdmin = Auth::user()->hasRole(['super_admin', 'moderator']);
         $content = CommentSanitizer::sanitize($request->content, $isAdmin);
-        if (strlen(trim(strip_tags($content))) < 2) {
+        if (mb_strlen(trim(strip_tags($content))) < 2) {
             return response()->json(['error' => 'Комментарий слишком короткий'], 422);
         }
 
@@ -145,10 +152,12 @@ class ChapterApiController extends Controller
             'content_html' => CommentContentRenderer::toSafeHtml($c->content),
             'created_at' => $c->created_at->diffForHumans(),
             'likes_count' => $c->likes_count ?? $c->likes()->count(),
-            'is_liked' => $c->is_liked,
+            'is_liked' => (bool) ($c->viewer_liked ?? $c->is_liked),
             'user' => $this->formatCommentUser($user),
             'replies' => $c->replies->map(fn($r) => [
                 'id' => $r->id,
+                'likes_count' => $r->likes_count ?? 0,
+                'is_liked' => (bool) $r->viewer_liked,
                 'content' => $r->content,
                 'content_html' => CommentContentRenderer::toSafeHtml($r->content),
                 'created_at' => $r->created_at->diffForHumans(),
@@ -178,6 +187,7 @@ class ChapterApiController extends Controller
         if (!Auth::check()) return response()->json(['error' => 'unauth'], 401);
         $chapter = Chapter::findOrFail($chapter_id);
 
+        $request->validate(['percent' => 'nullable|numeric|min:0|max:100', 'note' => 'nullable|string|max:500']);
         $existing = ChapterBookmark::where('user_id', Auth::id())->where('chapter_id', $chapter_id)->first();
         if ($existing) {
             $existing->delete();
@@ -198,11 +208,12 @@ class ChapterApiController extends Controller
         if (!Auth::check()) return response()->json(['error' => 'unauth'], 401);
         $chapter = Chapter::findOrFail($chapter_id);
 
+        $request->validate(['reason' => 'required|string|max:120', 'details' => 'nullable|string|max:1000']);
         $reason  = trim((string) $request->input('reason', ''));
         $details = trim((string) $request->input('details', ''));
         if (mb_strlen($reason) < 1) return response()->json(['error' => 'Укажите причину'], 422);
 
-        ChapterError::create([
+        $error = ChapterError::create([
             'chapter_id'    => $chapter->id,
             'user_id'       => Auth::id(),
             'selected_text' => '[жалоба] ' . $reason,
@@ -210,12 +221,10 @@ class ChapterApiController extends Controller
             'status'        => 'new',
         ]);
 
-        try {
-            $author = $chapter->novel?->publisher;
-            if ($author && class_exists(\App\Notifications\ChapterErrorReported::class)) {
-                $author->notify(new \App\Notifications\ChapterErrorReported($chapter, '[жалоба] ' . $reason));
-            }
-        } catch (\Throwable $e) {}
+        $author = $chapter->novel?->publisher;
+        if ($author && $author->id !== Auth::id()) {
+            $author->notify(new ChapterErrorReported($error));
+        }
 
         return response()->json(['ok' => true]);
     }

@@ -1,25 +1,31 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\PromoCodeResource\RelationManagers\UsagesRelationManager;
 use App\Filament\Resources\PromoCodeResource\Pages;
 use App\Models\PromoCode;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
 class PromoCodeResource extends Resource {
     protected static ?string $model = PromoCode::class;
-    protected static ?string $navigationIcon = 'heroicon-o-ticket';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-ticket';
     protected static ?string $navigationLabel = 'Промокоды';
-    protected static ?string $navigationGroup = 'Финансы';
+    protected static string | \UnitEnum | null $navigationGroup = 'Финансы';
     protected static ?int    $navigationSort  = 4;
     protected static ?string $modelLabel = 'Промокод';
     protected static ?string $pluralModelLabel = 'Промокоды';
 
-    public static function form(Form $form): Form {
-        return $form->schema([
-            Forms\Components\Section::make('Основное')->schema([
+    public static function form(Schema $schema): Schema {
+        return $schema->components([
+            Section::make('Основное')->schema([
                 Forms\Components\TextInput::make('code')
                     ->required()
                     ->label('Код')
@@ -41,19 +47,19 @@ class PromoCodeResource extends Resource {
                 Forms\Components\TextInput::make('value')
                     ->required()
                     ->numeric()
-                    ->label(fn (Forms\Get $get) => match ($get('type')) {
+                    ->label(fn (Get $get) => match ($get('type')) {
                         'discount' => 'Скидка (%)',
                         'balance'  => 'Сумма (₽)',
                         default    => 'Значение',
                     })
-                    ->helperText(fn (Forms\Get $get) => match ($get('type')) {
+                    ->helperText(fn (Get $get) => match ($get('type')) {
                         'discount' => 'Процент скидки (1–100)',
                         'balance'  => 'Количество монет',
                         default    => '',
                     })
                     ->minValue(1)
-                    ->maxValue(fn (Forms\Get $get) => $get('type') === 'discount' ? 100 : null)
-                    ->visible(fn (Forms\Get $get) => in_array($get('type'), ['balance', 'discount']))
+                    ->maxValue(fn (Get $get) => $get('type') === 'discount' ? 100 : null)
+                    ->visible(fn (Get $get) => in_array($get('type'), ['balance', 'discount']))
                     ->columnSpan(1),
                 Forms\Components\TextInput::make('chapters_count')
                     ->required()
@@ -62,25 +68,25 @@ class PromoCodeResource extends Resource {
                     ->helperText('Сколько платных глав открыть (по порядку, начиная с первой неоткрытой)')
                     ->minValue(1)
                     ->default(1)
-                    ->visible(fn (Forms\Get $get) => $get('type') === 'free_chapters')
+                    ->visible(fn (Get $get) => $get('type') === 'free_chapters')
                     ->columnSpan(1),
                 Forms\Components\Select::make('novel_id')
                     ->relationship('novel', 'title')
                     ->searchable()
                     ->preload()
                     ->label('Новелла')
-                    ->helperText(fn (Forms\Get $get) => match ($get('type')) {
+                    ->helperText(fn (Get $get) => match ($get('type')) {
                         'free_novel'    => 'Обязательно — все платные главы этой новеллы будут открыты',
                         'free_chapters' => 'Если указана — главы только этой новеллы. Пусто — любая новелла',
                         'discount'      => 'Если указана — скидка только на главы этой новеллы',
                         default         => '',
                     })
-                    ->required(fn (Forms\Get $get) => $get('type') === 'free_novel')
-                    ->visible(fn (Forms\Get $get) => in_array($get('type'), ['free_novel', 'free_chapters', 'discount']))
+                    ->required(fn (Get $get) => $get('type') === 'free_novel')
+                    ->visible(fn (Get $get) => in_array($get('type'), ['free_novel', 'free_chapters', 'discount']))
                     ->columnSpan(1),
             ])->columns(2),
 
-            Forms\Components\Section::make('Лимиты')->schema([
+            Section::make('Лимиты')->schema([
                 Forms\Components\TextInput::make('max_uses')
                     ->numeric()
                     ->label('Макс. использований')
@@ -104,7 +110,7 @@ class PromoCodeResource extends Resource {
                     ->default(true),
             ])->columns(2),
 
-            Forms\Components\Section::make('Дополнительно')->schema([
+            Section::make('Дополнительно')->schema([
                 Forms\Components\Textarea::make('description')
                     ->label('Заметка (для админов)')
                     ->rows(2)
@@ -180,18 +186,18 @@ class PromoCodeResource extends Resource {
                 ->label('Тип'),
             Tables\Filters\TernaryFilter::make('is_active')->label('Активен'),
         ])
-        ->actions([
-            Tables\Actions\EditAction::make(),
-            Tables\Actions\DeleteAction::make(),
+        ->recordActions([
+            EditAction::make(),
+            DeleteAction::make(),
         ])
-        ->bulkActions([
-            Tables\Actions\DeleteBulkAction::make(),
+        ->toolbarActions([
+            DeleteBulkAction::make(),
         ]);
     }
 
     public static function getRelations(): array {
         return [
-            PromoCodeResource\RelationManagers\UsagesRelationManager::class,
+            UsagesRelationManager::class,
         ];
     }
 

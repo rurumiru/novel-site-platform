@@ -29,7 +29,10 @@ class NewReplyNotification extends Notification
             'title'       => $this->thread->title,
             'post_id'     => $this->post->id,
             'author'      => $this->post->author?->name,
-            'preview'     => \Illuminate\Support\Str::limit(strip_tags($this->post->body_html ?? $this->post->body), 140),
+            'preview'     => \App\Services\ReviewContent::excerpt($this->post->body_html ?? '', 140),
+            'link'        => $this->post->url(),
+            'message'     => ($this->post->author?->name ?? 'Читатель').' ответил в теме «'.$this->thread->title.'»',
+            'target_url'  => $this->post->url(),
         ];
     }
 }

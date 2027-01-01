@@ -36,7 +36,7 @@
             <h1 style="font-family:var(--display);font-size:30px;font-weight:500;letter-spacing:-0.02em;color:var(--text);margin:0 0 12px;">Заполните профиль</h1>
             <p style="font-family:var(--serif);font-size:16px;line-height:1.55;color:var(--text-3);margin:0 0 28px;">Для доступа к 18+ контенту укажите дату рождения и пол в профиле. Данные задаются один раз.</p>
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
-                <a href="{{ route('profile') }}#age-info" class="eri-btn primary lg">Заполнить профиль</a>
+                <a href="{{ route('profile.settings') }}#age-info" class="eri-btn primary lg">Заполнить профиль</a>
                 <a href="/" class="eri-btn ghost lg">На главную</a>
             </div>
         @elseif(isset($too_young) && $too_young)

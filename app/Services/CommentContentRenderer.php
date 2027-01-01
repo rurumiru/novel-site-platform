@@ -16,6 +16,7 @@ class CommentContentRenderer
         }
         $html = strip_tags($content, self::ALLOWED_TAGS);
 
+        $html = preg_replace('/<(b|i|u|s|strong|em|br|p)\b[^>]*>/i', '<$1>', $html);
         $html = preg_replace('/<details\b[^>]*>/i', '<details class="rv-spoiler">', $html);
         $html = preg_replace('/<summary\b[^>]*>/i', '<summary>', $html);
 

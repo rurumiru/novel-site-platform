@@ -16,7 +16,7 @@ class FeedController extends BaseForumController
         $data  = $this->feed->snapshot($limit);
 
         return response()->json($data)
-            ->header('Cache-Control', 'public, max-age=15')
+            ->header('Cache-Control', 'private, max-age=15')
             ->header('X-Forum-Feed', 'v1');
     }
 }

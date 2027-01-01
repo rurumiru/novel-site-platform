@@ -41,7 +41,7 @@ class ThreadService
                 'chapter_id'        => $chapterId,
                 'title'             => trim($data['title']),
                 'body'              => $data['body'] ?? null,
-                'body_html'         => MarkdownRenderer::render($data['body'] ?? null),
+                'body_html'         => $data['body_html'] ?? MarkdownRenderer::render($data['body'] ?? null),
                 'visibility'        => $data['visibility'] ?? 'public',
                 'allowed_roles'     => $data['allowed_roles'] ?? null,
                 'last_post_at'      => now(),
@@ -61,6 +61,7 @@ class ThreadService
                 $this->syncTags($thread, $data['tags']);
             }
 
+            if (!empty($data['participants'])) $thread->participants()->sync($data['participants']);
             $thread->subscribers()->syncWithoutDetaching([$author->id => ['notify' => true]]);
 
             $this->logs->record($author, 'thread.created', $thread);
@@ -72,11 +73,12 @@ class ThreadService
     public function update(User $editor, Thread $thread, array $data): Thread
     {
         return DB::transaction(function () use ($editor, $thread, $data) {
-            $changes = array_intersect_key($data, array_flip(['title', 'body', 'visibility', 'allowed_roles']));
+            $changes = array_intersect_key($data, array_flip(['title', 'body', 'visibility', 'allowed_roles', 'novel_id', 'chapter_id']));
             if (array_key_exists('body', $changes)) {
-                $changes['body_html'] = MarkdownRenderer::render($changes['body'] ?? null);
+                $changes['body_html'] = $data['body_html'] ?? MarkdownRenderer::render($changes['body'] ?? null);
             }
             $thread->update($changes);
+            if (isset($data['participants'])) $thread->participants()->sync($data['participants']);
 
             if (array_key_exists('body', $changes)) {
                 $first = $thread->posts()->where('is_first', true)->first();
@@ -130,14 +132,14 @@ class ThreadService
         $ids = [];
         foreach (array_slice(array_unique(array_map('trim', $tagNames)), 0, 8) as $name) {
             if ($name === '') continue;
-            $slug = \Str::slug($name);
+            $slug = \Illuminate\Support\Str::slug($name);
             if ($slug === '') continue;
             $tag = Tag::firstOrCreate(['slug' => $slug], ['name' => $name]);
             $ids[] = $tag->id;
         }
-        $thread->tags()->sync($ids);
+        $changed = $thread->tags()->sync(array_unique($ids));
 
-        Tag::whereIn('id', $ids)->each(function (Tag $t) {
+        Tag::whereIn('id', array_merge($ids, $changed['detached']))->each(function (Tag $t) {
             $t->update(['usage_count' => $t->threads()->count()]);
         });
     }

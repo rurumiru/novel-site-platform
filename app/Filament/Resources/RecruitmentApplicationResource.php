@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Actions\ViewAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\RecruitmentApplicationResource\Pages;
 use App\Models\RecruitmentApplication;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Infolists\Infolist;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Illuminate\Support\Facades\Schema;
@@ -13,9 +15,9 @@ use Illuminate\Support\Facades\Schema;
 class RecruitmentApplicationResource extends Resource
 {
     protected static ?string $model = RecruitmentApplication::class;
-    protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-clipboard-document-list';
     protected static ?string $navigationLabel = 'Отклики на набор';
-    protected static ?string $navigationGroup = 'Модерация';
+    protected static string | \UnitEnum | null $navigationGroup = 'Модерация';
     protected static ?int    $navigationSort  = 2;
     protected static ?string $modelLabel = 'Отклик';
     protected static ?string $pluralModelLabel = 'Отклики';
@@ -43,19 +45,19 @@ class RecruitmentApplicationResource extends Resource
                 Tables\Columns\TextColumn::make('created_at')->dateTime('d.m.Y H:i')->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
-            ->actions([
-                Tables\Actions\ViewAction::make(),
+            ->recordActions([
+                ViewAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
 
-    public static function infolist(Infolist $infolist): Infolist
+    public static function infolist(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
     {
-        return $infolist->schema([
+        return $schema->components([
             TextEntry::make('post.title')->label('Вакансия'),
             TextEntry::make('name')->label('Имя'),
             TextEntry::make('email')->label('Email'),

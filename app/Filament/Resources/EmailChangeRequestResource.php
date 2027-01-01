@@ -2,6 +2,11 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Components\Section;
+use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\EmailChangeRequestResource\Pages;
 use App\Models\EmailChangeRequest;
 use App\Models\User;
@@ -15,9 +20,9 @@ use Illuminate\Support\Facades\Schema;
 class EmailChangeRequestResource extends Resource
 {
     protected static ?string $model = EmailChangeRequest::class;
-    protected static ?string $navigationIcon = 'heroicon-o-envelope';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-envelope';
     protected static ?string $navigationLabel = 'Смена email';
-    protected static ?string $navigationGroup = 'Пользователи';
+    protected static string | \UnitEnum | null $navigationGroup = 'Пользователи';
     protected static ?int    $navigationSort  = 5;
     protected static ?string $modelLabel = 'Заявка на смену email';
     protected static ?string $pluralModelLabel = 'Заявки на смену email';
@@ -39,10 +44,10 @@ class EmailChangeRequestResource extends Resource
         return 'warning';
     }
 
-    public static function form(Forms\Form $form): Forms\Form
+    public static function form(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Заявка')->schema([
+        return $schema->components([
+            Section::make('Заявка')->schema([
                 Forms\Components\TextInput::make('user.name')->label('Пользователь')->disabled(),
                 Forms\Components\TextInput::make('user.email')->label('Текущий email')->disabled(),
                 Forms\Components\TextInput::make('new_email')->label('Новый email')->disabled(),
@@ -87,8 +92,8 @@ class EmailChangeRequestResource extends Resource
                     EmailChangeRequest::STATUS_REJECTED       => 'Отклонено',
                 ]),
             ])
-            ->actions([
-                Tables\Actions\Action::make('approve')
+            ->recordActions([
+                Action::make('approve')
                     ->label('Одобрить')
                     ->icon('heroicon-o-check')
                     ->color('success')
@@ -124,12 +129,12 @@ class EmailChangeRequestResource extends Resource
 
                         Notification::make()->success()->title('Email обновлён')->send();
                     }),
-                Tables\Actions\Action::make('reject')
+                Action::make('reject')
                     ->label('Отклонить')
                     ->icon('heroicon-o-x-mark')
                     ->color('danger')
                     ->visible(fn (EmailChangeRequest $r) => $r->status === EmailChangeRequest::STATUS_AWAITING_ADMIN)
-                    ->form([
+                    ->schema([
                         Forms\Components\Textarea::make('admin_note')->label('Причина отклонения')->required(),
                     ])
                     ->action(function (EmailChangeRequest $r, array $data) {
@@ -141,11 +146,11 @@ class EmailChangeRequestResource extends Resource
                         ]);
                         Notification::make()->warning()->title('Заявка отклонена')->send();
                     }),
-                Tables\Actions\ViewAction::make()->label('Подробнее'),
+                ViewAction::make()->label('Подробнее'),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

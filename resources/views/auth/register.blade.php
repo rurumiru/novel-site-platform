@@ -2,9 +2,13 @@
 @section('title', 'Регистрация')
 
 @section('content')
-<div class="auth-wrap">
+<div class="auth-wrap access-page" x-data="{ visible: false }">
+    <aside class="access-art">
+        <img src="{{ asset('rurumi/story-0.webp') }}" alt="">
+        <div><small>Из библиотеки Rurumi</small><h2>Белый кит у края карты</h2><a href="{{ route('catalog') }}">Перейти в каталог →</a></div>
+    </aside>
     <div class="auth-card">
-        <div class="auth-eyebrow">Eriiba · Регистрация</div>
+        <div class="auth-eyebrow">Rurumi · Регистрация</div>
         <h1 class="auth-h">Создать аккаунт</h1>
         <p class="auth-sub">Присоединяйтесь к сообществу читателей и авторов.</p>
 
@@ -44,15 +48,19 @@
 
             <div class="field">
                 <label class="eri-label" for="password">Пароль</label>
-                <input id="password" type="password" name="password" required autocomplete="new-password"
-                       minlength="6" placeholder="минимум 6 символов" class="eri-input">
+                <div class="access-password"><input id="password" type="password" :type="visible ? 'text' : 'password'"  name="password" required autocomplete="new-password"
+                       minlength="8" placeholder="минимум 8 символов" class="eri-input">
+                    <button type="button" @click="visible=!visible" :aria-label="visible ? 'Скрыть пароль' : 'Показать пароль'" :aria-pressed="visible">
+                        <i class="fa-regular" :class="visible ? 'fa-eye-slash' : 'fa-eye'"></i>
+                    </button>
+                </div>
                 @error('password') <div class="eri-error">{{ $message }}</div> @enderror
             </div>
 
             <div class="field">
                 <label class="eri-label" for="password_confirmation">Подтверждение пароля</label>
-                <input id="password_confirmation" type="password" name="password_confirmation" required
-                       autocomplete="new-password" minlength="6" placeholder="повторите пароль" class="eri-input">
+                <input id="password_confirmation" type="password" :type="visible ? 'text' : 'password'"  name="password_confirmation" required
+                       autocomplete="new-password" minlength="8" placeholder="повторите пароль" class="eri-input">
             </div>
 
             @if($errors->any() && !$errors->hasAny(['name','username','email','social_link','password']))

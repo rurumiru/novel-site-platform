@@ -1,0 +1,128 @@
+/* Main navigation and shared controls */
+.mast { position:sticky; top:-80px; background:var(--bg); color:var(--text); z-index:90; font:600 14px/1.4 var(--sans); border-bottom:1px solid var(--border); flex:none }
+.mast :is(a,button),.mast-bottom a,.ink-btn { color:inherit; text-decoration:none; cursor:pointer; touch-action:manipulation; transition:background .16s, color .16s, opacity .16s }
+.mast :focus-visible,.mast-bottom :focus-visible { outline:2px solid currentColor; outline-offset:3px }
+.mast-upper,.mast-sections { width:min(calc(100% - 32px),var(--page-width)); margin:auto; display:flex; align-items:center }
+.mast-upper { z-index:3; height:80px; justify-content:space-between; position:relative }
+.mast .mast-logo { display:inline-flex; align-items:center; gap:8px; color:var(--text); font:850 30px/1 var(--sans); letter-spacing:-1.7px }
+.mast-logo img { width:40px; height:40px }
+[data-theme=dark] .mast-logo img { filter:invert(1) }
+.mast svg { display:block; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+.mast-tools,.mast-icon,.mast-person,.mast-login,.mast-search,.mast-search button,.mast-sections>a,.mast-community { display:flex; align-items:center; justify-content:center }
+.mast-tools { gap:8px }
+.mast-icon { width:38px; height:38px; border-radius:50%; position:relative }
+.mast-icon:hover,.mast-login:hover,.mast-search button:hover,.mast-person[aria-expanded=true] { background:var(--surface-2) }
+.mast-icon b { position:absolute; right:0; top:0; color:var(--bg); background:var(--text); padding:0 4px; font-size:10px; line-height:16px; border-radius:12px }
+.mast-person { background:var(--surface-3); font-weight:750; font-size:16px; width:36px; height:36px; overflow:hidden; border:1px solid var(--border); border-radius:50%; margin-left:3px }
+.mast-person img { width:100%; height:100%; object-fit:cover }
+.mast-login { padding:0 15px; gap:7px; font-weight:690; font-size:14px; min-height:39px; border-radius:20px }
+.mast-login svg { width:19px; height:19px; stroke-width:1.9 }
+.mast .mast-tools .mast-icon { background:var(--surface-2) }
+.mast .mast-tools .mast-icon:hover { background:var(--surface-3) }
+.mast-tools .mast-icon svg { width:21px; height:21px }
+.mast-search { position:absolute; left:50%; transform:translateX(-50%); width:41%; height:44px; padding:0 15px 0 9px; border:1px solid transparent; gap:2px; background:var(--surface-2); border-radius:24px; transition:background .16s,border .16s }
+.mast:has(.mast-upper:focus-within) { top:0 }
+.mast-search:focus-within { border-color:var(--text); background:var(--surface) }
+.mast .mast-search input { font:520 14px var(--sans); color:var(--text); background:none; padding:0 2px; min-width:0; flex:1; height:100%; border:0; outline:0; box-shadow:none }
+.mast-search>button[type=submit] { width:36px; height:36px; border-radius:50%; order:-1 }
+.mast .mast-search svg { width:20px; height:20px; stroke-width:2 }
+.mast-search kbd { border:1px solid var(--border-strong); color:var(--text-muted); padding:3px 6px; border-radius:5px; font:600 11px/1.2 var(--sans); white-space:nowrap }
+.mast .mast-search-close,.mast-search-open,.mast-menu,.mast-bottom { display:none }
+.mast-band { background:var(--bg) }
+.mast-sections { gap:3px; height:55px; padding-bottom:6px }
+.mast-sections>a,.mast-community { height:36px; padding:0 13px; border-radius:19px; position:relative; font:680 15px/1.3 var(--sans); letter-spacing:-.02em; gap:7px; white-space:nowrap }
+.mast-sections a svg { width:17px; height:17px; stroke-width:2 }
+.mast-break { width:1px; height:16px; background:var(--border-strong); margin:0 6px }
+.mast-community[aria-expanded=true] i { transform:rotate(180deg) }
+.mast-community i { font-size:11px; transition:transform .2s }
+.mast-sections>a:hover,.mast-community:hover,.mast-community[aria-expanded=true] { background:var(--surface-2) }
+.mast-sections>a[aria-current],.mast-community[aria-current] { color:var(--bg); background:var(--text); font-weight:730 }
+.mast-sections .mast-library { margin-left:auto; background:var(--surface-2); padding-inline:15px }
+.mast .mast-library svg { width:19px; height:19px }
+.mast-sections .mast-library:hover { background:var(--surface-3) }
+.mast-sections .mast-library[aria-current] { background:var(--text) }
+.mast-sections .mast-studio { padding-inline:10px; font-size:14px }
+.mast-sections .mast-studio i { font-size:13px }
+.mast:has(.mast-studio) .mast-sections>:is(a,.mast-pop) .mast-community,
+.mast:has(.mast-studio) .mast-sections>a { padding-inline:10px }
+.mast-sections .mast-pop>.mast-list { top:calc(100% + 6px); left:auto; right:0 }
+.mast-pop { position:relative }
+.mast-list,.lookup-results { background:var(--surface); color:var(--text); padding:8px; font:580 14px/1.4 var(--sans); border-radius:9px; box-shadow:0 12px 32px #00000014; border:1px solid var(--border) }
+.mast-pop>.mast-list { position:absolute; z-index:2; left:-15px; top:100%; width:234px; max-height:72dvh; overflow-y:auto }
+.mast-pop>.mast-account { right:0; left:auto; top:calc(100% + 10px) }
+.mast-list>a,.mast-list form button { display:flex; gap:12px; align-items:center; width:100%; min-height:42px; border-radius:5px; padding:7px 12px }
+.mast-list i { width:18px; text-align:center; font-size:14px; color:var(--text-muted) }
+.mast-list>a:hover,.mast-list a[aria-current],.mast-list form button:hover { background:var(--surface-2) }
+.mast-list>a[aria-current] { font-weight:800 }
+.mast-list strong { display:block; padding:12px; font-size:13px; color:var(--text-muted); overflow-wrap:anywhere }
+.mast-list form,.mast-list a+strong { border-top:1px solid var(--border); padding-top:8px; margin-top:8px }
+.mast-drawer { margin:0; width:min(340px,88vw); height:100dvh; max-height:none; background:var(--surface); color:var(--text); border:0; padding:0; overscroll-behavior:contain }
+.mast-drawer[open] { animation:drawerEnter .18s ease-out }
+@keyframes drawerEnter { from { transform:translateX(-100%) } }
+.mast-drawer::backdrop { background:#0006 }
+.mast-drawer .mast-list { border:0; box-shadow:none; padding:12px 15px 34px }
+.mast-drawer .mast-list>div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:5px 8px 17px }
+.mast-drawer .mast-list>div button { width:34px; height:34px }
+.mast-drawer .mast-list>div button i { font-size:20px }
+.mast-access>a { flex:1; text-align:center }
+html:has(.mast-drawer:modal) { overflow:hidden }
+.lookup-results { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:5; text-align:left }
+.lookup-hits { max-height:min(49dvh,385px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
+:is(.mast,.review-studio) .lookup-hit { width:100%; padding:8px; border-radius:5px; font:550 14px/1.4 var(--sans); color:var(--text); display:flex; align-items:center; gap:12px; text-align:left; justify-content:flex-start; text-decoration:none }
+.lookup-hit>i { margin-left:auto; font-size:12px; color:var(--text-muted) }
+.lookup-cover { width:36px; height:51px; border-radius:3px; overflow:hidden; background:var(--surface-2); display:grid; place-items:center; flex:none }
+.lookup-cover img { width:100%; height:100%; object-fit:cover }
+.lookup-hit b,.lookup-hit small { display:block; overflow-wrap:anywhere }
+.lookup-hit small { color:var(--text-muted); margin-top:3px }
+.lookup-status,.mast-search .lookup-more { width:100%; color:var(--text-muted); font-size:13px; text-align:center; padding:14px 0; gap:10px }
+.lookup-hit:hover,.lookup-hit.chosen { background:var(--surface-2) }
+body .ink-btn,body .mast .ink-btn { display:inline-flex; align-items:center; justify-content:center; min-height:41px; padding:8px 19px; gap:8px; cursor:pointer; border:1px solid var(--text); border-radius:5px; font:710 14px/1.4 var(--sans); background:var(--text); color:var(--bg); text-decoration:none; transition:opacity .15s,background .15s }
+body .ink-btn.outline { color:var(--text); border-color:var(--border-strong); background:var(--surface) }
+body .ink-btn:hover { opacity:.82 }
+body .ink-btn:disabled { opacity:.5; cursor:wait }
+body .ink-btn.outline:hover { background:var(--surface-2); border-color:var(--text) }
+body .mast .ink-btn { min-height:40px; padding:8px 19px; font-size:14px; border-radius:22px }
+body .site-frame .eri-btn:not(.round,.icon),body .site-frame .action-ink { border-radius:6px; box-shadow:none; font-weight:690; transition:background .16s,opacity .16s,color .16s; transform:none }
+body .site-frame .eri-btn:not(:disabled):hover { filter:brightness(.94); transform:none }
+body .site-frame .eri-btn.primary { color:var(--bg); background:var(--text); border-color:var(--text) }
+@media(min-width:941px) { html { scroll-padding-top:56px } }
+@media(min-width:941px) and (max-width:1070px) {
+    .mast .mast-sections>a,.mast .mast-sections .mast-community,.mast:has(.mast-studio) .mast-sections>a { font-size:14px; padding-inline:8px }
+    .mast:has(.mast-studio) .mast-sections>a { padding-inline:6px }
+    .mast-sections { gap:2px }
+    .mast-search { width:38% }
+    .mast-break { margin-inline:3px }
+}
+@media(max-width:940px) {
+    .mast { top:0 }
+    .mast-login svg,.mast-search kbd { display:none }
+    .mast-upper { height:62px; justify-content:start; gap:10px }
+    .mast-menu,.mast-search-open,.mast .mast-search-close { display:flex }
+    .mast-mail,.mast-band,.mast-search,body .mast .mast-join { display:none }
+    .mast .mast-logo { font-size:23px; gap:7px; letter-spacing:-1px }
+    .mast .mast-logo img { width:29px; height:29px }
+    .mast .mast-icon { width:34px; height:38px }
+    .mast-icon svg { width:22px; height:22px }
+    .mast-menu { margin-left:-6px }
+    .mast-tools { margin-left:auto; gap:5px }
+    .mast .mast-login { background:var(--text); color:var(--bg); min-height:34px; border-radius:18px; padding:0 14px; font-size:13px }
+    .mast-person { height:31px; width:31px }
+    .mast.searching .mast-search { display:flex; inset:0; transform:none; width:100%; height:100%; z-index:3; border-radius:0; background:var(--bg); padding:0; border:0; box-shadow:none }
+    .mast-search input::-webkit-search-cancel-button { display:none }
+    .mast .mast-search-close { width:35px; height:36px; font-size:19px }
+    .mast .mast-search input { font-size:16px }
+    .mast-bottom { display:grid; position:fixed; z-index:75; inset:auto 0 0; grid-template-columns:repeat(5,1fr); background:var(--bg); border-top:1px solid var(--border); padding-bottom:env(safe-area-inset-bottom) }
+    .mast-bottom a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:58px; color:var(--text-muted); font-size:10px; font-weight:620 }
+    .mast-bottom a[aria-current] { color:var(--text); font-weight:800 }
+    .mast-bottom i { font-size:17px }
+    body:has(.mast-bottom) { padding-bottom:calc(58px + env(safe-area-inset-bottom))!important }
+    body:has(.mast.searching,.review-studio :is(input,textarea,.ql-editor):focus) .mast-bottom { display:none }
+}
+@media(max-width:370px) {
+    .mast-upper { width:calc(100% - 24px); gap:6px }
+    .mast-tools { gap:2px }
+    .mast .mast-logo { font-size:20px }
+    .mast .mast-icon { width:31px }
+    .mast-bottom a { font-size:9px }
+}
+@media(prefers-reduced-motion:reduce) { .mast-drawer[open] { animation:none } }

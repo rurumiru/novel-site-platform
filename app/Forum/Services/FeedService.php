@@ -4,13 +4,11 @@ namespace App\Forum\Services;
 
 use App\Models\Chapter;
 use App\Models\Novel;
-use Illuminate\Support\Facades\Cache;
+use App\Services\BookVisibility;
 use Illuminate\Support\Facades\Schema;
 
 class FeedService
 {
-    public const CACHE_TTL_SECONDS = 20;
-
     private static ?string $coverColumn = null;
 
     private static function coverColumn(): string
@@ -43,25 +41,20 @@ class FeedService
 
     public function snapshot(int $limit = 8): array
     {
-        return Cache::remember('forum:feed:snapshot:' . $limit, self::CACHE_TTL_SECONDS, function () use ($limit) {
-            return [
-                'updated_at'      => now()->toIso8601String(),
-                'new_novels'      => $this->newNovels($limit),
-                'top_novels'      => $this->topNovels($limit),
-                'latest_chapters' => $this->latestChapters($limit),
-            ];
-        });
+        return [
+            'updated_at'=>now()->toIso8601String(),
+            'new_novels'=>$this->newNovels($limit),
+            'top_novels'=>$this->topNovels($limit),
+            'latest_chapters'=>$this->latestChapters($limit),
+        ];
     }
 
     public function newNovels(int $limit): array
     {
-        return Novel::query()
-            ->where(function ($q) {
-                $q->whereNull('hide_from_guests')->orWhere('hide_from_guests', false);
-            })
-            ->latest('created_at')
+        return app(BookVisibility::class)->books(Novel::query())
+            ->with('publisher:id,name')->latest('created_at')
             ->limit($limit)
-            ->get($this->withCover(['id', 'title', 'slug', 'created_at', 'user_id']))
+            ->get($this->withCover(['id', 'title', 'created_at', 'user_id']))
             ->map(fn (Novel $n) => [
                 'id'         => $n->id,
                 'title'      => $n->title,
@@ -78,10 +71,7 @@ class FeedService
         $cols         = $this->safeColumns('novels');
         $hasRatingAvg = in_array('rating_avg', $cols, true);
 
-        $q = Novel::query()
-            ->where(function ($q) {
-                $q->whereNull('hide_from_guests')->orWhere('hide_from_guests', false);
-            });
+        $q = app(BookVisibility::class)->books(Novel::query());
 
         if ($hasRatingAvg) {
             $q->orderByDesc('rating_avg')->orderByDesc('id');
@@ -89,7 +79,7 @@ class FeedService
             $q->withCount('favorites')->orderByDesc('favorites_count')->orderByDesc('id');
         }
 
-        return $q->limit($limit)->get($this->withCover(['id', 'title', 'slug']))
+        return $q->limit($limit)->get($this->withCover(['id', 'title']))
             ->map(fn (Novel $n) => [
                 'id'     => $n->id,
                 'title'  => $n->title,
@@ -110,19 +100,11 @@ class FeedService
     {
         return Chapter::query()
             ->with(['novel'])
-            ->where('is_published', true)
-            ->where(function ($q) {
-                $q->whereNull('published_at')->orWhere('published_at', '<=', now());
-            })
-            ->whereHas('novel', function ($q) {
-                $q->where(function ($q) {
-                    $q->whereNull('hide_from_guests')->orWhere('hide_from_guests', false);
-                });
-            })
+            ->published()->whereHas('novel', fn ($q) => app(BookVisibility::class)->books($q))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->limit($limit)
-            ->get(['id', 'novel_id', 'title', 'slug', 'published_at'])
+            ->get(['id', 'novel_id', 'title', 'published_at'])
             ->map(function (Chapter $c) {
                 return [
                     'id'           => $c->id,

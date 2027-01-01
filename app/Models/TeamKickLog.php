@@ -29,6 +29,6 @@ class TeamKickLog extends Model {
             'role_change' => 'Смена роли',
             'share_change'=> 'Смена доли',
             default       => $this->action,
-        ];
+        };
     }
 }

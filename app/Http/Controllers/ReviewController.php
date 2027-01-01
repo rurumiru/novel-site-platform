@@ -2,159 +2,161 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Novel;
 use App\Models\Review;
-use App\Models\ReviewRecommend;
+use App\Services\BookVisibility;
+use App\Services\ReviewContent;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
-class ReviewController extends Controller {
+class ReviewController extends Controller
+{
     private const MOD_ROLES = ['owner', 'super_admin', 'deputy_admin', 'moderator'];
 
-    public function show(Review $review) {
-        if (!$review->is_published && !$this->canModerate() && Auth::id() !== $review->user_id) {
-            abort(404);
-        }
+    public function show(Review $review, ReviewContent $content)
+    {
+        $canPin = $this->canModerate();
+        $canEdit = $canPin || auth()->id() === $review->user_id;
+        $public = Review::forShelf()->whereKey($review->id)->exists();
+        abort_unless($public || $canEdit, 404);
 
-        $review->increment('views_count');
-        $review->load(['user:id,name,username,avatar', 'novel:id,title,slug,cover_image']);
+        if ($public && auth()->id() !== $review->user_id) $review->increment('views_count');
+        $review->load(['user:id,name,username,avatar', 'novel.publisher:id,name'])->loadCount('comments');
+        $body = $content->clean($review->body);
+        $related = Review::forShelf()->whereKeyNot($review->id);
+        $byAuthor = (clone $related)->where('user_id', $review->user_id)->latest()->limit(4)->get();
+        $siblings = $related->where('category', $review->category);
+        $prev = (clone $siblings)->where('id', '<', $review->id)->orderByDesc('id')->first();
+        $next = (clone $siblings)->where('id', '>', $review->id)->orderBy('id')->first();
 
-        return view('reviews.show', compact('review'));
+        return view('reviews.show', compact('review','body','public','canEdit','canPin','byAuthor','prev','next'));
     }
 
-    public function create() {
-        abort_unless(Auth::check(), 403);
-        return view('reviews.create', [
-            'review'      => new Review(['category' => 'review']),
-            'canPin'      => $this->canModerate(),
-        ]);
-    }
-
-    public function store(Request $request) {
-        abort_unless(Auth::check(), 403);
-
-        $data = $this->validateData($request);
-
-        if (!$this->canModerate()) {
-            $data['category'] = $data['category'] === 'notice' ? 'review' : $data['category'];
-            $data['is_pinned'] = false;
-        }
-
-        $review = Review::create(array_merge($data, [
-            'user_id'          => Auth::id(),
-            'last_activity_at' => now(),
+    public function create(Request $request)
+    {
+        return $this->form(new Review([
+            'category'=>'review', 'novel_id'=>$request->integer('novel_id') ?: null,
         ]));
-
-        return redirect()->route('reviews.show', $review)->with('success', 'Обзор опубликован.');
     }
 
-    public function edit(Review $review) {
+    public function edit(Review $review)
+    {
         $this->authorizeEdit($review);
-        return view('reviews.edit', [
-            'review' => $review,
-            'canPin' => $this->canModerate(),
-        ]);
+        return $this->form($review);
     }
 
-    public function update(Request $request, Review $review) {
-        $this->authorizeEdit($review);
-
-        $data = $this->validateData($request);
-        if (!$this->canModerate()) {
-            $data['category']  = $data['category'] === 'notice' ? $review->category : $data['category'];
-            $data['is_pinned'] = $review->is_pinned;
+    private function form(Review $review)
+    {
+        $id = (int) old('novel_id', $review->novel_id);
+        $selected = $id ? app(BookVisibility::class)->books(Novel::query())->with('publisher:id,name')->find($id) : null;
+        $book = $selected ? BookLookupController::item($selected) : null;
+        if (!$selected && $review->exists && $id && $id === $review->novel_id) {
+            $book = ['id'=>$id, 'title'=>'Книга временно недоступна', 'author'=>'Обзор скрыт из общей ленты', 'cover'=>null];
         }
+        $canPin = $this->canModerate();
+        $body = app(ReviewContent::class)->clean((string) old('body', $review->body));
 
-        $review->update($data);
-        return redirect()->route('reviews.show', $review)->with('success', 'Обзор обновлён.');
+        return view($review->exists ? 'reviews.edit' : 'reviews.create', compact('review','canPin','book','body'));
     }
 
-    public function destroy(Review $review) {
+    public function store(Request $request)
+    {
+        $review = Review::create($this->validateData($request) + ['user_id'=>auth()->id(), 'last_activity_at'=>now()]);
+        return $this->saved($review, true);
+    }
+
+    public function update(Request $request, Review $review)
+    {
         $this->authorizeEdit($review);
-        $review->delete();
+        $values = $this->validateData($request, $review);
+        $publishing = !$review->is_published && $values['is_published'];
+        if ($publishing) $values['last_activity_at'] = now();
+        $review->update($values);
+
+        return $this->saved($review, $publishing);
+    }
+
+    private function saved(Review $review, bool $publishing)
+    {
+        $message = $review->is_published ? ($publishing ? 'Обзор опубликован.' : 'Обзор обновлён.') : 'Черновик сохранён.';
+        return redirect()->route('reviews.show', $review)->with('success', $message);
+    }
+
+    public function destroy(Review $review)
+    {
+        $this->authorizeEdit($review);
+        DB::transaction(function () use ($review) {
+            $review->comments()->delete();
+            $review->delete();
+        });
         return redirect()->route('reviews.index')->with('success', 'Обзор удалён.');
     }
 
-    public function recommend(Review $review) {
-        abort_unless(Auth::check(), 403);
+    public function recommend(Review $review)
+    {
+        [$state, $count] = DB::transaction(function () use ($review) {
+            $post = Review::forShelf()->lockForUpdate()->findOrFail($review->id);
+            $vote = $post->recommends()->where('user_id', auth()->id())->first();
+            if ($vote) {
+                $vote->delete();
+            } else {
+                $post->recommends()->create(['user_id'=>auth()->id()]);
+            }
+            $count = max(0, $post->recommends_count + ($vote ? -1 : 1));
+            Review::withoutTimestamps(fn () => $post->update(['recommends_count'=>$count]));
+            return [$vote ? 'off' : 'on', $count];
+        });
 
-        $uid = Auth::id();
-        $existing = ReviewRecommend::where('review_id', $review->id)->where('user_id', $uid)->first();
-
-        if ($existing) {
-            $existing->delete();
-            $review->decrement('recommends_count');
-            $state = 'off';
-        } else {
-            ReviewRecommend::create(['review_id' => $review->id, 'user_id' => $uid]);
-            $review->increment('recommends_count');
-            $state = 'on';
-        }
-
-        if (request()->wantsJson()) {
-            return response()->json([
-                'state' => $state,
-                'count' => $review->fresh()->recommends_count,
-            ]);
-        }
-        return back();
+        return request()->wantsJson() ? response()->json(compact('state','count')) : back();
     }
 
-    public function pin(Review $review) {
-        abort_unless($this->canModerate(), 403);
-        $review->update(['is_pinned' => !$review->is_pinned]);
-        return back()->with('success', $review->is_pinned ? 'Закреплено.' : 'Откреплено.');
+    public function pin(Review $review)
+    {
+        abort_unless($this->canModerate() && $review->is_published, 403);
+        $review->update(['is_pinned'=>!$review->is_pinned]);
+        return back()->with('success', $review->is_pinned ? 'Обзор закреплён.' : 'Обзор откреплён.');
     }
 
-    private function validateData(Request $request): array {
+    private function validateData(Request $request, ?Review $review = null): array
+    {
         $data = $request->validate([
-            'title'     => 'required|string|max:200',
-            'body'      => 'required|string|max:200000',
-            'category'  => 'required|in:review,promotion,notice',
-            'novel_id'  => 'nullable|exists:novels,id',
-            'is_pinned' => 'nullable|boolean',
+            'title'=>'required|string|max:200',
+            'body'=>'required|string|max:200000',
+            'category'=>'required|in:review,promotion,notice',
+            'novel_id'=>'nullable|integer|min:1',
+            'is_pinned'=>'nullable|boolean',
+            'intent'=>'sometimes|in:draft,publish',
+        ], [
+            'title.required'=>'Введите заголовок.', 'title.max'=>'В заголовке может быть до 200 знаков.',
+            'body.required'=>'Добавьте текст обзора.', 'body.max'=>'Сократите текст до 200 000 символов с учётом оформления.',
+            'category.*'=>'Выберите тип публикации.', 'novel_id.*'=>'Выберите книгу из результатов поиска.',
         ]);
 
-        $data['body'] = $this->sanitizeBody($data['body']);
-        $data['is_pinned'] = (bool)($data['is_pinned'] ?? false);
-
+        if (!empty($data['novel_id']) && (int) $data['novel_id'] !== $review?->novel_id
+            && !app(BookVisibility::class)->books(Novel::query())->whereKey($data['novel_id'])->exists()) {
+            throw ValidationException::withMessages(['novel_id'=>'Книга недоступна. Выберите другую или уберите привязку.']);
+        }
+        $data['novel_id'] = array_key_exists('novel_id', $data) ? $data['novel_id'] : $review?->novel_id;
+        $data['body'] = app(ReviewContent::class)->validated($data['body']);
+        $data['is_published'] = ($data['intent'] ?? ($review && !$review->is_published ? 'draft' : 'publish')) === 'publish';
+        unset($data['intent']);
+        if (!$this->canModerate()) {
+            if ($data['category'] === 'notice') $data['category'] = $review?->category ?? 'review';
+            $data['is_pinned'] = $review?->is_pinned ?? false;
+        } else {
+            $data['is_pinned'] = $data['is_published'] && $request->boolean('is_pinned');
+        }
         return $data;
     }
 
-    private function sanitizeBody(string $html): string {
-        $allowed = '<p><br><strong><b><em><i><u><s><strike><del><a><img><ul><ol><li><blockquote><h1><h2><h3><h4><pre><code><hr><details><summary><span><div>';
-        $clean = strip_tags($html, $allowed);
-
-        $clean = preg_replace('/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean);
-        $clean = preg_replace('/(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', '$1=$2#$2', $clean);
-
-        $clean = preg_replace_callback('/<details\b[^>]*>/i', function () {
-            return '<details class="rv-spoiler">';
-        }, $clean);
-        $clean = preg_replace('/<summary\b[^>]*>/i', '<summary>', $clean);
-
-        $clean = preg_replace_callback('/<(span|div)\b([^>]*)>/i', function ($m) {
-            $tag = strtolower($m[1]);
-            if (preg_match('/class\s*=\s*(["\'])([^"\']+)\1/i', $m[2], $cm)) {
-                $cls = trim($cm[2]);
-                $allowedCls = ['rv-spoiler', 'spoiler'];
-                $cls = implode(' ', array_intersect(preg_split('/\s+/', $cls), $allowedCls));
-                return $cls ? "<{$tag} class=\"{$cls}\">" : "<{$tag}>";
-            }
-            return "<{$tag}>";
-        }, $clean);
-
-        return $clean;
+    private function authorizeEdit(Review $review): void
+    {
+        abort_unless(auth()->id() === $review->user_id || $this->canModerate(), 403);
     }
 
-    private function authorizeEdit(Review $review): void {
-        if (Auth::id() === $review->user_id) return;
-        if ($this->canModerate()) return;
-        abort(403);
-    }
-
-    private function canModerate(): bool {
-        $u = Auth::user();
-        return $u && $u->hasRole(self::MOD_ROLES);
+    private function canModerate(): bool
+    {
+        return auth()->user()?->hasRole(self::MOD_ROLES) ?? false;
     }
 }

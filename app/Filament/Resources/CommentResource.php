@@ -1,13 +1,15 @@
 <?php
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
 use App\Filament\Resources\CommentResource\Pages;
 use App\Models\Comment;
 use App\Models\Novel;
 use App\Models\Chapter;
 use App\Models\User;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -15,15 +17,15 @@ use Illuminate\Support\Facades\Auth;
 
 class CommentResource extends Resource {
     protected static ?string $model = Comment::class;
-    protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
     protected static ?string $navigationLabel = 'Комментарии';
-    protected static ?string $navigationGroup = 'Контент';
+    protected static string | \UnitEnum | null $navigationGroup = 'Контент';
     protected static ?int    $navigationSort  = 3;
     protected static ?string $modelLabel = 'Комментарий';
     protected static ?string $pluralModelLabel = 'Комментарии';
 
-    public static function form(Form $form): Form {
-        return $form->schema([
+    public static function form(Schema $schema): Schema {
+        return $schema->components([
             Forms\Components\Hidden::make('user_id')
                 ->default(fn () => Auth::id())
                 ->required(),
@@ -79,9 +81,9 @@ class CommentResource extends Resource {
                 ->label('Дата'),
         ])
         ->filters([])
-        ->actions([
-            Tables\Actions\EditAction::make(),
-            Tables\Actions\DeleteAction::make(),
+        ->recordActions([
+            EditAction::make(),
+            DeleteAction::make(),
         ])
         ->defaultSort('created_at', 'desc');
     }

@@ -1,50 +1,35 @@
 @extends('layouts.app')
-@section('title', 'Пользователи')
-
+@section('title','Сообщество')
 @section('content')
-<div class="eri-page">
-    <section class="eri-section">
-        <x-eriiba.section-head title="Пользователи" sub="авторы и читатели сообщества" />
-
-        @if($users->count())
-            <div class="users-grid">
-                @foreach($users as $user)
-                    @php
-                        $nc = $user->novels_count;
-                        $mod10 = $nc % 10; $mod100 = $nc % 100;
-                        $wLabel = ($mod10 === 1 && $mod100 !== 11) ? 'работа'
-                            : (($mod10 >= 2 && $mod10 <= 4 && ($mod100 < 10 || $mod100 >= 20)) ? 'работы' : 'работ');
-                        $isAuthor = $nc > 0;
-                        $initial = mb_strtoupper(mb_substr($user->name ?? '?', 0, 1));
-                    @endphp
-                    <a href="{{ route('users.show', $user->id) }}" wire:navigate class="user-card">
-                        <div class="av">
-                            @if($user->avatar_url)
-                                <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" loading="lazy" decoding="async">
-                            @else
-                                {{ $initial }}
-                            @endif
-                        </div>
-                        <div style="min-width: 0; flex: 1;">
-                            <h4>{{ $user->name }}</h4>
-                            <div class="role">
-                                @if($isAuthor)
-                                    Автор · {{ $nc }} {{ $wLabel }}
-                                @else
-                                    Читатель
-                                @endif
-                            </div>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-
-            <div class="pager" style="margin-top: 28px; justify-content: center;">
-                {{ $users->links() }}
-            </div>
-        @else
-            <div class="lib-empty">Пользователи не найдены.</div>
-        @endif
-    </section>
+<div class="writer-page">
+    <div class="people-head">
+        <h1>Сообщество</h1>
+        <form action="{{ route('users.index') }}">
+            @if($authors)<input type="hidden" name="authors" value="1">@endif
+            <input type="search" name="q" value="{{ $search }}" maxlength="80" placeholder="Имя или псевдоним" aria-label="Поиск пользователей">
+            <button type="submit" aria-label="Искать"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+    </div>
+    <div class="writer-tools">
+        <nav aria-label="Участники">
+            <a wire:navigate href="{{ route('users.index',['q'=>$search]) }}" @if(!$authors) aria-current="page" @endif>Все</a>
+            <a wire:navigate href="{{ route('users.index',['authors'=>1,'q'=>$search]) }}" @if($authors) aria-current="page" @endif>Авторы</a>
+        </nav>
+        <span>{{ number_format($users->total(), 0, ',', ' ') }}</span>
+    </div>
+    @if($users->count())
+        <div class="people-grid">
+            @foreach($users as $user)
+                <a href="{{ route('users.show',$user->id) }}" wire:navigate class="author-line">
+                    @include('partials.author-avatar')
+                    <div><strong>{{ $user->name }}</strong><small>@if($user->username){{ '@'.$user->username }} · @endif{{ $user->novels_count ? 'Книг · '.$user->novels_count : 'Читатель' }}</small></div>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            @endforeach
+        </div>
+        @if($users->hasPages()){{ $users->links('partials.book-pages') }}@endif
+    @else
+        <div class="writer-empty">Никого не нашли. <a href="{{ route('users.index') }}" wire:navigate>Сбросить поиск</a></div>
+    @endif
 </div>
 @endsection

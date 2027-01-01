@@ -4,7 +4,7 @@ namespace App\Forum\Services;
 
 use App\Forum\Models\Post;
 use App\Forum\Models\Thread;
-use App\Forum\Support\MarkdownRenderer;
+use App\Forum\Support\ReplyContent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -18,9 +18,12 @@ class PostService
     public function create(User $author, Thread $thread, string $body, ?int $parentId = null): Post
     {
         return DB::transaction(function () use ($author, $thread, $body, $parentId) {
+            $thread = Thread::lockForUpdate()->findOrFail($thread->id);
+            abort_unless(app(AccessService::class)->canPostInThread($author, $thread), 403);
             if ($parentId) {
-                $parentOk = Post::whereKey($parentId)->where('thread_id', $thread->id)->exists();
-                if (!$parentOk) $parentId = null;
+                $parent = Post::whereKey($parentId)->where('thread_id', $thread->id)->lockForUpdate()->first();
+                if (!$parent) throw \Illuminate\Validation\ValidationException::withMessages(['parent_id'=>'Сообщение недоступно. Обновите тему.']);
+                if ($parent->is_first) $parentId = null;
             }
 
             $post = Post::create([
@@ -28,7 +31,7 @@ class PostService
                 'user_id'   => $author->id,
                 'parent_id' => $parentId,
                 'body'      => $body,
-                'body_html' => MarkdownRenderer::render($body),
+                'body_html' => ReplyContent::render($body),
                 'is_first'  => false,
             ]);
 
@@ -51,7 +54,7 @@ class PostService
     {
         $post->update([
             'body'      => $body,
-            'body_html' => MarkdownRenderer::render($body),
+            'body_html' => ReplyContent::render($body),
             'edited_at' => now(),
             'edited_by' => $editor->id,
         ]);
@@ -61,12 +64,18 @@ class PostService
 
     public function delete(User $actor, Post $post): void
     {
-        if ($post->is_first) {
-            $post->thread?->delete();
-        } else {
+        abort_if($post->is_first, 403);
+        DB::transaction(function () use ($actor, $post) {
+            $thread = Thread::lockForUpdate()->findOrFail($post->thread_id);
             $post->delete();
-            $post->thread?->decrement('posts_count');
-        }
-        $this->logs->record($actor, 'post.deleted', $post);
+            $post->replies()->update(['parent_id'=>$post->parent_id]);
+            $latest = $thread->posts()->reorder('id', 'desc')->first();
+            $thread->update([
+                'posts_count'=>$thread->posts()->reorder()->count(),
+                'last_post_at'=>$latest?->created_at ?? $thread->created_at,
+                'last_post_user_id'=>$latest?->user_id ?? $thread->user_id,
+            ]);
+            $this->logs->record($actor, 'post.deleted', $post);
+        });
     }
 }

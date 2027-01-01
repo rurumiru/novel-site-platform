@@ -49,10 +49,10 @@ class Novel extends Model {
     }
 
     public function getAverageRatingAttribute(): float {
-        $v = (int) $this->ratings()->count();
+        $v = (int) ($this->attributes['ratings_count'] ?? $this->ratings()->count());
         if ($v === 0) return 0.0;
 
-        $R = (float) $this->ratings()->avg('score');
+        $R = (float) ($this->attributes['ratings_avg_score'] ?? $this->ratings()->avg('score'));
 
         [$globalAvg, $threshold] = self::ratingGlobals();
 
@@ -75,6 +75,7 @@ class Novel extends Model {
         if (str_starts_with($path, 'http')) return $path;
         $path = ltrim(str_replace('\\', '/', trim($path)), '/');
         $path = preg_replace('#^storage/#', '', $path);
+        if (str_starts_with($path, 'rurumi/')) return asset($path);
         $base = config('filesystems.disks.s3.url');
         return $base ? rtrim($base, '/') . '/' . $path : '/storage/' . $path;
     }
@@ -124,13 +125,15 @@ class Novel extends Model {
     
     public function getLastReadChapterAttribute() {
         if (!Auth::check()) return null;
-        $progress = ReadingProgress::where('user_id', Auth::id())->where('novel_id', $this->id)->latest('updated_at')->first();
-        return $progress ? Chapter::find($progress->chapter_id) : null;
+        $progress = ReadingProgress::where('user_id', Auth::id())->where('novel_id', $this->id)
+            ->whereHas('chapter',fn($q)=>$q->published()->where('novel_id',$this->id))
+            ->latest('updated_at')->orderByDesc('id')->first();
+        return $progress?->chapter;
     }
     
     public function getChapterCommentsAttribute() {
         return Comment::where('commentable_type', Chapter::class)
-            ->whereIn('commentable_id', $this->chapters->pluck('id'))
+            ->whereIn('commentable_id', $this->publishedChapters()->reorder()->select('id'))
             ->with(['user' => fn($q) => $q->select('id', 'name', 'avatar')], 'commentable')
             ->latest()
             ->limit(15)

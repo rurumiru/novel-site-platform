@@ -6,12 +6,10 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -31,31 +29,19 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('eriiba')
-            ->favicon(asset('favicon.ico'))
+            ->brandName('Rurumi')
+            ->favicon(asset('rurumi/mark.svg'))
             ->darkMode(true)
-            ->defaultThemeMode(ThemeMode::Dark)
+            ->defaultThemeMode(ThemeMode::System)
+            ->sidebarWidth('17rem')
             ->colors([
-                'primary' => [
-                    50  => '#eff4ff',
-                    100 => '#dbe7fe',
-                    200 => '#bfd4fe',
-                    300 => '#92b7fd',
-                    400 => '#5d90fa',
-                    500 => '#3a70f4',
-                    600 => '#2459d6',
-                    700 => '#1c47ad',
-                    800 => '#1d3f88',
-                    900 => '#1d386b',
-                    950 => '#162447',
-                ],
-                'danger'  => Color::Rose,
-                'warning' => Color::Amber,
-                'success' => Color::Emerald,
-                'info'    => Color::Sky,
-                'gray'    => Color::Slate,
+                'primary' => Color::Neutral,
+                'danger'  => Color::Neutral,
+                'warning' => Color::Neutral,
+                'success' => Color::Neutral,
+                'info'    => Color::Neutral,
+                'gray'    => Color::Neutral,
             ])
-            ->font('Manrope')
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth('full')
             ->navigationGroups([
@@ -83,18 +69,12 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotificationsPolling('60s')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
-            ->pages([
-                Pages\Dashboard::class,
-            ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): HtmlString => new HtmlString(
-                    '<link rel="preconnect" href="https://fonts.googleapis.com">' .
-                    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' .
-                    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Serif+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">' .
-                    '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">' .
-                    '<link rel="stylesheet" href="' . asset('css/eriiba-admin-v3.css?v=' . \App\Models\Setting::retrieve('css_version', '5')) . '">'
+                    '<link rel="stylesheet" href="' . \Illuminate\Support\Facades\Vite::asset('resources/css/fonts.css') . '">' .
+                    '<link rel="stylesheet" href="' . asset('rurumi/admin.css') . '">'
                 )
             )
             ->renderHook(

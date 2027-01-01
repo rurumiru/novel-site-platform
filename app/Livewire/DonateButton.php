@@ -30,8 +30,11 @@ class DonateButton extends Component {
         $this->novel = $novel;
     }
 
-    public function setAmount(int $amount) {
-        $this->amount = $amount;
+    public function begin(): void
+    {
+        $this->resetValidation();
+        $this->error = null;
+        $this->open = true;
     }
 
     public function donate() {
@@ -48,16 +51,13 @@ class DonateButton extends Component {
             return;
         }
 
-        if (($user->balance ?? 0) < $this->amount) {
-            $this->error = 'Недостаточно средств на балансе. Пополните баланс на странице профиля.';
-            return;
-        }
-
-        DB::transaction(function () use ($user) {
-            $user->decrement('balance', $this->amount);
-            if ($author = $this->novel->publisher) {
-                $author->increment('balance', $this->amount);
+        $sent = DB::transaction(function () use ($user) {
+            $author = $this->novel->publisher;
+            if (!$author || !$user->newQuery()->whereKey($user->id)->where('balance', '>=', $this->amount)
+                ->decrement('balance', $this->amount)) {
+                return false;
             }
+            $author->increment('balance', $this->amount);
             Donation::create([
                 'user_id'      => $user->id,
                 'novel_id'     => $this->novel->id,
@@ -67,7 +67,12 @@ class DonateButton extends Component {
                 'is_anonymous' => $this->isAnonymous,
                 'status'       => 'completed',
             ]);
-        });
+            return true;
+        }, 3);
+        if (!$sent) {
+            $this->error = 'Перевод не выполнен. Проверьте баланс в профиле.';
+            return;
+        }
 
         try {
             \App\Services\TrustLevelService::recalculateFor($user);
@@ -83,6 +88,11 @@ class DonateButton extends Component {
     }
 
     public function render() {
-        return view('livewire.donate-button');
+        $paid = Donation::where('novel_id', $this->novel->id)->where('status', 'completed');
+        $mine = Auth::check() ? (clone $paid)->where('user_id', Auth::id())->sum('amount') : 0;
+        $leaders = $paid->where('is_anonymous', false)->selectRaw('user_id, SUM(amount) as total')
+            ->groupBy('user_id')->orderByDesc('total')->orderBy('user_id')->with('user:id,name')->limit(5)->get();
+
+        return view('livewire.donate-button', compact('mine', 'leaders'));
     }
 }

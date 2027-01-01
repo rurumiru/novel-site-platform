@@ -10,7 +10,7 @@
         @else
             <div style="display:grid; gap:6px;">
                 @foreach($novels as $i => $n)
-                    <a href="{{ url('/admin/novels/' . $n->id . '/edit') }}"
+                    <a href="{{ route('novel.show', $n->id) }}"
                        style="display:grid; grid-template-columns:32px 44px 1fr auto auto; gap:12px; align-items:center;
                               padding:8px 10px; border-radius:var(--eri-r-sm);
                               text-decoration:none; color:inherit;

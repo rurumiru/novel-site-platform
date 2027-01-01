@@ -1,5 +1,8 @@
 <div class="eri-section support-page">
-    <x-eriiba.section-head title="Поддержка" sub="Задайте вопрос или сообщите о проблеме — ответим в течение суток." />
+    <header class="section-bar">
+        <h1>Поддержка</h1>
+        <a wire:navigate class="ra-external" href="{{ route('guide') }}">Руководство <i class="fa-solid fa-arrow-right"></i></a>
+    </header>
 
     @if(session('flash_success'))
         <div class="support-flash ok">

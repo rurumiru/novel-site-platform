@@ -13,7 +13,7 @@ class ListPosts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            Actions\CreateAction::make()->label('Новая запись')->url(route('blog.create')),
         ];
     }
 }

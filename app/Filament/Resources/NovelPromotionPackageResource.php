@@ -1,10 +1,11 @@
 <?php
 namespace App\Filament\Resources;
 
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
 use App\Filament\Resources\NovelPromotionPackageResource\Pages;
 use App\Models\NovelPromotionPackage;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -12,9 +13,9 @@ use Illuminate\Support\Facades\Schema;
 
 class NovelPromotionPackageResource extends Resource {
     protected static ?string $model           = NovelPromotionPackage::class;
-    protected static ?string $navigationIcon  = 'heroicon-o-gift';
+    protected static string | \BackedEnum | null $navigationIcon  = 'heroicon-o-gift';
     protected static ?string $navigationLabel = 'Пакеты продвижения';
-    protected static ?string $navigationGroup = 'Финансы';
+    protected static string | \UnitEnum | null $navigationGroup = 'Финансы';
     protected static ?int    $navigationSort  = 6;
     protected static ?string $modelLabel      = 'Пакет продвижения';
     protected static ?string $pluralModelLabel = 'Пакеты продвижения';
@@ -23,8 +24,8 @@ class NovelPromotionPackageResource extends Resource {
         return Schema::hasTable('novel_promotion_packages');
     }
 
-    public static function form(Form $form): Form {
-        return $form->schema([
+    public static function form(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema {
+        return $schema->components([
             Forms\Components\TextInput::make('name')
                 ->label('Название')
                 ->required()
@@ -86,9 +87,9 @@ class NovelPromotionPackageResource extends Resource {
                 Tables\Columns\TextColumn::make('max_slots')->label('Слоты'),
                 Tables\Columns\IconColumn::make('is_active')->label('Активен')->boolean(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ]);
     }
 

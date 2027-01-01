@@ -85,10 +85,11 @@ class Stats extends Component {
             $dRev[] = (float) ($revByDay[$d] ?? 0);
         }
 
-        $driver = \DB::connection()->getDriverName();
-        $dowExpr = $driver === 'pgsql'
-            ? "EXTRACT(DOW FROM viewed_at)::int"
-            : "DAYOFWEEK(viewed_at) - 1";
+        $dowExpr = match (DB::connection()->getDriverName()) {
+            'pgsql' => 'EXTRACT(DOW FROM viewed_at)::int',
+            'sqlite' => "CAST(strftime('%w', viewed_at) AS INTEGER)",
+            default => 'DAYOFWEEK(viewed_at) - 1',
+        };
         $dowRaw = NovelView::whereIn('novel_id', $filterIds)
             ->where('viewed_at', '>=', $dateFrom)
             ->select(DB::raw($dowExpr . ' as d'), DB::raw('COUNT(*) as c'))

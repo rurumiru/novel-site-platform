@@ -1,0 +1,193 @@
+/* Shared author identity */
+.author-line { display:flex; align-items:center; gap:13px; min-width:0; color:var(--text) }
+.author-face,.writer-face { display:grid; place-items:center; overflow:hidden; border-radius:50%; flex:none; width:50px; aspect-ratio:1; font:800 17px var(--sans); background:var(--text); color:var(--surface); letter-spacing:-.04em }
+.author-face img,.writer-face img { width:100%; height:100%; object-fit:cover }
+.author-line div,.rail-books a div { min-width:0 }
+.author-line strong,.rail-books strong { color:var(--text); font:800 16px/1.35 var(--sans); display:block; letter-spacing:-.025em; overflow-wrap:anywhere }
+.author-line small,.rail-books small,.writer-updates small { display:block; font:550 12px/1.55 var(--sans); color:var(--text-muted); overflow-wrap:anywhere }
+.author-line>i,.rail-section h3 i { margin-left:auto; color:var(--text-muted); font-size:12px }
+.author-line:hover strong,.rail-books a:hover strong,.writer-updates a:hover strong,.rail-section h3 a:hover { text-decoration:underline; text-underline-offset:3px }
+
+/* Series metadata */
+body .ru-book .novel-author { flex-wrap:wrap; gap:6px 12px; margin-bottom:12px; overflow-wrap:anywhere }
+body .ru-book .novel-author-link { font-weight:800; text-decoration:none }
+body .ru-book .novel-author-link:hover { text-decoration:underline }
+.book-state { font-size:12px; font-weight:600; color:var(--text-muted) }
+.book-state:before { content:""; display:inline-block; width:4px; height:4px; border-radius:50%; margin:0 10px 3px 0; background:currentColor }
+.age-rating { border:1px solid currentColor; padding:1px 5px; border-radius:5px; font-size:11px }
+.book-genres,.book-topics { display:flex; flex-wrap:wrap; align-items:center; gap:6px; order:1; min-width:0; margin-top:15px; font:700 13px/1.4 var(--sans) }
+.book-genres a { background:var(--surface); border:1px solid var(--border-strong); color:var(--text); border-radius:8px; padding:5px 11px; overflow-wrap:anywhere; transition:background .18s,color .18s }
+.book-genres a:hover { background:var(--text); color:var(--surface) }
+.book-topics { color:var(--text-muted); margin:10px 0 3px; gap:5px 14px; font-weight:600 }
+.book-topics a { overflow-wrap:anywhere; padding:3px 0 }
+.book-topics a:hover,.book-topics button { color:var(--text); text-decoration:underline; text-underline-offset:3px }
+body .ru-book .novel-syn-block { margin-top:5px; overflow-wrap:anywhere }
+body .ru-book .novel-actions-row { margin-top:12px!important }
+.ru-book .book-haze { filter:grayscale(1); opacity:.5 }
+body .eri-section.novel-cols { gap:clamp(25px,3vw,44px); grid-template-columns:minmax(0,1fr) 29% }
+
+/* Book sidebar */
+.book-rail { min-width:0; display:flex; flex-direction:column; gap:23px; align-self:start }
+.rail-author { padding:18px; border:1px solid var(--border); background:var(--surface-2); border-radius:15px }
+.rail-author p { color:var(--text-3); font-size:13px; line-height:1.55; margin:14px 0; overflow-wrap:anywhere }
+.rail-actions { display:flex; gap:7px; margin-top:16px }
+.rail-actions a { display:grid; place-items:center; background:var(--text); color:var(--surface); border-radius:9px; font-size:13px; font-weight:750; min-height:40px; min-width:42px }
+.rail-actions a:first-child { flex:1 }
+.rail-actions a+a { background:var(--surface); color:var(--text); border:1px solid var(--border-strong) }
+.rail-actions a:hover { opacity:.78 }
+.rail-section { min-width:0 }
+.rail-section+.rail-section { padding-top:20px; border-top:1px solid var(--border) }
+.rail-section h3 { font:800 18px/1.4 var(--sans); letter-spacing:-.035em; margin:0 0 16px }
+.rail-section h3 a { display:flex; align-items:center; gap:10px }
+.rail-books { display:grid; gap:15px }
+.rail-books a { display:grid; grid-template-columns:58px minmax(0,1fr); align-items:center; gap:14px }
+.rail-books .eri-cover { width:100%; aspect-ratio:2/3; border-radius:7px; box-shadow:none }
+.rail-books strong { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:14px }
+.rail-books small { margin-top:6px }
+.edition-facts { font-size:13px; margin:0 }
+.edition-facts div { display:flex; justify-content:space-between; align-items:baseline; margin:10px 0 0; gap:10px }
+.edition-facts dt { color:var(--text-muted) }
+.edition-facts dd { font-weight:700; margin:0; text-align:right; max-width:60%; overflow-wrap:anywhere }
+.rail-section summary { display:flex; align-items:center; gap:12px; cursor:pointer; font:750 15px var(--sans); list-style:none }
+.rail-section summary:after { content:'+'; margin-left:auto; font-size:20px; font-weight:500 }
+.rail-section[open] summary { margin-bottom:18px }
+.rail-section[open] summary:after { content:'−' }
+.rail-download .rk-pill-group { flex-wrap:wrap }
+.rail-download .rk-pill-group button { white-space:normal; padding:9px 5px; font-size:12px }
+
+/* Author and community pages */
+.writer-page { width:min(calc(100% - 40px),1040px); margin:30px auto 64px }
+.writer-hero { position:relative; isolation:isolate; display:flex; align-items:center; gap:24px; padding:42px 38px; min-height:222px; overflow:hidden; border-radius:18px; color:#fff; background:linear-gradient(120deg,#101010,#3c3c3c) }
+.writer-art,.writer-hero:after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:65% 35%; z-index:-2; filter:grayscale(1) }
+.writer-hero:after { content:""; z-index:-1; background:linear-gradient(90deg,#090909eb,#000a 42%,#0002 85%) }
+.writer-face { width:104px; background:#fff; color:#161616; border:3px solid #fff; font-size:36px }
+.writer-name { min-width:0; overflow-wrap:anywhere }
+.writer-name>div { color:#eee; font-size:13px; font-weight:700 }
+.writer-name h1 { margin:5px 0 10px; font:800 clamp(26px,3.3vw,39px)/1.16 var(--sans); color:#fff; letter-spacing:-.04em }
+.writer-name p { display:flex; flex-wrap:wrap; gap:5px 18px; margin:0; color:#eee; font-size:13px; font-weight:550 }
+.writer-actions { display:flex; margin-left:auto; justify-content:end; gap:8px; flex-wrap:wrap }
+.writer-actions a { display:flex; align-items:center; justify-content:center; gap:9px; padding:12px 19px; background:#fff; color:#141414; border-radius:10px; font-size:14px; font-weight:750 }
+.writer-actions a+a { background:#151515cf; color:white; border:1px solid #fff6 }
+.writer-actions a:hover { opacity:.86 }
+.writer-bio { max-width:78ch; white-space:pre-line; color:var(--text-2); font:500 15px/1.7 var(--sans); overflow-wrap:anywhere; margin:24px 0 }
+.writer-counts { margin:26px 0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); text-align:center }
+.writer-counts div { display:flex; flex-direction:column-reverse; gap:4px }
+.writer-counts div+div { border-left:1px solid var(--border) }
+.writer-counts dt { font-size:13px; font-weight:550; color:var(--text-muted) }
+.writer-counts dd { font:800 24px/1.25 var(--sans); letter-spacing:-.035em; margin:0; overflow-wrap:anywhere }
+.writer-tools,.writer-tools nav,.writer-tools form,.people-head,.people-head form { display:flex; align-items:center; gap:12px }
+.writer-tools,.people-head { justify-content:space-between; flex-wrap:wrap }
+.writer-tools { border-bottom:1px solid var(--border); margin:16px 0 24px }
+.writer-tools nav { gap:26px; font:750 19px var(--sans); letter-spacing:-.035em; color:var(--text-muted) }
+.writer-tools nav a { padding:14px 0; margin-bottom:-1px; border-bottom:2px solid transparent }
+.writer-tools [aria-current] { color:var(--text); border-color:currentColor }
+.writer-tools select,.people-head form { cursor:pointer; padding:9px 12px; color:var(--text); background:var(--surface-2); border-radius:9px; border:0; font:650 13px var(--sans) }
+.writer-tools select { appearance:auto }
+.writer-page .byline { display:none }
+.writer-empty { padding:45px 10px; text-align:center; font-size:15px; color:var(--text-muted) }
+.writer-empty a { color:var(--text); text-decoration:underline }
+.writer-updates a { display:flex; align-items:center; gap:16px; padding:12px 0; border-bottom:1px solid var(--border) }
+.writer-updates a>div { flex:1; min-width:0; overflow-wrap:anywhere }
+.writer-updates strong { display:block; font-size:15px; margin-top:4px }
+.writer-updates i,.writer-updates time { color:var(--text-muted); font-size:12px }
+.writer-updates .eri-cover { flex:none; width:44px; aspect-ratio:2/3; border-radius:6px; box-shadow:none }
+.people-head h1 { font:800 31px/1.3 var(--sans); letter-spacing:-.04em }
+.people-head input { background:none; padding:4px; outline-offset:3px; min-width:0; flex:1; border:none }
+.people-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.people-grid .author-line { padding:18px; border:1px solid var(--border); border-radius:13px }
+.people-grid .author-line:hover { background:var(--surface-2) }
+@media(max-width:850px) {
+    body .eri-section.novel-cols { grid-template-columns:minmax(0,1fr) }
+    .rail-books,.people-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .writer-hero { padding:28px; gap:17px }
+}
+@media(max-width:660px) {
+    body .ru-book .novel-author { gap:3px 9px; margin:0 }
+    .book-genres { grid-column:2; grid-row:4; margin:0; gap:5px; align-self:start }
+    .book-genres a { font-size:11px; padding:4px 7px }
+    .book-state { font-size:11px }
+    .book-topics { grid-column:1/-1; grid-row:5; margin:4px 0 0; font-size:12px; gap:3px 12px }
+    body .ru-book .novel-syn-block { grid-row:6; margin:0; padding:6px 0 }
+    body .ru-book .novel-actions-row,.ru-icons { grid-row:7; margin-top:0!important }
+    .rail-books { display:flex; overflow:auto; gap:14px; scroll-snap-type:x proximity; scrollbar-width:none }
+    .rail-books a { flex:0 0 34%; display:block; scroll-snap-align:start }
+    .rail-books strong { margin-top:10px; font-size:13px }
+    .rail-books small { font-size:11px }
+    .writer-page { width:calc(100% - 30px); margin-top:18px }
+    .writer-hero { display:grid; grid-template-columns:65px minmax(0,1fr); padding:22px 18px; min-height:0; border-radius:14px; gap:18px 13px }
+    .writer-hero:after { background:linear-gradient(90deg,#000d,#0007) }
+    .writer-face { width:65px; font-size:21px }
+    .writer-name h1 { font-size:24px }
+    .writer-name>div,.writer-name p { font-size:12px; line-height:1.35 }
+    .writer-actions { grid-column:1/-1; margin:0; justify-content:start }
+    .writer-actions a { font-size:13px; padding:10px 13px }
+    .writer-counts dt { font-size:clamp(10px,2.7vw,12px) }
+    .writer-counts dd { font-size:19px }
+    .writer-tools { margin:8px 0 18px; border:0 }
+    .writer-tools nav { font-size:17px; flex:1; border-bottom:1px solid var(--border) }
+    .writer-tools form,.people-head form { width:100% }
+    .writer-tools select { flex:1; min-width:0; font-size:12px }
+    .writer-updates a { gap:10px }
+    .people-grid { grid-template-columns:1fr; gap:10px }
+}
+
+/* Publishing workspace */
+.work-head,.work-nav,.work-actions,.work-tools,.work-tools label,.work-numbers,.work-new,.work-nav a,.work-actions>* { display:flex; align-items:center; gap:9px }
+.work-head { justify-content:space-between; flex-wrap:wrap }
+.work-head h1,.work-head h2 { font:800 30px/1.26 var(--sans); letter-spacing:-.04em }
+.work-head h2 { font-size:22px; scroll-margin-top:100px }
+#my-books { scroll-margin-top:100px }
+.workroom .work-new,.work-actions a:first-child { background:var(--text); color:var(--surface); padding:12px 18px; border-radius:10px; font-size:14px; font-weight:750 }
+.work-nav { flex-wrap:wrap; gap:14px 25px; padding:24px 0 0; font-size:14px; color:var(--text-3); font-weight:650 }
+.work-nav a:hover,.work-row h3 a:hover { color:var(--text); text-decoration:underline; text-underline-offset:4px }
+.workroom .writer-counts { grid-template-columns:repeat(3,minmax(0,1fr)); padding:20px 0; background:var(--surface-2); border-radius:14px; margin-bottom:34px }
+.workroom .writer-counts div+div { border-color:var(--border-strong) }
+.work-tools label,.work-tools select { padding:9px 13px; font:600 13px var(--sans); background:var(--surface); border-radius:9px; border:1px solid var(--border-strong); min-width:0 }
+.work-tools input { background:none; min-width:0; width:100% }
+.work-tools select { appearance:auto }
+.work-list { margin-top:12px; transition:opacity .15s }
+.work-list.is-busy { opacity:.55 }
+.work-row { display:grid; grid-template-columns:66px minmax(0,1fr) auto; align-items:center; gap:18px; padding:18px 0; border-top:1px solid var(--border) }
+.work-row .eri-cover { width:100%; aspect-ratio:2/3; border-radius:7px; box-shadow:none }
+.work-state,.work-numbers { font:600 12px var(--sans); color:var(--text-muted) }
+.work-numbers { gap:16px }
+.work-row h3 { font:800 17px/1.35 var(--sans); letter-spacing:-.02em; margin:5px 0 9px; overflow-wrap:anywhere }
+.work-actions { gap:7px }
+.work-actions>*,.work-actions a:first-child { height:38px; padding:0 12px; border-radius:9px; background:var(--surface-2); color:var(--text); font:700 13px var(--sans); justify-content:center }
+.work-actions a:first-child { background:var(--text); color:var(--surface) }
+.work-actions button { background:none; color:var(--text-muted) }
+.work-actions>*:hover,.work-new:hover { box-shadow:inset 0 0 0 1px var(--border-strong); opacity:.8 }
+@media(max-width:760px) {
+    .work-head h1 { font-size:22px }
+    .workroom .work-new { padding:10px 12px; font-size:12px }
+    .work-row { grid-template-columns:64px minmax(0,1fr); gap:13px }
+    .work-actions { grid-column:1/-1; gap:5px; flex-wrap:wrap }
+    .work-actions>*,.work-actions a:first-child { padding:0 10px; flex:1; font-size:12px }
+    .work-actions a:nth-child(n+3),.work-actions button { flex:none }
+    .work-nav { display:grid; grid-template-columns:1fr 1fr; gap:15px; font-size:13px }
+    .work-tools { width:100% }
+    .work-tools label { flex:1 }
+    .work-tools select { max-width:42% }
+}
+
+.book-pages { display:flex; align-items:center; justify-content:center; gap:12px; margin:34px 0 0; font:650 13px var(--sans) }
+.book-pages span { color:var(--text-muted); margin-right:auto }
+.book-pages a,.book-pages button { padding:9px 14px; background:var(--surface-2); color:var(--text); border-radius:9px }
+.book-pages :is(button:enabled,a):hover { background:var(--text); color:var(--surface) }
+.book-pages button:disabled { opacity:.48 }
+.book-pages strong { font-variant-numeric:tabular-nums }
+.chapter-studio .editor-section { border-radius:12px; box-shadow:none }
+.chapter-studio .editor-section h2 { font:800 18px var(--sans); letter-spacing:-.03em }
+.chapter-studio .fi-fo-toggle,.chapter-studio .ql-toolbar,.chapter-studio .editor-side { filter:grayscale(1) }
+.chapter-studio .editor-main .editor-head { top:76px!important; padding:14px 0; gap:14px; border-bottom:1px solid var(--border) }
+.chapter-studio .editor-main .editor-head h1 { font-size:20px!important }
+@media(max-width:720px) {
+    .book-pages { flex-wrap:wrap }
+    .book-pages span { width:100%; text-align:center }
+    .chapter-studio .editor-main .editor-head { flex-flow:column; align-items:stretch; position:static!important }
+    .chapter-studio .editor-head>div:last-child { justify-content:space-between }
+    .chapter-studio .editor-head>div:last-child>*:last-child { margin-left:auto }
+    .chapter-studio .editor-section { border:none; padding:0 0 24px; margin:0 }
+    .chapter-studio .fi-section-content,.chapter-studio .fi-section-header { padding:16px }
+    .chapter-studio .fi-fo-field { min-width:0 }
+}

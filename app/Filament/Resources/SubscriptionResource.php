@@ -1,20 +1,22 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use App\Filament\Resources\SubscriptionResource\Pages;
 use App\Models\Subscription;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Tables\Actions\Action;
 use Filament\Notifications\Notification;
 
 class SubscriptionResource extends Resource {
     protected static ?string $model = Subscription::class;
-    protected static ?string $navigationIcon = 'heroicon-o-credit-card';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-credit-card';
     protected static ?string $navigationLabel = 'Подписки';
-    protected static ?string $navigationGroup = 'Финансы';
+    protected static string | \UnitEnum | null $navigationGroup = 'Финансы';
     protected static ?int    $navigationSort  = 2;
     protected static ?string $modelLabel = 'Подписка';
     protected static ?string $pluralModelLabel = 'Подписки';
@@ -22,8 +24,8 @@ class SubscriptionResource extends Resource {
     protected static bool $shouldRegisterNavigation = false;
     public static function canViewAny(): bool { return false; }
 
-    public static function form(Form $form): Form {
-        return $form->schema([
+    public static function form(Schema $schema): Schema {
+        return $schema->components([
             Forms\Components\Select::make('user_id')
                 ->relationship('user', 'name')
                 ->searchable()
@@ -45,21 +47,21 @@ class SubscriptionResource extends Resource {
                 ->searchable()
                 ->preload()
                 ->nullable()
-                ->visible(fn (Forms\Get $get) => $get('type') === 'plus')
+                ->visible(fn (Get $get) => $get('type') === 'plus')
                 ->label('Тариф Plus'),
             Forms\Components\Select::make('novel_id')
                 ->relationship('novel', 'title')
                 ->searchable()
                 ->preload()
                 ->nullable()
-                ->visible(fn (Forms\Get $get) => $get('type') === 'single')
+                ->visible(fn (Get $get) => $get('type') === 'single')
                 ->label('Новелла'),
             Forms\Components\Select::make('author_id')
                 ->relationship('author', 'name')
                 ->searchable()
                 ->preload()
                 ->nullable()
-                ->visible(fn (Forms\Get $get) => $get('type') === 'author_bundle')
+                ->visible(fn (Get $get) => $get('type') === 'author_bundle')
                 ->label('Автор (пакет)'),
             Forms\Components\TextInput::make('amount_paid')->numeric()->prefix('₽')->default(0)->required()->label('Сумма'),
             Forms\Components\Select::make('status')
@@ -121,7 +123,7 @@ class SubscriptionResource extends Resource {
             Tables\Columns\TextColumn::make('created_at')->dateTime('d.m.Y H:i')->label('Дата заявки')->sortable(),
         ])
         ->defaultSort('created_at', 'desc')
-        ->actions([
+        ->recordActions([
             Action::make('approve')
                 ->label('Подтвердить')
                 ->icon('heroicon-o-check')
@@ -166,7 +168,7 @@ class SubscriptionResource extends Resource {
                     Notification::make()->title('Заявка отклонена')->danger()->send();
                 }),
 
-            Tables\Actions\EditAction::make(),
+            EditAction::make(),
         ]);
     }
 

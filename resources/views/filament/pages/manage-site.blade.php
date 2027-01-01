@@ -1,11 +1,11 @@
 <x-filament-panels::page>
-    <x-filament-panels::form wire:submit="save">
+    <form wire:submit="save" class="desk-config">
         {{ $this->form }}
         
-        <div class="flex justify-end gap-x-3 mt-4">
+        <div class="desk-save"><span>Настройки сайта</span>
             <x-filament::button type="submit">
                 Сохранить настройки
             </x-filament::button>
         </div>
-    </x-filament-panels::form>
+    </form>
 </x-filament-panels::page>

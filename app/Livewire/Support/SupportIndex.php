@@ -17,6 +17,18 @@ class SupportIndex extends Component {
     public string $subject  = '';
     public string $body     = '';
 
+    public function mount(): void
+    {
+        if (request()->filled('review')) {
+            $review = \App\Models\Review::forShelf()->find(request()->integer('review'));
+            if ($review) {
+                $this->tab = 'create';
+                $this->subject = 'Жалоба на обзор №'.$review->id;
+                $this->body = route('reviews.show',$review)."\n\n";
+            }
+        }
+    }
+
     protected function rules(): array {
         return [
             'category' => 'required|in:reader,author,bug,other',
@@ -75,7 +87,7 @@ class SupportIndex extends Component {
             $query->where('user_id', $user?->id ?? 0);
         }
 
-        $query->orderByRaw("FIELD(status, 'open', 'answered', 'closed')")
+        $query->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'answered' THEN 1 ELSE 2 END")
               ->orderByDesc('created_at');
 
         $tickets = $query->paginate(20);
@@ -83,6 +95,6 @@ class SupportIndex extends Component {
         return view('livewire.support.support-index', [
             'tickets' => $tickets,
             'isStaff' => $isStaff,
-        ])->extends('layouts.app')->section('content');
+        ])->extends('layouts.app',['title'=>'Поддержка'])->section('content');
     }
 }

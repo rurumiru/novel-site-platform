@@ -28,14 +28,17 @@ class NewCommentNotification extends Notification {
         if ($commentable instanceof \App\Models\Chapter) {
             $targetTitle = ($commentable->novel?->title ?? '—') . ' — ' . $commentable->title;
             $targetUrl   = $commentable->novel_id
-                ? route('novel.read', [$commentable->novel_id, $commentable->id])
+                ? route('novel.read', [$commentable->novel_id, $commentable->id]).'#comments'
                 : null;
         } elseif ($commentable instanceof \App\Models\Novel) {
             $targetTitle = $commentable->title;
-            $targetUrl   = route('novel.show', $commentable->id);
+            $targetUrl   = route('novel.show', $commentable->id).'#discussion';
         } elseif ($commentable instanceof \App\Models\Review) {
             $targetTitle = 'Обзор: ' . $commentable->title;
-            $targetUrl   = route('reviews.show', $commentable->id);
+            $targetUrl   = route('reviews.show', $commentable->id).'#discussion';
+        } elseif ($commentable instanceof \App\Models\Post) {
+            $targetTitle = $commentable->title;
+            $targetUrl = $commentable->url.'#discussion';
         } elseif ($commentable) {
             $targetTitle = $commentableType;
         }

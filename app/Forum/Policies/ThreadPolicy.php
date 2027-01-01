@@ -28,13 +28,13 @@ class ThreadPolicy
     public function update(User $user, Thread $thread): bool
     {
         if ($this->access->canModerate($user)) return true;
-        return $thread->user_id === $user->id && $thread->created_at?->gt(now()->subHour());
+        return $this->access->canPostInThread($user, $thread) && $thread->user_id === $user->id && $thread->created_at?->gt(now()->subHour());
     }
 
     public function delete(User $user, Thread $thread): bool
     {
         if ($this->access->canModerate($user)) return true;
-        return $thread->user_id === $user->id && $thread->posts_count <= 1;
+        return $this->access->canPostInThread($user, $thread) && $thread->user_id === $user->id && $thread->posts_count <= 1;
     }
 
     public function pin(User $user): bool

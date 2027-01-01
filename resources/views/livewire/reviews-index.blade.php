@@ -1,107 +1,97 @@
-<div class="eri-section reviews-page">
-    <x-eriiba.section-head
-        title="Обзоры работ"
-        sub="Рецензии, рекомендации и продвижение работ от читателей сообщества." />
-
-    <div class="reviews-tabs">
-        <button type="button" wire:click="$set('tab','all')"        class="reviews-tab {{ $tab==='all'?'on':'' }}">Полный</button>
-        <button type="button" wire:click="$set('tab','review')"    class="reviews-tab {{ $tab==='review'?'on':'' }}">Обзоры работ</button>
-        <button type="button" wire:click="$set('tab','promotion')" class="reviews-tab {{ $tab==='promotion'?'on':'' }}">Продвижение работ</button>
-    </div>
-
-    <div class="reviews-toolbar" x-data="{ sortOpen: false }" @click.outside="sortOpen = false">
-        <div class="reviews-total">
-            Всего: <strong>{{ $total }}</strong> {{ trans_choice('обзор|обзора|обзоров', $total) }}
-        </div>
-
-        <div class="reviews-toolbar-right">
-            
-            <div class="reviews-sort-seg" role="tablist" aria-label="Сортировка">
-                <button type="button" wire:click="$set('sort','latest')"     class="reviews-sort-btn {{ $sort==='latest'    ? 'on' : '' }}">
-                    <i class="fa-solid fa-clock"></i> Свежие
-                </button>
-                <button type="button" wire:click="$set('sort','popular')"    class="reviews-sort-btn {{ $sort==='popular'   ? 'on' : '' }}">
-                    <i class="fa-solid fa-eye"></i> Популярные
-                </button>
-                <button type="button" wire:click="$set('sort','recommends')" class="reviews-sort-btn {{ $sort==='recommends'? 'on' : '' }}">
-                    <i class="fa-solid fa-thumbs-up"></i> Лучшие
-                </button>
-            </div>
-
-            <label class="reviews-search-wrap">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" wire:model.live.debounce.400ms="q" placeholder="Поиск по заголовку…" class="reviews-search">
-            </label>
-        </div>
-    </div>
-
-    <div class="reviews-table-wrap">
-        <table class="reviews-table">
-            <thead>
-                <tr>
-                    <th class="col-num">№</th>
-                    <th class="col-title">Название статьи</th>
-                    <th class="col-author">Автор</th>
-                    <th class="col-num-cell">Запросов</th>
-                    <th class="col-num-cell">Реком.</th>
-                    <th class="col-time">Время</th>
-                </tr>
-            </thead>
-            <tbody>
-                
-                @foreach($pinned as $r)
-                    <tr class="row-pinned">
-                        <td class="col-num"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i></td>
-                        <td class="col-title">
-                            <span class="badge-notice">УВЕДОМЛЕНИЕ</span>
-                            <a href="{{ route('reviews.show', $r->id) }}" wire:navigate class="reviews-link">{{ $r->title }}</a>
-                            @if($r->comments_count)<span class="comments-badge">{{ $r->comments_count }}</span>@endif
-                        </td>
-                        <td class="col-author">{{ $r->user?->name ?? '—' }}</td>
-                        <td class="col-num-cell">{{ $r->views_count }}</td>
-                        <td class="col-num-cell">{{ $r->recommends_count }}</td>
-                        <td class="col-time">{{ optional($r->last_activity_at ?? $r->created_at)->format('y.m.d') }}</td>
-                    </tr>
+<div class="journal">
+    <header class="journal-top">
+        <h1>Обзоры читателей</h1>
+        <a class="ink-btn" wire:navigate href="{{ auth()->check() ? route('reviews.create',['novel_id'=>$book?->id]) : route('login',['writeReview'=>1,'novel_id'=>$book?->id]) }}">
+            <i class="fa-solid fa-pen"></i> Написать обзор
+        </a>
+    </header>
+    <div class="journal-grid">
+        <section>
+            <nav class="journal-tabs" aria-label="Разделы обзоров">
+                @foreach(['all'=>'Все','review'=>'Рецензии','promotion'=>'Продвижение','notice'=>'Объявления'] as $key=>$name)
+                    <button type="button" wire:click="$set('tab','{{ $key }}')" aria-pressed="{{ $tab===$key?'true':'false' }}">@if($key==='promotion')<span class="journal-long">Продвижение</span><span class="journal-short">Промо</span>@else{{ $name }}@endif</button>
                 @endforeach
-
-                @php $startNum = $total - (($reviews->currentPage() - 1) * $reviews->perPage()); @endphp
-                @forelse($reviews as $i => $r)
-                    <tr>
-                        <td class="col-num">{{ $startNum - $i }}</td>
-                        <td class="col-title">
-                            <span class="badge-cat badge-cat-{{ $r->category }}">[{{ $r->category_label }}]</span>
-                            <a href="{{ route('reviews.show', $r->id) }}" wire:navigate class="reviews-link">{{ $r->title }}</a>
-                            @if($r->comments_count)<span class="comments-badge">{{ $r->comments_count }}</span>@endif
-                        </td>
-                        <td class="col-author">{{ $r->user?->name ?? '—' }}</td>
-                        <td class="col-num-cell">{{ $r->views_count }}</td>
-                        <td class="col-num-cell">{{ $r->recommends_count }}</td>
-                        <td class="col-time">{{ optional($r->last_activity_at ?? $r->created_at)->diffForHumans() }}</td>
-                    </tr>
+                @auth
+                    <button type="button" class="journal-mine" wire:click="$set('tab','mine')" aria-pressed="{{ $mine?'true':'false' }}"><span class="journal-long">Мои обзоры</span><span class="journal-short">Мои</span></button>
+                @endauth
+            </nav>
+            @if($novel)
+                <div class="journal-limit">
+                    @if($book)<a href="{{ route('novel.show',$book) }}" wire:navigate><i class="fa-solid fa-book-open"></i> {{ $book->title }}</a>
+                    @else Книга недоступна @endif
+                    <button type="button" wire:click="clearBook" aria-label="Убрать фильтр по книге"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            @endif
+            <div class="journal-filters">
+                <label class="journal-filter"><i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" maxlength="120" aria-label="Поиск обзоров" wire:model.live.debounce.300ms="q" placeholder="Обзор, книга или автор">
+                </label>
+                <div role="group" aria-label="Сортировка обзоров">
+                    @foreach(['latest'=>'Новые','recommends'=>'Лучшие','popular'=>'Популярные','discussed'=>'Обсуждаемые'] as $key=>$label)
+                        <button type="button" wire:click="$set('sort','{{ $key }}')" aria-pressed="{{ $sort===$key?'true':'false' }}">
+                            @if($sort===$key)<i class="fa-solid fa-check"></i>@endif{{ $label }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+            <div class="journal-feed" wire:loading.class.delay="waiting">
+                @forelse($reviews as $post)
+                    <article @class(['journal-row','pinned'=>$post->is_pinned]) wire:key="review-{{ $post->id }}">
+                        @if($post->novel)
+                            <a class="journal-cover" href="{{ route('novel.show',$post->novel) }}" wire:navigate title="К книге «{{ $post->novel->title }}»">
+                                <x-eriiba.cover :novel="$post->novel"/>
+                            </a>
+                        @else
+                            <span class="journal-mark"><i class="fa-solid fa-{{ $post->category==='notice'?'bullhorn':'quote-left' }}"></i></span>
+                        @endif
+                        <div>
+                            <div class="journal-kind">
+                                @if($post->is_pinned)<i class="fa-solid fa-thumbtack" title="Закреплено"></i>@endif
+                                <b>{{ $post->is_published ? $post->category_label : 'Черновик' }}</b>
+                                @if($post->novel)<a href="{{ route('novel.show',$post->novel) }}" wire:navigate>{{ $post->novel->title }}</a>@endif
+                            </div>
+                            <a class="journal-title" href="{{ route('reviews.show',$post) }}" wire:navigate>
+                                <h2>{{ $post->title }}</h2>
+                                <p>{{ \App\Services\ReviewContent::excerpt($post->body) }}</p>
+                            </a>
+                            <footer class="journal-meta">
+                                @if($post->user)<a href="{{ route('users.show',$post->user) }}" wire:navigate>{{ $post->user->name }}</a>@endif
+                                <time datetime="{{ $post->created_at?->toAtomString() }}">{{ $post->created_at?->format('d.m.y') }}</time>
+                                <span title="Просмотры"><i class="fa-regular fa-eye"></i> {{ $post->views_count }}</span>
+                                <span title="Рекомендации"><i class="fa-regular fa-thumbs-up"></i> {{ $post->recommends_count }}</span>
+                                @if($post->is_published)<a title="Комментарии" href="{{ route('reviews.show',$post) }}#discussion"><i class="fa-regular fa-comment"></i> {{ $post->reply_total }}</a>@endif
+                                @if($mine)<a class="journal-edit" href="{{ route('reviews.edit',$post) }}" wire:navigate><i class="fa-solid fa-pen"></i> Изменить</a>@endif
+                            </footer>
+                        </div>
+                    </article>
                 @empty
-                    <tr><td colspan="6" class="reviews-empty">Пока нет обзоров. Будьте первым!</td></tr>
+                    <div class="journal-empty">
+                        <i class="fa-regular fa-file-lines"></i>
+                        <h2>{{ $mine && !$q ? 'У вас пока нет обзоров' : 'Обзоров не найдено' }}</h2>
+                        <button type="button" class="ink-btn outline" wire:click="clearFilters">Показать все обзоры</button>
+                    </div>
                 @endforelse
-            </tbody>
-        </table>
-    </div>
+            </div>
+            <div class="journal-results">Найдено <b>{{ $reviews->total() }}</b></div>
+            {{ $reviews->links('partials.book-pages', ['scrollTo'=>'.journal']) }}
+        </section>
 
-    <div class="reviews-foot">
-        <div class="reviews-pagination">{{ $reviews->onEachSide(2)->links() }}</div>
-        @auth
-            <a href="{{ route('reviews.create') }}" wire:navigate class="eri-btn primary reviews-write-btn">
-                <i class="fa-solid fa-pen"></i> Писать
-            </a>
-        @else
-            <a href="{{ route('login') }}" wire:navigate class="eri-btn">
-                <i class="fa-solid fa-right-to-bracket"></i> Войдите, чтобы написать
-            </a>
-        @endauth
+        <aside class="journal-rail">
+            @if($popular->count())
+                <section>
+                    <h2>Чаще всего пишут</h2>
+                    <div class="journal-ranked">
+                        @foreach($popular as $work)
+                            <a wire:navigate href="{{ route('reviews.index',['novel'=>$work->id]) }}" @if($work->id===$novel) aria-current="true" @endif>
+                                <em>{{ $loop->iteration }}</em>
+                                <x-eriiba.cover :novel="$work"/>
+                                <div><b>{{ $work->title }}</b><small>Обзоров {{ $work->review_total }}</small></div>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+            <a class="journal-shortcut" href="{{ route('catalog') }}" wire:navigate><i class="fa-solid fa-book-open"></i> Выбрать книгу <i class="fa-solid fa-angle-right"></i></a>
+        </aside>
     </div>
-
-    @if($reviews->total() > 0)
-        <div class="reviews-meta-bottom">
-            {{ $reviews->currentPage() }} страница из {{ $reviews->lastPage() }} {{ trans_choice('страницы|страниц|страниц', $reviews->lastPage()) }}
-            (всего {{ $reviews->total() }})
-        </div>
-    @endif
 </div>

@@ -49,23 +49,29 @@ Route::get('/novel/subscription', fn() => redirect()->route('subscription.index'
 
 Route::middleware('guest')->group(function() {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 
     Route::get('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'showForgotForm'])->name('password.request');
     Route::post('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('password.email');
     Route::get('/reset-password/{token}', [\App\Http\Controllers\PasswordResetController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/reset-password', [\App\Http\Controllers\PasswordResetController::class, 'reset'])->name('password.update');
+    Route::post('/reset-password', [\App\Http\Controllers\PasswordResetController::class, 'reset'])->middleware('throttle:6,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function() {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
+    Route::get('/profile/settings', [AuthController::class, 'settings'])->name('profile.settings');
+    Route::get('/history', [\App\Http\Controllers\LibraryController::class, 'history'])->name('history');
+    Route::delete('/library/{kind}/{id}', [\App\Http\Controllers\LibraryController::class, 'remove'])
+        ->whereIn('kind',['history','bookmarks','favorites'])->whereNumber('id')->name('library.remove');
     Route::get('/library', [\App\Http\Controllers\LibraryController::class, 'index'])->name('library');
     Route::get('/email/verify', fn() => view('auth.verify-email'))->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])->middleware(['signed'])->name('verification.verify');
     Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1')->name('verification.send');
+    Route::put('/profile/password', [\App\Http\Controllers\PasswordResetController::class, 'change'])
+        ->middleware('throttle:5,1')->name('profile.password');
     Route::post('/profile/update', [AuthController::class, 'updateProfile'])->name('profile.update');
 
     Route::post('/profile/email-change/request', [\App\Http\Controllers\EmailChangeController::class, 'submit'])->middleware('throttle:5,10')->name('email-change.submit');
@@ -100,7 +106,21 @@ Route::middleware([CheckGeoRestriction::class])->group(function () {
 Route::get('/novel/{id}/download/{format}', [App\Http\Controllers\DownloadController::class, 'download'])->name('novel.download');
 Route::post('/progress/save', [App\Http\Controllers\ProgressController::class, 'save'])->name('progress.save');
 Route::get('/blog', \App\Livewire\BlogIndex::class)->name('blog.index');
+Route::middleware(['auth', 'can:manage-blog'])->prefix('blog')->name('blog.')->group(function () {
+    Route::get('/create', [\App\Http\Controllers\BlogController::class, 'create'])->name('create');
+    Route::post('/', [\App\Http\Controllers\BlogController::class, 'store'])->name('store');
+    Route::post('/preview', [\App\Http\Controllers\PublicationEditorController::class, 'preview'])->name('preview');
+    Route::post('/image', [\App\Http\Controllers\PublicationEditorController::class, 'image'])->name('image');
+    Route::get('/{post:slug}/edit', [\App\Http\Controllers\BlogController::class, 'edit'])->name('edit');
+    Route::patch('/{post:slug}', [\App\Http\Controllers\BlogController::class, 'update'])->name('update');
+    Route::delete('/{post:slug}', [\App\Http\Controllers\BlogController::class, 'destroy'])->name('destroy');
+});
 
+Route::get('/search/books', \App\Http\Controllers\BookLookupController::class)->name('books.lookup');
+Route::middleware('auth')->group(function () {
+    Route::post('/reviews/preview', [\App\Http\Controllers\PublicationEditorController::class, 'preview'])->name('reviews.preview');
+    Route::post('/reviews/image', [\App\Http\Controllers\PublicationEditorController::class, 'image'])->name('reviews.image');
+});
 Route::get('/reviews',            \App\Livewire\ReviewsIndex::class)->name('reviews.index');
 Route::get('/reviews/create',     [\App\Http\Controllers\ReviewController::class, 'create'])->middleware('auth')->name('reviews.create');
 Route::post('/reviews',           [\App\Http\Controllers\ReviewController::class, 'store'])->middleware('auth')->name('reviews.store');

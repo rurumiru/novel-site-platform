@@ -1,4 +1,4 @@
-<div class="editor-with-sidebar">
+<div class="editor-with-sidebar chapter-studio">
 
     @include('livewire.author.partials.editor-sidebar', ['novel' => $novel, 'currentChId' => $chapterId])
 

@@ -7,6 +7,7 @@ use App\Forum\Models\Section;
 use App\Forum\Models\Thread;
 use App\Forum\Services\AccessService;
 use App\Forum\Services\PostService;
+use App\Forum\Support\ReplyContent;
 use Illuminate\Http\Request;
 
 class PostController extends BaseForumController
@@ -22,30 +23,24 @@ class PostController extends BaseForumController
         \abort_unless($request->user(), 401);
         \abort_unless($this->access->canPostInThread($request->user(), $thread), 403);
 
-        $data = $request->validate([
-            'body'      => ['required', 'string', 'min:1', 'max:30000'],
-            'parent_id' => ['nullable', 'integer'],
-        ]);
+        $request->validate(['parent_id'=>'nullable|integer|min:1']);
+        $post = $this->posts->create($request->user(), $thread, ReplyContent::fromRequest($request), $request->integer('parent_id') ?: null);
+        $url = $post->setRelation('thread', $thread)->url();
+        return $request->expectsJson() ? response()->json(['url'=>$url]) : redirect()->to($url);
+    }
 
-        $this->posts->create($request->user(), $thread, $data['body'], $data['parent_id'] ?? null);
-
-        return redirect()->to($thread->url() . '?page=last')->with('success', 'Сообщение отправлено');
+    public function preview(Request $request)
+    {
+        return response()->json(['html'=>ReplyContent::render(ReplyContent::fromRequest($request))]);
     }
 
     public function update(Request $request, Post $post)
     {
         $this->authorize('update', $post);
-
-        $data = $request->validate([
-            'body' => ['required', 'string', 'min:1', 'max:30000'],
-        ]);
-
-        $this->posts->update($request->user(), $post, $data['body']);
-
-        if ($request->wantsJson()) {
-            return response()->json(['ok' => true, 'body_html' => $post->fresh()->body_html]);
-        }
-        return back()->with('success', 'Сообщение обновлено');
+        $updated = $this->posts->update($request->user(), $post, ReplyContent::fromRequest($request));
+        return $request->expectsJson()
+            ? response()->json(['ok'=>true, 'body_html'=>$updated->body_html, 'url'=>$updated->url()])
+            : redirect()->to($updated->url());
     }
 
     public function destroy(Request $request, Post $post)
@@ -54,6 +49,6 @@ class PostController extends BaseForumController
         $this->posts->delete($request->user(), $post);
 
         if ($request->wantsJson()) return response()->json(['ok' => true]);
-        return back()->with('success', 'Сообщение удалено');
+        return redirect()->to($post->thread->url().'#discussion');
     }
 }

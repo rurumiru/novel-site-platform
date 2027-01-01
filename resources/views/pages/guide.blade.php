@@ -9,7 +9,7 @@
         toggle(id) { this.open = this.open === id ? null : id }
      }">
 
-    <x-eriiba.section-head title="Как пользоваться сайтом" sub="Подробные инструкции для читателей и авторов." />
+    <header class="section-bar"><h1>Как пользоваться Rurumi</h1></header>
 
     <div class="guide-audience-tabs">
         <button type="button" @click="tab='reader'" :class="tab==='reader' ? 'on' : ''" class="guide-aud-tab">

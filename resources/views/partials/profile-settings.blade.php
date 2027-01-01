@@ -1,221 +1,143 @@
-<div class="eri-card eri-card-pad-lg" style="max-width:760px;">
-
-    @if(session('success'))
-        <div class="eri-alert ok" style="margin-bottom:20px;">
-            <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="eri-alert err" style="margin-bottom:20px;">
-            <i class="fa-solid fa-circle-exclamation"></i> {{ $errors->first() }}
-        </div>
-    @endif
-
-    <form action="{{ route('profile.update') }}" method="POST" class="eri-col" style="gap:18px;">
+<div class="ra-fields">
+    <section id="appearance">
+        <h2>Изображения</h2>
+        @foreach(['avatar','banner'] as $type)
+            @continue($type==='banner' && !$user->can_set_banner)
+            @php
+                $avatar = $type==='avatar';
+                $src = $avatar ? ($user->avatar ? $user->avatar_url : null) : $user->banner_url;
+            @endphp
+            <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="ra-upload"
+                x-data="{ preview:null, fileName:'', change(file){
+                    if (this.preview) URL.revokeObjectURL(this.preview);
+                    this.preview=file ? URL.createObjectURL(file) : null;
+                    this.fileName=file?.name || '';
+                }, destroy(){if(this.preview) URL.revokeObjectURL(this.preview)} }">
+                @csrf
+                <input type="hidden" name="upload" value="{{ $type }}">
+                <div class="{{ $avatar ? 'author-face' : 'ra-banner' }}">
+                    @if($src)<img x-show="!preview" src="{{ $src }}" alt="">
+                    @else<span x-show="!preview">{{ $avatar ? $user->initials : '16:9' }}</span>@endif
+                    <template x-if="preview"><img :src="preview" alt="Предпросмотр"></template>
+                </div>
+                <div>
+                    <label class="ra-file">
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                        {{ $avatar ? 'Выбрать аватар' : 'Выбрать обложку' }}
+                        <input type="file" name="{{ $type }}" accept="image/jpeg,image/png,image/webp,image/gif" required @change="change($event.target.files[0])">
+                    </label>
+                    <small x-show="!preview">JPG, PNG, GIF или WebP до {{ $avatar ? 5 : 10 }} МБ</small>
+                    <small x-cloak x-show="preview" x-text="fileName"></small>
+                </div>
+                <button class="ra-button" x-show="preview" x-cloak>Загрузить</button>
+            </form>
+        @endforeach
+    </section>
+    <form method="post" action="{{ route('profile.update') }}" class="ra-details" x-data="{length:0}" @reset="$nextTick(() => length=$refs.bio.value.length)">
         @csrf
-
-        <div>
-            <label class="eri-label" for="set-name">Имя</label>
-            <input id="set-name" type="text" name="name" value="{{ old('name', $user->name) }}" class="eri-input">
-            @error('name') <div class="eri-error">{{ $message }}</div> @enderror
-        </div>
-
-        <div>
-            <label class="eri-label">Логин</label>
-            @if($user->username)
-                <div class="eri-input" style="display:flex;align-items:center;gap:10px;cursor:default;">
-                    <span style="color:var(--text-muted);font-weight:600;">@</span>
-                    <span style="font-family:var(--mono);color:var(--text);">{{ $user->username }}</span>
-                    <span style="margin-left:auto;font-size:11px;color:var(--text-muted);">
-                        <i class="fa-solid fa-lock"></i> Изменить нельзя
-                    </span>
-                </div>
-                <div class="eri-help">Логин задаётся один раз. Смена — только через администратора.</div>
-            @else
-                <div style="position:relative;">
-                    <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-weight:600;">@</span>
-                    <input type="text" name="username" value="{{ old('username') }}" placeholder="my_login"
-                           class="eri-input" style="padding-left:30px;"
-                           pattern="[a-zA-Z0-9_]+" minlength="3" maxlength="30">
-                </div>
-                <div class="eri-help" style="color:var(--warn);">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    Внимание: после сохранения логин изменить нельзя.
-                </div>
-                @error('username') <div class="eri-error">{{ $message }}</div> @enderror
-            @endif
-        </div>
-
-        <div class="eri-card" style="padding:18px;{{ $user->hasAgeInfo() ? '' : 'border-color:var(--err);background:color-mix(in srgb,var(--err) 5%,var(--surface));' }}">
-            <div class="eri-row" style="margin-bottom:12px;gap:8px;">
-                <span style="font-family:var(--mono);font-size:11px;font-weight:800;color:var(--err);letter-spacing:.06em;">18+</span>
-                <span class="eri-label" style="margin:0;">Возрастная верификация</span>
+        <section id="personal">
+            <h2>Личные данные</h2>
+            <div class="ra-pair">
+                <label>Отображаемое имя
+                    <input type="text" name="name" required maxlength="255" autocomplete="name" value="{{ old('name',$user->name) }}">
+                </label>
+                <label>Логин
+                    @if($user->username)
+                        <input type="text" readonly value="{{ '@'.$user->username }}">
+                        <small>Логин нельзя изменить.</small>
+                    @else
+                        <input type="text" name="username" minlength="3" maxlength="30" value="{{ old('username') }}" pattern="[a-zA-Z0-9_\-]{3,30}">
+                        <small>Задаётся один раз. От 3 до 30 символов.</small>
+                    @endif
+                </label>
             </div>
-
-            @if($user->hasAgeInfo())
-                <div class="eri-row" style="gap:12px;flex-wrap:wrap;">
-                    <div class="eri-input" style="flex:1;min-width:220px;display:flex;align-items:center;gap:10px;cursor:default;">
-                        <i class="fa-solid fa-cake-candles" style="color:var(--text-muted);"></i>
-                        <span>{{ $user->birth_date->format('d.m.Y') }}</span>
-                        <span style="margin-left:auto;font-size:11px;color:var(--text-muted);"><i class="fa-solid fa-lock"></i></span>
-                    </div>
-                    <div class="eri-input" style="flex:1;min-width:220px;display:flex;align-items:center;gap:10px;cursor:default;">
-                        <i class="fa-solid fa-venus-mars" style="color:var(--text-muted);"></i>
-                        <span>
-                            @switch($user->gender)
-                                @case('male') Мужчина @break
-                                @case('female') Женщина @break
-                                @default Скрыт
-                            @endswitch
-                        </span>
-                        <span style="margin-left:auto;font-size:11px;color:var(--text-muted);"><i class="fa-solid fa-lock"></i></span>
-                    </div>
-                </div>
-            @else
-                <p class="eri-help" style="color:var(--err);margin-bottom:12px;">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    Укажите дату рождения и пол — без них недоступен контент 18+. Данные задаются один раз и не меняются.
-                </p>
-                <div class="eri-row" style="gap:12px;flex-wrap:wrap;align-items:flex-start;">
-                    <div style="flex:1;min-width:220px;">
-                        <label class="eri-label" for="set-birth">Дата рождения</label>
-                        <input id="set-birth" type="date" name="birth_date" required
-                               max="{{ now()->subYears(5)->format('Y-m-d') }}" min="1920-01-01"
-                               value="{{ old('birth_date') }}" class="eri-input">
-                        @error('birth_date') <div class="eri-error">{{ $message }}</div> @enderror
-                    </div>
-                    <div style="flex:1;min-width:220px;">
-                        <label class="eri-label">Пол</label>
-                        <div class="eri-row" style="gap:6px;" x-data="{ g: '{{ old('gender') }}' }">
-                            @foreach(['male' => 'Мужчина', 'female' => 'Женщина', 'hidden' => 'Скрыть'] as $value => $label)
-                                <label style="flex:1;cursor:pointer;display:block;">
-                                    <input type="radio" name="gender" value="{{ $value }}" @checked(old('gender') === $value) required
-                                           x-model="g" style="position:absolute;opacity:0;width:0;height:0;">
-                                    <span class="eri-btn" :class="g === '{{ $value }}' ? 'primary' : ''"
-                                          style="width:100%;display:flex;justify-content:center;">{{ $label }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                        @error('gender') <div class="eri-error">{{ $message }}</div> @enderror
-                    </div>
-                </div>
-            @endif
-        </div>
-
-        <div>
-            <label class="eri-label" for="set-bio">О себе</label>
-            <textarea id="set-bio" name="bio" rows="3" maxlength="1000"
-                      placeholder="Расскажите немного о себе..." class="eri-textarea">{{ old('bio', $user->bio_pending ?? $user->bio) }}</textarea>
-            @if($user->bio_pending && $user->bio_pending !== $user->bio)
-                <div class="eri-help" style="color:var(--warn);">
-                    <i class="fa-solid fa-clock"></i> Новое описание на модерации
-                </div>
-            @endif
-            @error('bio') <div class="eri-error">{{ $message }}</div> @enderror
-        </div>
-
-        <div>
-            <label class="eri-label" for="set-social">Соцсеть для связи</label>
-            <input id="set-social" type="text" name="social_link" value="{{ old('social_link', $user->social_link) }}"
-                   placeholder="https://t.me/..." class="eri-input">
-            @error('social_link') <div class="eri-error">{{ $message }}</div> @enderror
-        </div>
-
-        <div>
-            <label class="eri-label" for="set-donation">Ссылка на поддержку (донат)</label>
-            <input id="set-donation" type="url" name="donation_link" value="{{ old('donation_link', $user->donation_link) }}"
-                   placeholder="https://..." class="eri-input">
-            @if($user->donation_link && !$user->is_donation_link_approved)
-                <div class="eri-help" style="color:var(--warn);">
-                    <i class="fa-solid fa-clock"></i> Ссылка ожидает одобрения модератором
-                </div>
-            @endif
-            @error('donation_link') <div class="eri-error">{{ $message }}</div> @enderror
-        </div>
-
-        @if($user->hasRole('author') || $user->hasRole('super_admin'))
-            <div>
-                <label class="eri-label" for="set-bundle">Скидка на пакет автора (%)</label>
-                <input id="set-bundle" type="number" name="bundle_discount"
-                       value="{{ old('bundle_discount', $user->bundle_discount ?? 15) }}"
-                       min="0" max="90" class="eri-input">
-                <div class="eri-help">Процент скидки при покупке всех ваших работ пакетом.</div>
-                @error('bundle_discount') <div class="eri-error">{{ $message }}</div> @enderror
+            <label x-init="length=$refs.bio.value.length">
+                <span>О себе <small class="ra-length" x-text="length+' / 1000'"></small></span>
+                <textarea x-ref="bio" @input="length=$event.target.value.length" name="bio" maxlength="1000" rows="4" placeholder="Например, какие истории вы любите">{{ old('bio',$user->bio_pending ?? $user->bio) }}</textarea>
+                <small>{{ $user->bio_pending ? 'Новое описание ожидает проверки. До одобрения читатели видят прежний текст.' : 'Текст появится в публичном профиле после проверки.' }}</small>
+            </label>
+        </section>
+        <section id="age-info">
+            <h2>Возраст и пол</h2>
+            <p>Эти данные нужны для доступа к книгам с возрастными ограничениями. После сохранения изменить их самостоятельно нельзя.</p>
+            <div class="ra-pair">
+                <label>Дата рождения
+                    @if($user->birth_date)<input readonly value="{{ $user->birth_date->format('d.m.Y') }}">
+                    @else<input type="date" name="birth_date" min="1920-01-02" max="{{ now()->subYears(5)->subDay()->toDateString() }}" value="{{ old('birth_date') }}">@endif
+                </label>
+                <label>Пол
+                    <select name="gender" @disabled($user->gender)>
+                        <option value="">Не выбран</option>
+                        @foreach(['female'=>'Женский','male'=>'Мужской','hidden'=>'Не указывать'] as $value=>$text)
+                            <option value="{{ $value }}" @selected(old('gender',$user->gender)===$value)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                </label>
             </div>
-        @endif
-
-        <div>
-            <x-eriiba.btn variant="primary" type="submit">
-                <i class="fa-solid fa-floppy-disk"></i> Сохранить
-            </x-eriiba.btn>
-        </div>
+        </section>
+        <section id="links">
+            <h2>Ссылки</h2>
+            <label>Сайт или социальная сеть<input type="url" name="social_link" placeholder="https://" value="{{ old('social_link',$user->social_link) }}" maxlength="255"></label>
+            <label>Ссылка для поддержки<input type="url" name="donation_link" placeholder="https://" value="{{ old('donation_link',$user->donation_link) }}" maxlength="255">
+                <small>{{ $user->donation_link && !$user->is_donation_link_approved ? 'Ссылка ожидает одобрения.' : 'Публикуется после проверки администратором.' }}</small>
+            </label>
+            @if($user->hasRole(['author','super_admin']))
+                <label>Скидка на подписку на автора, %<input type="number" min="0" max="90" name="bundle_discount" value="{{ old('bundle_discount',$user->bundle_discount ?? 15) }}"></label>
+            @endif
+        </section>
+        <div class="ra-save"><button type="reset">Отменить</button><button type="submit" class="ra-button">Сохранить изменения</button></div>
     </form>
-
-    @php
-        $emailChange = \App\Models\EmailChangeRequest::where('user_id', $user->id)
-            ->whereIn('status', ['pending_code', 'awaiting_admin'])
-            ->latest()
-            ->first();
-    @endphp
-
-    <div style="margin-top:36px;padding-top:28px;border-top:1px solid var(--border);">
-        <h3 style="font-family:var(--display);font-size:20px;font-weight:500;letter-spacing:-0.01em;margin:0 0 6px;color:var(--text);">
-            Смена email
-        </h3>
-        <p class="eri-help" style="margin-bottom:16px;">
-            Текущий: <span style="font-family:var(--mono);color:var(--text-2);">{{ $user->email }}</span>.
-            Смена возможна только через подачу заявки и одобрение администратора.
-        </p>
-
+    <section id="theme-choice">
+        <h2>Оформление</h2>
+        <p>Тема применяется сразу на этом устройстве. Фон страниц читалки можно настроить отдельно.</p>
+        <div class="ra-themes">
+            @foreach(['light'=>['Светлая','sun'],'dark'=>['Тёмная','moon']] as $key=>[$name,$symbol])
+                <button type="button" :aria-pressed="theme==='{{ $key }}'" @click="setTheme('{{ $key }}')"><i class="fa-regular fa-{{ $symbol }}"></i>{{ $name }}</button>
+            @endforeach
+        </div>
+    </section>
+    <section id="mail">
+        <h2>Электронная почта</h2>
+        <p>{{ $user->email }} · {{ $user->hasVerifiedEmail() ? 'Подтверждена' : 'Не подтверждена' }}</p>
+        @unless($user->hasVerifiedEmail())<a href="{{ route('verification.notice') }}" class="ra-external">Подтвердить текущую почту</a>@endunless
         @if(!$emailChange)
-            <form action="{{ route('email-change.submit') }}" method="POST" class="eri-col" style="gap:12px;">
+            <form action="{{ route('email-change.submit') }}" method="POST">
                 @csrf
-                <div>
-                    <label class="eri-label" for="new-email">Новый email</label>
-                    <input id="new-email" type="email" name="new_email" required placeholder="new@example.com" class="eri-input">
-                </div>
-                <div>
-                    <x-eriiba.btn variant="primary" type="submit" size="sm">
-                        <i class="fa-solid fa-paper-plane"></i> Подать заявку
-                    </x-eriiba.btn>
-                </div>
-                <div class="eri-help">
-                    На указанный адрес будет отправлен код подтверждения. После ввода кода заявка попадёт администратору на одобрение.
-                </div>
+                <label>Новая почта
+                    <input type="email" name="new_email" value="{{ old('new_email') }}" required placeholder="name@example.com">
+                    <small>Отправим код на новый адрес. После подтверждения заявку проверит администратор.</small>
+                </label>
+                <button class="ra-button">Отправить код</button>
             </form>
-        @elseif($emailChange->status === 'pending_code')
-            <div class="eri-alert warn" style="margin-bottom:12px;">
-                <i class="fa-solid fa-envelope"></i>
-                На <strong style="font-family:var(--mono);">{{ $emailChange->new_email }}</strong> отправлен код подтверждения. Введите его ниже.
-            </div>
-            <form action="{{ route('email-change.verify') }}" method="POST" class="eri-row" style="gap:10px;align-items:flex-end;">
-                @csrf
-                <div style="flex:1;">
-                    <label class="eri-label" for="code-input">Код из письма</label>
-                    <input id="code-input" type="text" name="code" required pattern="[0-9]{6}" maxlength="6"
-                           placeholder="000000" class="eri-input"
-                           style="font-family:var(--mono);letter-spacing:.4em;text-align:center;">
-                </div>
-                <x-eriiba.btn variant="primary" type="submit">Подтвердить</x-eriiba.btn>
-            </form>
-            <form action="{{ route('email-change.cancel') }}" method="POST" style="margin-top:8px;">
-                @csrf
-                <button type="submit" class="eri-btn ghost sm" style="color:var(--text-3);">
-                    Отменить заявку
-                </button>
-            </form>
-        @elseif($emailChange->status === 'awaiting_admin')
-            <div class="eri-alert" style="border-color:var(--accent);background:var(--accent-soft);color:var(--accent);">
-                <i class="fa-solid fa-clock"></i>
-                Заявка на смену почты на <strong style="font-family:var(--mono);">{{ $emailChange->new_email }}</strong>
-                ожидает одобрения администратора.
-            </div>
-            <form action="{{ route('email-change.cancel') }}" method="POST" style="margin-top:8px;">
-                @csrf
-                <button type="submit" class="eri-btn ghost sm" style="color:var(--text-3);">
-                    Отменить заявку
-                </button>
-            </form>
+        @else
+            @if($emailChange->status==='pending_code')
+                <form action="{{ route('email-change.verify') }}" method="POST">
+                    @csrf
+                    <label>Код из письма на {{ $emailChange->new_email }}
+                        <input type="text" name="code" required maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code">
+                    </label>
+                    <button class="ra-button">Подтвердить код</button>
+                </form>
+            @else
+                <p>Изменение адреса на {{ $emailChange->new_email }} ожидает одобрения администратора.</p>
+            @endif
+            <form action="{{ route('email-change.cancel') }}" method="POST">@csrf<button class="ra-external">Отменить заявку</button></form>
         @endif
-    </div>
+    </section>
+    <section id="security">
+        <h2>Смена пароля</h2>
+        <form action="{{ route('profile.password') }}" method="POST">
+            @csrf @method('PUT')
+            <input type="hidden" name="username" autocomplete="username" value="{{ $user->username ?: $user->email }}">
+            <label>Текущий пароль<input type="password" name="current_password" required autocomplete="current-password"></label>
+            <div class="ra-pair">
+                <label>Новый пароль
+                    <input type="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password">
+                    <small>От 8 до 72 символов.</small>
+                </label>
+                <label>Повторите новый пароль<input type="password" name="password_confirmation" minlength="8" maxlength="72" required autocomplete="new-password"></label>
+            </div>
+            <button type="submit" class="ra-button">Изменить пароль</button>
+        </form>
+    </section>
 </div>

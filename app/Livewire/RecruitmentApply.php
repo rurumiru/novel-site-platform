@@ -46,6 +46,7 @@ class RecruitmentApply extends Component
 
     public function submit()
     {
+        abort_unless(Post::published()->whereKey($this->post->id)->where('is_recruitment',true)->exists(), 404);
         $this->validate();
 
         if (!Schema::hasTable('recruitment_applications')) {

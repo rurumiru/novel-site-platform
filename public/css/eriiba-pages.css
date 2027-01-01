@@ -1303,7 +1303,7 @@
   margin-bottom: 12px; text-wrap: pretty;
 }
 .novel-syn.open { max-height: none; }
-.novel-syn:not(.open)::after {
+.novel-syn.clipped:not(.open)::after {
   content: "";
   position: absolute; bottom: 0; left: 0; right: 0;
   height: 60px;
@@ -1579,66 +1579,6 @@
 .reader-shell > .reader-side { justify-self: stretch; }
 .reader-shell > .reader-tools { justify-self: end; }
 .reader-shell > .reader-paper-wrap { justify-self: center; max-width: 100%; }
-/* Когда сайдбар скрыт (immersive ON) — схлопываем его колонку, контент центрируется */
-.reader-shell.reader-shell-noside {
-  grid-template-columns: 0 minmax(0, 1fr) 60px !important;
-  gap: 0 24px !important;
-}
-.reader-shell.reader-shell-noside .reader-side { display: none !important; }
-/* Paper на всю доступную ширину когда сайдбар скрыт — переопределяем inline max-width */
-.reader-shell.reader-shell-noside .reader-paper-wrap {
-  width: 100% !important;
-  max-width: 100% !important;
-  justify-self: stretch !important;
-}
-.reader-shell.reader-shell-noside .reader-paper {
-  max-width: 100% !important;
-  width: 100% !important;
-}
-/* В immersive скрываем кнопку «изменить ширину» — paper уже full-width */
-.reader-v1.reader-immersive-on .reader-tools button[title="Ширина"] {
-  display: none !important;
-}
-@media (max-width: 1024px) { .reader-shell { grid-template-columns: 1fr; padding: 8px 12px 100px; } }
-
-/* ── Иммерсив-режим: flex-layout, paper по центру + toolbar справа без пустот ── */
-.reader-v1.reader-immersive-on .reader-shell {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: flex-start !important;
-  gap: 16px !important;
-  padding: 24px 24px 0 !important;
-  max-width: 1400px !important;
-  grid-template-columns: none !important;     /* отменяем grid */
-}
-.reader-v1.reader-immersive-on .reader-side {
-  display: none !important;
-}
-.reader-v1.reader-immersive-on .reader-paper-wrap {
-  flex: 0 1 auto !important;
-  padding: 0 !important;
-  display: block !important;
-  width: 100%;
-  /* max-width НЕ ставим — пусть paper сам диктует через inline max-width
-     (управляется кнопкой ⇔ через readerWidth: 640/720/880/1100). */
-}
-/* В иммерсиве paper использует свой inline max-width БЕЗ override —
-   кнопка ⇔ снова работает. */
-.reader-v1.reader-immersive-on .reader-tools {
-  flex-shrink: 0 !important;
-  position: sticky !important;
-  top: 80px !important;
-  margin: 0 !important;
-}
-@media (max-width: 1024px) {
-  /* На мобиле иммерсив = просто без сайдбара (он и так скрыт через mobile media-query) */
-  .reader-v1.reader-immersive-on .reader-shell {
-    display: block !important;
-    padding: 8px 12px 100px !important;
-  }
-  .reader-v1.reader-immersive-on .reader-paper-wrap { max-width: none; }
-}
-
 /* ── МОБИЛЬНАЯ ШАПКА ЧИТАЛКИ ── */
 .reader-mobile-head {
   display: none;

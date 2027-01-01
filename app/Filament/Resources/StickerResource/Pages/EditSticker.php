@@ -1,6 +1,7 @@
 <?php
 namespace App\Filament\Resources\StickerResource\Pages;
 
+use Illuminate\Support\Facades\Cache;
 use App\Filament\Resources\StickerResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
@@ -16,6 +17,6 @@ class EditSticker extends EditRecord
 
     protected function afterSave(): void
     {
-        \Illuminate\Support\Facades\Cache::forget('eri-stickers-map');
+        Cache::forget('eri-stickers-map');
     }
 }

@@ -1,4 +1,4 @@
-<div class="editor-shell">
+<div class="editor-shell insights">
     
     <div class="editor-head">
         <div>
@@ -37,7 +37,7 @@
         ];
     @endphp
     <div class="editor-section">
-        <div class="editor-grid" style="grid-template-columns:repeat(6, 1fr); gap:10px;">
+        <div class="editor-grid insight-cards count-6">
             @foreach($cards as [$label, $value, $icon, $delta])
                 <div class="eri-card" style="padding:14px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
@@ -56,7 +56,7 @@
     </div>
 
     <div class="editor-section">
-        <div class="editor-grid" style="grid-template-columns:repeat(4, 1fr); gap:10px;">
+        <div class="editor-grid insight-cards count-4">
             <div class="eri-card" style="padding:12px; display:flex; align-items:center; gap:12px;">
                 <i class="fa-solid fa-file-lines" style="color:var(--ok);"></i>
                 <div><div style="font-weight:700; font-size:14px; color:var(--text);">{{ $totalChapters }} <span style="color:var(--ok); font-size:11px;">(+{{ $newChapters }})</span></div><div style="font-size:10px; color:var(--text-muted);">Глав опубликовано</div></div>
@@ -212,7 +212,7 @@
         make('commentsChart', { type: 'line', data: { labels: @json($labels), datasets: [{ data: @json($dComments), borderColor: '#8b5cf6', backgroundColor: dk ? 'rgba(139,92,246,0.1)' : 'rgba(139,92,246,0.15)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 0 }] }, options: opts('line') });
         make('favsChart', { type: 'line', data: { labels: @json($labels), datasets: [{ data: @json($dFavs), borderColor: '#ec4899', backgroundColor: dk ? 'rgba(236,72,153,0.1)' : 'rgba(236,72,153,0.15)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 0 }] }, options: opts('line') });
         make('revenueChart', { type: 'bar', data: { labels: @json($labels), datasets: [{ data: @json($dRev), backgroundColor: dk ? 'rgba(245,158,11,0.4)' : 'rgba(245,158,11,0.6)', borderRadius: 3 }] }, options: opts('bar') });
-        make('ratingsChart', { type: 'bar', data: { labels: ['1','2','3','4','5'], datasets: [{ data: @json($ratingsDistData), backgroundColor: ['#ef4444','#f97316','#eab308','#22c55e','#10b981'], borderRadius: 6 }] }, options: Object.assign({}, opts('bar'), { scales: { x: { grid: { display: false }, ticks: { color: txt, font: { size: 12, weight: 'bold' } } }, y: { grid: { color: grid }, ticks: { color: txt }, beginAtZero: true } }, indexAxis: 'y' }) });
+        make('ratingsChart', { type: 'bar', data: { labels: ['1','2','3','4','5'], datasets: [{ data: @json($ratingsDistData), backgroundColor: ['#c8c8c8','#a8a8a8','#858585','#696969','#555555'], borderRadius: 6 }] }, options: Object.assign({}, opts('bar'), { scales: { x: { grid: { display: false }, ticks: { color: txt, font: { size: 12, weight: 'bold' } } }, y: { grid: { color: grid }, ticks: { color: txt }, beginAtZero: true } }, indexAxis: 'y' }) });
         make('devicesChart', { type: 'doughnut', data: { labels: ['Мобильные', 'Десктоп'], datasets: [{ data: [{{ $mobile }}, {{ $desktop }}], backgroundColor: ['#6366f1', '#38bdf8'], borderWidth: 0, spacing: 2 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: txt, font: { size: 11, weight: 'bold' }, padding: 16 } } }, cutout: '65%' } });
     }
     document.addEventListener('DOMContentLoaded', initAllCharts);

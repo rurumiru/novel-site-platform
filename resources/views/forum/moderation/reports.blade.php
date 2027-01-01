@@ -1,51 +1,34 @@
-@php $pageTitle = 'Модерация — Жалобы'; @endphp
-@extends('forum.layout')
-
-@section('hideForumHero')
-@endsection
-
-@section('breadcrumbs')
-    <span class="forum-bc-sep">/</span>
-    <span class="forum-bc-current">Жалобы</span>
-@endsection
-
-@section('forum')
-    <h1 class="forum-section-head__title"><i class="fa-solid fa-flag"></i> Жалобы</h1>
-
-    <div class="forum-threads">
-        @forelse($reports as $r)
-            <div class="forum-thread">
-                <div class="forum-thread__body" style="padding: 12px 16px;">
-                    <div class="forum-thread__top">
-                        <span class="forum-thread__badge">{{ $r->reason }}</span>
-                        <span class="forum-thread__title">
-                            {{ class_basename($r->reportable_type) }} #{{ $r->reportable_id }}
-                        </span>
-                    </div>
-                    <div class="forum-thread__meta">
-                        <span>от {{ optional($r->reporter)->name }} · {{ $r->created_at->diffForHumans() }}</span>
-                    </div>
-                    @if($r->comment)
-                        <p style="margin-top: 8px; color: var(--text-mute);">{{ $r->comment }}</p>
-                    @endif
+@extends('layouts.app')
+@section('title','Жалобы — Форум Rurumi')
+@section('content')
+<div class="journal board">
+    <nav class="journal-trail"><a href="{{ route('forum.index') }}"><i class="fa-solid fa-arrow-left"></i>Форум</a></nav>
+    <header class="journal-top"><h1>Жалобы на форуме</h1><span>В очереди — {{ $reports->total() }}</span></header>
+    <section class="board-list">
+        @forelse($reports as $report)
+            @php
+                $target = $report->reportable;
+                $topic = $target instanceof \App\Forum\Models\Post ? $target->thread : $target;
+            @endphp
+            <article class="board-case">
+                <div class="journal-kind">
+                    <b>{{ ['spam'=>'Спам','abuse'=>'Оскорбления','offtopic'=>'Не по теме','nsfw'=>'Недопустимый контент'][$report->reason] ?? 'Другое' }}</b>
+                    {{ $report->reporter?->name }} · {{ $report->created_at->format('d.m.Y H:i') }}
                 </div>
-                <div class="forum-post__tools" style="padding: 12px 16px;">
-                    <form method="POST" action="{{ route('forum.moderation.reports.resolve', $r) }}" class="forum-inline">
-                        @csrf
-                        <input type="hidden" name="status" value="accepted">
-                        <button class="forum-link-btn">Принять</button>
-                    </form>
-                    <form method="POST" action="{{ route('forum.moderation.reports.resolve', $r) }}" class="forum-inline">
-                        @csrf
-                        <input type="hidden" name="status" value="rejected">
-                        <button class="forum-link-btn forum-link-btn--danger">Отклонить</button>
-                    </form>
-                </div>
-            </div>
+                @if($topic)
+                    <a class="journal-title" href="{{ $target->url() }}"><h2>{{ $topic->title }} <i class="fa-solid fa-angle-right"></i></h2></a>
+                    <p>{{ $target->author?->name }} · {{ \App\Services\ReviewContent::excerpt($target->body_html ?? '',220) }}</p>
+                @else <p>Публикация удалена</p> @endif
+                @if($report->comment)<blockquote>{{ $report->comment }}</blockquote>@endif
+                <form action="{{ route('forum.moderation.reports.resolve',$report) }}" method="POST" class="journal-actions">@csrf
+                    <button class="ink-btn" name="status" value="accepted">Принять</button>
+                    <button class="ink-btn outline" name="status" value="rejected">Отклонить</button>
+                </form>
+            </article>
         @empty
-            <div class="forum-empty">Открытых жалоб нет.</div>
+            <div class="journal-empty"><i class="fa-regular fa-circle-check"></i><h2>Все жалобы рассмотрены</h2></div>
         @endforelse
-    </div>
-
-    <div class="forum-pagination">{{ $reports->links() }}</div>
+    </section>
+    @include('forum.partials.pages',['pager'=>$reports])
+</div>
 @endsection

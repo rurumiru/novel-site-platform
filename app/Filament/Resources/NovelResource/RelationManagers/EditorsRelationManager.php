@@ -1,6 +1,8 @@
 <?php
 namespace App\Filament\Resources\NovelResource\RelationManagers;
 
+use Filament\Actions\AttachAction;
+use Filament\Actions\DetachAction;
 use Filament\Forms;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -22,16 +24,16 @@ class EditorsRelationManager extends RelationManager {
                 }),
         ])
         ->headerActions([
-            Tables\Actions\AttachAction::make()
+            AttachAction::make()
                 ->preloadRecordSelect()
                 ->label('Добавить редактора')
-                ->form(fn (Tables\Actions\AttachAction $action): array => [
+                ->form(fn (AttachAction $action): array => [
                     $action->getRecordSelect(),
                     Forms\Components\Toggle::make('can_read_paid')->label('Доступ к платным главам')->default(false),
                 ]),
         ])
-        ->actions([
-            Tables\Actions\DetachAction::make()->label('Удалить'),
+        ->recordActions([
+            DetachAction::make()->label('Удалить'),
         ]);
     }
 }

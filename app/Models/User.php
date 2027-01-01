@@ -43,8 +43,11 @@ class User extends Authenticatable implements FilamentUser {
     }
 
     public function canAccessPanel(Panel $panel): bool {
-        return $this->hasRole(['owner', 'super_admin', 'deputy_admin', 'moderator'])
-            || $this->email === 'admin@localhost';
+        return $this->isStaffMember();
+    }
+
+    public function isStaffMember(): bool {
+        return $this->hasRole(['owner', 'super_admin', 'deputy_admin', 'moderator']);
     }
 
     public function isOwner(): bool {
@@ -62,13 +65,22 @@ class User extends Authenticatable implements FilamentUser {
         return $myLevel < $roleLevel;
     }
 
+    public function getInitialsAttribute(): string
+    {
+        $parts = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY);
+        if (!$parts) return '?';
+
+        return mb_strtoupper(mb_substr($parts[0], 0, 1)
+            . (count($parts) > 1 ? mb_substr(end($parts), 0, 1) : ''));
+    }
+
     public function getAvatarUrlAttribute() {
         if (!$this->avatar) {
             return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&color=7F9CF5&background=EBF4FF';
         }
         if (str_starts_with($this->avatar, 'http')) return $this->avatar;
         $path = ltrim(str_replace('\\', '/', $this->avatar), '/');
-        $base = config('filesystems.disks.s3.url');
+        $base = config('filesystems.media') === 's3' ? config('filesystems.disks.s3.url') : null;
         return $base ? rtrim($base, '/') . '/' . $path : '/storage/' . $path;
     }
 
@@ -76,7 +88,7 @@ class User extends Authenticatable implements FilamentUser {
         if (!$this->banner_image) return null;
         if (str_starts_with($this->banner_image, 'http')) return $this->banner_image;
         $path = ltrim(str_replace('\\', '/', $this->banner_image), '/');
-        $base = config('filesystems.disks.s3.url');
+        $base = config('filesystems.media') === 's3' ? config('filesystems.disks.s3.url') : null;
         return $base ? rtrim($base, '/') . '/' . $path : '/storage/' . $path;
     }
 

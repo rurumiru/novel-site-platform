@@ -84,7 +84,8 @@ class Thread extends Model
 
     public function scopeVisibleTo(Builder $q, ?User $user): Builder
     {
-        return $q->where(function (Builder $q) use ($user) {
+        if (app(\App\Forum\Services\AccessService::class)->canModerate($user)) return $q;
+        return $q->whereHas('section', fn ($s) => $s->visibleTo($user))->where(function (Builder $q) use ($user) {
             $q->where('visibility', 'public');
 
             if (!$user) return;
@@ -113,6 +114,12 @@ class Thread extends Model
 
             $q->orWhere('user_id', $user->id);
         });
+    }
+
+    public function getReplyCountAttribute(): int
+    {
+        // The first post mirrors the topic and is never displayed as a comment.
+        return max(0, $this->posts_count - 1);
     }
 
     public function url(): string

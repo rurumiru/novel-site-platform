@@ -1,21 +1,21 @@
 <?php
 namespace App\Filament\Resources;
 
+use Filament\Actions\Action;
 use App\Filament\Resources\NovelPromotionResource\Pages;
 use App\Models\NovelPromotion;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Tables\Actions\Action;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Schema;
 
 class NovelPromotionResource extends Resource {
     protected static ?string $model           = NovelPromotion::class;
-    protected static ?string $navigationIcon  = 'heroicon-o-megaphone';
+    protected static string | \BackedEnum | null $navigationIcon  = 'heroicon-o-megaphone';
     protected static ?string $navigationLabel = 'Продвижения';
-    protected static ?string $navigationGroup = 'Финансы';
+    protected static string | \UnitEnum | null $navigationGroup = 'Финансы';
     protected static ?int    $navigationSort  = 5;
     protected static ?string $modelLabel      = 'Продвижение';
     protected static ?string $pluralModelLabel = 'Продвижения';
@@ -81,7 +81,7 @@ class NovelPromotionResource extends Resource {
                     ->label('Тип')
                     ->options(['homepage_featured' => 'Главная', 'catalog_top' => 'Топ каталога']),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('cancel')
                     ->label('Отменить')
                     ->icon('heroicon-o-x-circle')

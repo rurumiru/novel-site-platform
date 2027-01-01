@@ -1,5 +1,16 @@
 <?php
 namespace App\Filament\Resources\NovelResource\RelationManagers;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Section;
+use Filament\Actions\CreateAction;
+use App\Models\Chapter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\BulkAction;
 use Filament\Forms;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -11,9 +22,9 @@ class ChaptersRelationManager extends RelationManager {
     protected static string $relationship = 'chapters';
     protected static ?string $title = 'Главы';
 
-    public function form(Forms\Form $form): Forms\Form {
-        return $form->schema([
-            Forms\Components\Group::make()->schema([
+    public function form(Schema $schema): Schema {
+        return $schema->components([
+            Group::make()->schema([
                 Forms\Components\TextInput::make('title')->required()->label('Название'),
                 Forms\Components\Select::make('volume_id')
                     ->relationship('volume', 'title', function ($query, RelationManager $livewire) {
@@ -44,20 +55,20 @@ class ChaptersRelationManager extends RelationManager {
                     ->searchable()
                     ->required()
                     ->helperText('Том новой главы будет таким же, как у выбранной.')
-                    ->visible(fn (Forms\Get $get) => $get('_position') === 'after')
+                    ->visible(fn (Get $get) => $get('_position') === 'after')
                     ->visibleOn('create'),
                 Forms\Components\DateTimePicker::make('published_at')->label('Дата публикации')->nullable(),
                 Forms\Components\Toggle::make('is_locked')->label('🔒 Платная')->live(),
-                Forms\Components\TextInput::make('price')->label('Цена')->numeric()->default(10)->hidden(fn (Forms\Get $get) => !$get('is_locked'))->required(fn (Forms\Get $get) => $get('is_locked')),
+                Forms\Components\TextInput::make('price')->label('Цена')->numeric()->default(10)->hidden(fn (Get $get) => !$get('is_locked'))->required(fn (Get $get) => $get('is_locked')),
                 Forms\Components\Toggle::make('is_published')->default(true),
             ])->columns(2),
 
-            Forms\Components\Section::make('Содержание')->schema([
+            Section::make('Содержание')->schema([
                 Forms\Components\MarkdownEditor::make('content')
                     ->label('Текст главы')
-                    ->fileAttachmentsDisk('s3')
+                    ->fileAttachmentsDisk(config('filesystems.media'))
                     ->fileAttachmentsDirectory('chapters_media')
-                    ->fileAttachmentsVisibility('public')
+
                     ->required(),
             ]),
         ]);
@@ -95,7 +106,7 @@ class ChaptersRelationManager extends RelationManager {
                 }),
         ])
         ->headerActions([
-            Tables\Actions\CreateAction::make()
+            CreateAction::make()
                 ->using(function (array $data) {
                     $novel = $this->getOwnerRecord();
                     $volumeId = $data['volume_id'] ?? null;
@@ -104,7 +115,7 @@ class ChaptersRelationManager extends RelationManager {
                     unset($data['_position'], $data['_after_chapter_id']);
 
                     if ($position === 'after' && $afterChapterId) {
-                        $afterCh = \App\Models\Chapter::where('novel_id', $novel->id)->find($afterChapterId);
+                        $afterCh = Chapter::where('novel_id', $novel->id)->find($afterChapterId);
                         if ($afterCh) {
                             $volumeId = $afterCh->volume_id;
                             $sortOrder = $afterCh->sort_order + 1;
@@ -125,11 +136,11 @@ class ChaptersRelationManager extends RelationManager {
                     return $chapter;
                 }),
         ])
-        ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-        ->bulkActions([
-            Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\BulkAction::make('make_free')
+        ->recordActions([EditAction::make(), DeleteAction::make()])
+        ->toolbarActions([
+            BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                BulkAction::make('make_free')
                     ->label('Сделать бесплатными')
                     ->icon('heroicon-o-lock-open')
                     ->color('success')
@@ -137,7 +148,7 @@ class ChaptersRelationManager extends RelationManager {
                     ->modalDescription('Выбранные главы станут бесплатными (цена = 0).')
                     ->action(fn (Collection $records) => $records->each->update(['is_locked' => false, 'price' => 0]))
                     ->deselectRecordsAfterCompletion(),
-                Tables\Actions\BulkAction::make('make_paid')
+                BulkAction::make('make_paid')
                     ->label('Сделать платными')
                     ->icon('heroicon-o-lock-closed')
                     ->color('warning')

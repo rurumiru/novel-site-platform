@@ -1,6 +1,14 @@
 <?php
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\StickerResource\Pages\ListStickers;
+use App\Filament\Resources\StickerResource\Pages\CreateSticker;
+use App\Filament\Resources\StickerResource\Pages\EditSticker;
 use App\Models\Sticker;
 use App\Models\StickerPack;
 use Filament\Forms;
@@ -10,16 +18,16 @@ use Filament\Tables;
 class StickerResource extends Resource
 {
     protected static ?string $model = Sticker::class;
-    protected static ?string $navigationIcon = 'heroicon-o-face-smile';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-face-smile';
     protected static ?string $navigationLabel = 'Стикеры';
-    protected static ?string $navigationGroup = 'Контент';
+    protected static string | \UnitEnum | null $navigationGroup = 'Контент';
     protected static ?int    $navigationSort  = 31;
     protected static ?string $modelLabel = 'Стикер';
     protected static ?string $pluralModelLabel = 'Стикеры';
 
-    public static function form(Forms\Form $form): Forms\Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
+        return $schema->components([
             Forms\Components\Select::make('pack_id')
                 ->label('Набор')
                 ->options(fn () => StickerPack::pluck('name', 'id'))
@@ -31,7 +39,7 @@ class StickerResource extends Resource
                 ->unique(ignoreRecord: true),
             Forms\Components\FileUpload::make('image_path')
                 ->label('Изображение')
-                ->image()->disk('s3')->directory('stickers/img')->visibility('public')
+                ->image()->disk(config('filesystems.media'))->directory('stickers/img')->visibility('public')
                 ->required()->maxSize(2048),
             Forms\Components\Toggle::make('is_active')->default(true)->label('Активен'),
             Forms\Components\TextInput::make('sort_order')->numeric()->default(0)->label('Порядок'),
@@ -41,7 +49,7 @@ class StickerResource extends Resource
     public static function table(Tables\Table $table): Tables\Table
     {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('image_path')->disk('s3')->label('Стикер')->size(56),
+            Tables\Columns\ImageColumn::make('image_path')->disk(config('filesystems.media'))->label('Стикер')->size(56),
             Tables\Columns\TextColumn::make('name')->label('Название')->searchable(),
             Tables\Columns\TextColumn::make('slug')->label('Slug')->fontFamily('mono')->searchable()->copyable(),
             Tables\Columns\TextColumn::make('pack.name')->label('Набор')->sortable(),
@@ -53,13 +61,13 @@ class StickerResource extends Resource
                 ->options(fn () => StickerPack::pluck('name', 'id')),
             Tables\Filters\TernaryFilter::make('is_active')->label('Активные'),
         ])
-        ->actions([
-            Tables\Actions\EditAction::make(),
-            Tables\Actions\DeleteAction::make(),
+        ->recordActions([
+            EditAction::make(),
+            DeleteAction::make(),
         ])
-        ->bulkActions([
-            Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
+        ->toolbarActions([
+            BulkActionGroup::make([
+                DeleteBulkAction::make(),
             ]),
         ]);
     }
@@ -67,9 +75,9 @@ class StickerResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => StickerResource\Pages\ListStickers::route('/'),
-            'create' => StickerResource\Pages\CreateSticker::route('/create'),
-            'edit'   => StickerResource\Pages\EditSticker::route('/{record}/edit'),
+            'index'  => ListStickers::route('/'),
+            'create' => CreateSticker::route('/create'),
+            'edit'   => EditSticker::route('/{record}/edit'),
         ];
     }
 }

@@ -13,6 +13,8 @@ class EditPost extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('visual')->label('Визуальный редактор')
+                ->url(fn () => route('blog.edit', $this->record->slug)),
             Actions\DeleteAction::make(),
         ];
     }

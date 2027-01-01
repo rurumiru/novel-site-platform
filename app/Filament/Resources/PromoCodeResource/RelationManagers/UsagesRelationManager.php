@@ -1,5 +1,6 @@
 <?php
 namespace App\Filament\Resources\PromoCodeResource\RelationManagers;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -38,8 +39,8 @@ class UsagesRelationManager extends RelationManager {
                 ->toggleable(),
         ])
         ->defaultSort('created_at', 'desc')
-        ->actions([
-            Tables\Actions\DeleteAction::make(),
+        ->recordActions([
+            DeleteAction::make(),
         ]);
     }
 }

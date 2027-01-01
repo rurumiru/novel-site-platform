@@ -1,5 +1,10 @@
 <?php
 namespace App\Filament\Pages;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Grid;
 use App\Models\Setting;
 use Filament\Forms;
 use Filament\Pages\Page;
@@ -7,10 +12,10 @@ use Filament\Notifications\Notification;
 use Filament\Actions\Action;
 
 class ManageSite extends Page {
-    protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cog-6-tooth';
     protected static ?string $navigationLabel = 'Настройки сайта';
     protected static ?string $title = 'Глобальные настройки';
-    protected static string $view = 'filament.pages.manage-site';
+    protected string $view = 'filament.pages.manage-site';
     public ?array $data = [];
 
     public function mount(): void {
@@ -38,10 +43,10 @@ class ManageSite extends Page {
         $this->form->fill($settings);
     }
 
-    public function form(Forms\Form $form): Forms\Form {
-        return $form->schema([
-            Forms\Components\Tabs::make('Settings')->tabs([
-                Forms\Components\Tabs\Tab::make('Главная')->schema([
+    public function form(Schema $schema): Schema {
+        return $schema->components([
+            Tabs::make('Settings')->tabs([
+                Tab::make('Главная')->schema([
                     Forms\Components\Repeater::make('homepage_layout')
                         ->label('Блоки главной')
                         ->schema([
@@ -60,19 +65,19 @@ class ManageSite extends Page {
                                 ->required()
                                 ->live(),
                             
-                            Forms\Components\TextInput::make('title')->label('Заголовок')->hidden(fn (Forms\Get $get) => $get('type') === 'banner_custom'),
+                            Forms\Components\TextInput::make('title')->label('Заголовок')->hidden(fn (Get $get) => $get('type') === 'banner_custom'),
 
-                            Forms\Components\Grid::make(2)->schema([
-                                Forms\Components\Select::make('sort')->label('Сортировка')->options(['views' => 'Просмотры', 'rating' => 'Рейтинг', 'newest' => 'Новинки'])->default('views')->visible(fn (Forms\Get $get) => $get('type') === 'block'),
-                                Forms\Components\Select::make('period')->label('Период')->options(['day' => 'День', 'month' => 'Месяц', 'all' => 'Все время'])->default('month')->visible(fn (Forms\Get $get) => $get('type') === 'block'),
-                                Forms\Components\Select::make('layout')->label('Вид')->options(['grid' => 'Сетка', 'list' => 'Список', 'swiper' => 'Свайпер'])->default('grid')->visible(fn (Forms\Get $get) => $get('type') === 'block'),
-                                Forms\Components\Select::make('rows')->label('Рядов')->options([1 => '1 ряд', 2 => '2 ряда'])->default(1)->visible(fn (Forms\Get $get) => $get('type') === 'block' && $get('layout') !== 'swiper'),
+                            Grid::make(2)->schema([
+                                Forms\Components\Select::make('sort')->label('Сортировка')->options(['views' => 'Просмотры', 'rating' => 'Рейтинг', 'newest' => 'Новинки'])->default('views')->visible(fn (Get $get) => $get('type') === 'block'),
+                                Forms\Components\Select::make('period')->label('Период')->options(['day' => 'День', 'month' => 'Месяц', 'all' => 'Все время'])->default('month')->visible(fn (Get $get) => $get('type') === 'block'),
+                                Forms\Components\Select::make('layout')->label('Вид')->options(['grid' => 'Сетка', 'list' => 'Список', 'swiper' => 'Свайпер'])->default('grid')->visible(fn (Get $get) => $get('type') === 'block'),
+                                Forms\Components\Select::make('rows')->label('Рядов')->options([1 => '1 ряд', 2 => '2 ряда'])->default(1)->visible(fn (Get $get) => $get('type') === 'block' && $get('layout') !== 'swiper'),
                             ]),
 
-                            Forms\Components\Textarea::make('custom_content')->label('HTML код')->visible(fn (Forms\Get $get) => $get('type') === 'banner_custom'),
+                            Forms\Components\Textarea::make('custom_content')->label('HTML код')->visible(fn (Get $get) => $get('type') === 'banner_custom'),
                         ])->reorderable()->collapsible()
                 ]),
-                Forms\Components\Tabs\Tab::make('Основное')->schema([
+                Tab::make('Основное')->schema([
                     Forms\Components\TextInput::make('site_name')->label('Название сайта')->required(),
                     Forms\Components\Textarea::make('footer_text')->label('Текст футера'),
                     Forms\Components\TextInput::make('profile_banner_height')->label('Высота баннера профиля')->numeric()->default(250)->suffix('px'),
@@ -81,14 +86,14 @@ class ManageSite extends Page {
                         ->default(true)
                         ->helperText('Отключите, чтобы скрыть слайдер баннеров на главной.'),
                 ]),
-                Forms\Components\Tabs\Tab::make('Модерация')->schema([
+                Tab::make('Модерация')->schema([
                     Forms\Components\TextInput::make('moderation_password')
                         ->label('Пароль модерации')
                         ->password()
                         ->revealable()
                         ->helperText('Пароль для входа в панель модератора (для роли moderator). super_admin заходит без пароля.'),
                 ]),
-                Forms\Components\Tabs\Tab::make('Доступ')->schema([
+                Tab::make('Доступ')->schema([
                     Forms\Components\Toggle::make('guest_chapter_limit_enabled')
                         ->label('Ограничить главы для гостей')
                         ->helperText('Если включено, незарегистрированные пользователи видят только первые N глав.')
@@ -101,7 +106,7 @@ class ManageSite extends Page {
                         ->minValue(0)
                         ->maxValue(100)
                         ->helperText('Сколько первых глав могут читать незарегистрированные пользователи.')
-                        ->visible(fn (Forms\Get $get) => $get('guest_chapter_limit_enabled')),
+                        ->visible(fn (Get $get) => $get('guest_chapter_limit_enabled')),
                     Forms\Components\Toggle::make('require_age_confirmation')
                         ->label('Требовать подтверждение возраста')
                         ->helperText('Если включено, 18+ контент будет доступен только пользователям с заполненной датой рождения и полом в профиле.')
@@ -118,7 +123,7 @@ class ManageSite extends Page {
                         ->helperText('Новеллы с пометкой 18+ не будут видны незарегистрированным пользователям.')
                         ->default(true),
                 ]),
-                Forms\Components\Tabs\Tab::make('Скачивание')->schema([
+                Tab::make('Скачивание')->schema([
                     Forms\Components\Toggle::make('downloads_enabled')
                         ->label('Разрешить скачивание файлов')
                         ->helperText('Глобальное отключение — кнопки TXT/FB2/EPUB пропадут со страниц новелл.')

@@ -1,46 +1,49 @@
 <?php
+
 namespace App\Filament\Widgets;
 
 use App\Models\ChapterError;
 use App\Models\EmailChangeRequest;
-use App\Models\Subscription;
+use App\Models\Novel;
 use App\Models\User;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Schema;
 
 class ApprovalQueuesWidget extends Widget
 {
-    protected static string $view = 'filament.widgets.approval-queues';
+    protected string $view = 'filament.widgets.approval-queues';
+
     protected static ?int $sort = -2;
-    protected int|string|array $columnSpan = 'full';
+
+    protected static bool $isLazy = false;
+
+    protected int|string|array $columnSpan = 1;
 
     protected function getViewData(): array
     {
         $queues = [];
 
-        if (Schema::hasTable('subscriptions')) {
-            $queues[] = [
-                'label' => 'Подписки',
-                'icon'  => 'fa-crown',
-                'count' => Subscription::where('status', 'pending')->count(),
-                'href'  => url('/admin/subscriptions?tableFilters[status][value]=pending'),
-            ];
-        }
+        $queues[] = [
+            'label' => 'Книги на проверке',
+            'icon' => 'fa-book',
+            'count' => Novel::where('moderation_status', 'pending')->count(),
+            'href' => url('/admin/novels?filters[pending][isActive]=1'),
+        ];
 
         $queues[] = [
-            'label' => 'Жалобы / ошибки',
-            'icon'  => 'fa-flag',
+            'label' => 'Ошибки в главах',
+            'icon' => 'fa-flag',
             'count' => ChapterError::where('status', 'new')->count(),
-            'href'  => url('/admin/chapter-errors?tableFilters[status][value]=new'),
+            'href' => url('/admin/chapter-errors?filters[status][value]=new'),
         ];
 
         if (Schema::hasColumn('users', 'bio_pending')) {
             $bioCount = User::whereNotNull('bio_pending')->where('bio_pending', '!=', '')->count();
             $queues[] = [
-                'label' => 'Био на проверку',
-                'icon'  => 'fa-user-pen',
+                'label' => 'Описания профилей',
+                'icon' => 'fa-user-pen',
                 'count' => $bioCount,
-                'href'  => url('/admin/users?tableFilters[bio_pending][isActive]=true'),
+                'href' => url('/admin/users?filters[bio_pending][isActive]=1'),
             ];
         }
 
@@ -48,9 +51,9 @@ class ApprovalQueuesWidget extends Widget
             $emailChanges = EmailChangeRequest::where('status', 'awaiting_admin')->count();
             $queues[] = [
                 'label' => 'Смена email',
-                'icon'  => 'fa-envelope',
+                'icon' => 'fa-envelope',
                 'count' => $emailChanges,
-                'href'  => url('/admin/email-change-requests'),
+                'href' => url('/admin/email-change-requests'),
             ];
         }
 

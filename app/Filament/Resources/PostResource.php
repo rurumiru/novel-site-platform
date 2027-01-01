@@ -1,61 +1,76 @@
 <?php
+
 namespace App\Filament\Resources;
+
 use App\Filament\Resources\PostResource\Pages;
 use App\Models\Post;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Eloquent\Model;
 
-class PostResource extends Resource {
+class PostResource extends Resource
+{
     protected static ?string $model = Post::class;
-    protected static ?string $navigationIcon = 'heroicon-o-newspaper';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-newspaper';
     protected static ?string $navigationLabel = 'Блог';
-    protected static ?string $navigationGroup = 'Сайт';
-    protected static ?int    $navigationSort  = 4;
+    protected static string | \UnitEnum | null $navigationGroup = 'Сайт';
+    protected static ?int $navigationSort = 4;
     protected static ?string $modelLabel = 'Запись';
     protected static ?string $pluralModelLabel = 'Блог';
 
-    public static function form(Forms\Form $form): Forms\Form {
-        $schema = [
-            Forms\Components\TextInput::make('title')->required()->label('Заголовок'),
-            Forms\Components\FileUpload::make('image')->image()->disk('s3')->directory('blog')->visibility('public'),
-            Forms\Components\MarkdownEditor::make('content')
-                ->fileAttachmentsDisk('s3')
-                ->fileAttachmentsDirectory('blog_media')
-                ->fileAttachmentsVisibility('public')
-                ->required()
-                ->columnSpanFull(),
-            Forms\Components\Toggle::make('is_published')->default(true),
-        ];
-        if (Schema::hasColumn('posts', 'is_recruitment')) {
-            $schema[] = Forms\Components\Toggle::make('is_recruitment')
-                ->label('Поиск модераторов/работников')
-                ->helperText('Отметьте, если это объявление о наборе модераторов или администраторов.')
-                ->default(false);
-        }
-        return $form->schema($schema);
+    public static function canDelete(Model $record): bool
+    {
+        return parent::canDelete($record) && !$record->recruitmentApplications()->exists();
     }
 
-    public static function table(Tables\Table $table): Tables\Table {
-        $columns = [
-            Tables\Columns\ImageColumn::make('image')->disk('s3'),
-            Tables\Columns\TextColumn::make('title')->searchable(),
-            Tables\Columns\TextColumn::make('views')->label('Просмотры'),
-            Tables\Columns\ToggleColumn::make('is_published'),
-        ];
-        if (Schema::hasColumn('posts', 'is_recruitment')) {
-            $columns[] = Tables\Columns\IconColumn::make('is_recruitment')
-                ->label('Набор')
-                ->boolean()
-                ->trueIcon('heroicon-o-user-group')
-                ->falseIcon('heroicon-o-minus');
-        }
-        $columns[] = Tables\Columns\TextColumn::make('created_at')->dateTime('d.m.Y');
-        return $table->columns($columns)->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()]);
+    // Existing admin bookmarks still allow editing the original source.
+    public static function form(\Filament\Schemas\Schema $form): \Filament\Schemas\Schema
+    {
+        $body = $form->getRecord()?->content_format === 'html'
+            ? Forms\Components\Textarea::make('content')->label('Исходный HTML')->rows(20)
+            : Forms\Components\MarkdownEditor::make('content')->label('Текст записи')
+                ->fileAttachmentsDisk(config('filesystems.media'))->fileAttachmentsDirectory('blog_media');
+
+        return $form->components([
+            Forms\Components\TextInput::make('title')->required()->maxLength(200)->label('Заголовок'),
+            Forms\Components\Select::make('category')->label('Рубрика')->required()->default('news')
+                ->options(array_diff_key(Post::CATEGORIES, ['recruitment'=>true])),
+            Forms\Components\FileUpload::make('image')->image()->label('Обложка')->maxSize(5120)
+                ->disk(config('filesystems.media'))->directory('blog')->visibility('public'),
+            $body->required()->maxLength(200000)->columnSpanFull(),
+            Forms\Components\Toggle::make('is_recruitment')->label('Вакансия с приёмом откликов')
+                ->helperText('Запись появится в разделе вакансий вместо выбранной рубрики.'),
+            Forms\Components\Toggle::make('is_pinned')->label('Закрепить в ленте'),
+            Forms\Components\Toggle::make('is_published')->label('Опубликовать')->default(false),
+        ]);
     }
 
-    public static function getPages(): array {
+    public static function table(Tables\Table $table): Tables\Table
+    {
+        $editor = fn (Post $record) => route('blog.edit', $record->slug);
+
+        return $table->columns([
+            Tables\Columns\ImageColumn::make('image_url')->label('Обложка')->imageWidth(82)->imageHeight(46),
+            Tables\Columns\TextColumn::make('title')->label('Запись')->searchable()->wrap()
+                ->description(fn (Post $record) => $record->section_label.' · '.$record->updated_at?->format('d.m.Y H:i')),
+            Tables\Columns\TextColumn::make('author.name')->label('Автор')->searchable(),
+            Tables\Columns\TextColumn::make('views')->label('Просмотры')->sortable(),
+            Tables\Columns\TextColumn::make('comments_count')->counts('comments')->label('Комментарии')->sortable(),
+            Tables\Columns\ToggleColumn::make('is_published')->label('В блоге'),
+            Tables\Columns\TextColumn::make('updated_at')->label('Обновлено')->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+        ])->defaultSort('updated_at', 'desc')
+            ->recordUrl($editor)
+            ->recordActions([
+                EditAction::make()->label('Редактировать')->iconButton()->tooltip('Редактировать')->url($editor),
+                DeleteAction::make()->label('Удалить')->iconButton()->tooltip('Удалить'),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
         return [
             'index' => Pages\ListPosts::route('/'),
             'create' => Pages\CreatePost::route('/create'),

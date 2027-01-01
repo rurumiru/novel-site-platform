@@ -14,7 +14,8 @@ class ReportController extends BaseForumController
 
     public function thread(Request $request, Thread $thread)
     {
-        \abort_unless($request->user(), 401);
+        abort_if(app(\App\Forum\Services\AccessService::class)->isBanned($request->user()), 403);
+        $this->authorize('view', $thread);
         $data = $request->validate([
             'reason'  => ['required', 'string', 'max:64'],
             'comment' => ['nullable', 'string', 'max:1000'],
@@ -25,7 +26,9 @@ class ReportController extends BaseForumController
 
     public function post(Request $request, Post $post)
     {
-        \abort_unless($request->user(), 401);
+        abort_if(!$post->thread || $post->is_first, 404);
+        $this->authorize('view', $post->thread);
+        abort_if(app(\App\Forum\Services\AccessService::class)->isBanned($request->user()), 403);
         $data = $request->validate([
             'reason'  => ['required', 'string', 'max:64'],
             'comment' => ['nullable', 'string', 'max:1000'],

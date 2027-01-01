@@ -1,8 +1,12 @@
 <?php
 namespace App\Filament\Resources\NovelResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Actions\CreateAction;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -14,8 +18,8 @@ class VolumesRelationManager extends RelationManager {
     protected static ?string $title = 'Тома';
     protected static ?string $recordTitleAttribute = 'title';
 
-    public function form(Form $form): Form {
-        return $form->schema([
+    public function form(Schema $schema): Schema {
+        return $schema->components([
             Forms\Components\TextInput::make('title')
                 ->label('Название тома')
                 ->required()
@@ -54,11 +58,11 @@ class VolumesRelationManager extends RelationManager {
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make()
+                CreateAction::make()
                     ->label('Добавить том'),
             ])
-            ->actions([
-                Tables\Actions\Action::make('view_chapters')
+            ->recordActions([
+                Action::make('view_chapters')
                     ->label('Главы')
                     ->icon('heroicon-o-book-open')
                     ->color('info')
@@ -69,8 +73,8 @@ class VolumesRelationManager extends RelationManager {
                         $chapters = $record->chapters()->orderBy('sort_order')->get();
                         return view('filament.partials.volume-chapters-modal', compact('chapters'));
                     }),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
             ])
             ->reorderable('sort_order')
             ->defaultSort('sort_order');

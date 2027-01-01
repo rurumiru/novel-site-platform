@@ -955,10 +955,6 @@ select.eri-select {
   padding: 16px;
   box-shadow: var(--shadow-lg);
 }
-.eri-drawer-enter        { transition: transform 0.25s ease, opacity 0.2s ease; }
-.eri-drawer-enter-start  { transform: translateX(-100%); opacity: 0; }
-.eri-drawer-enter-end    { transform: translateX(0);    opacity: 1; }
-.eri-drawer-leave        { transition: transform 0.2s ease, opacity 0.15s ease; }
 .eri-drawer-head {
   display: flex; align-items: center; justify-content: space-between;
   padding-bottom: 14px; border-bottom: 1px solid var(--border);

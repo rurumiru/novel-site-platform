@@ -8,6 +8,8 @@ use App\Models\CommentReport;
 use App\Models\Sticker;
 
 class CommentsSection extends Component {
+    use NotifiesCommentParticipants;
+
     public $model;
     public $content = '';
     public $replyToId = null;
@@ -118,43 +120,7 @@ class CommentsSection extends Component {
         $this->replyToId = null;
         $this->stickerPickerOpen = false;
 
-        try { $this->notifyAboutNewComment($comment); }
-        catch (\Throwable $e) { \Log::warning('NewCommentNotification failed: ' . $e->getMessage()); }
-
-        try { \App\Services\TrustLevelService::recalculateFor(Auth::user()); }
-        catch (\Throwable $e) {}
-    }
-
-    private function notifyAboutNewComment(\App\Models\Comment $comment): void {
-        $actorId = Auth::id();
-
-        $ownerId = null;
-        if ($this->model instanceof \App\Models\Chapter) {
-            $ownerId = $this->model->novel?->user_id;
-        } elseif ($this->model instanceof \App\Models\Novel) {
-            $ownerId = $this->model->user_id;
-        } elseif ($this->model instanceof \App\Models\Review) {
-            $ownerId = $this->model->user_id;
-        } elseif (isset($this->model->user_id)) {
-            $ownerId = $this->model->user_id;
-        }
-
-        if ($ownerId && $ownerId !== $actorId) {
-            $owner = \App\Models\User::find($ownerId);
-            if ($owner) {
-                $owner->notify(new \App\Notifications\NewCommentNotification($comment, 'on_content'));
-            }
-        }
-
-        if ($comment->parent_id) {
-            $parent = \App\Models\Comment::find($comment->parent_id);
-            if ($parent && $parent->user_id && $parent->user_id !== $actorId && $parent->user_id !== $ownerId) {
-                $parentOwner = \App\Models\User::find($parent->user_id);
-                if ($parentOwner) {
-                    $parentOwner->notify(new \App\Notifications\NewCommentNotification($comment, 'reply'));
-                }
-            }
-        }
+        $this->afterCommentPosted($comment);
     }
 
     public function insertSticker(int $stickerId) {

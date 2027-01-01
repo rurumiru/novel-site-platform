@@ -1,139 +1,123 @@
-<div>
-    
-    <div class="blog-hero">
-        <div class="blog-eyebrow">Блог · {{ now()->translatedFormat('F Y') }}</div>
-        <h1>О книгах, авторах и платформе.</h1>
-        <p>Редакционные эссе, интервью с авторами, гайды для читателей и обновления продукта. Один-два больших материала в неделю.</p>
-    </div>
+<div class="journal dispatch">
+    <header class="journal-top">
+        <h1>Блог Rurumi</h1>
+        @if($manage)
+            <a class="ink-btn" wire:navigate href="{{ route('blog.create') }}"><i class="fa-solid fa-pen"></i> Новая запись</a>
+        @else
+            <a class="dispatch-tomore" wire:navigate href="{{ route('reviews.index') }}">Обзоры читателей <i class="fa-solid fa-angle-right"></i></a>
+        @endif
+    </header>
+    <nav class="journal-tabs" aria-label="Рубрики блога">
+        @foreach($tabs as $key=>$name)
+            <button type="button" wire:click="$set('tab','{{ $key }}')" @class(['journal-mine'=>$key==='drafts']) aria-pressed="{{ $tab===$key?'true':'false' }}">
+                @if($key==='drafts')<i class="fa-regular fa-file-lines"></i> @endif{{ $name }}
+            </button>
+        @endforeach
+    </nav>
 
-    @if($recruitmentPosts->count() > 0)
-        <div class="blog-cats">
-            <span class="lbl">Рубрики</span>
-            <a href="{{ route('blog.index') }}" wire:navigate class="blog-cat on">Все</a>
-            <a href="{{ route('recruitment.index') }}" wire:navigate class="blog-cat">Набор · {{ $recruitmentPosts->count() }}</a>
-        </div>
-    @endif
-
-    @php
-        $featured = $posts->first();
-        $rest = $posts->slice(1);
-    @endphp
-
-    @if($featured)
-        <div class="blog-featured">
-            <a href="{{ route('blog.show', $featured->slug) }}" wire:navigate class="blog-featured-img">
-                @if($featured->image)
-                    <img src="{{ $featured->image_url }}" alt="{{ $featured->title }}" loading="eager" decoding="async">
-                @else
-                    <x-eriiba.cover :src="null" :title="$featured->title" />
-                @endif
-            </a>
-            <div class="blog-featured-meta">
-                <span class="tag">★ материал недели</span>
-                <h2><a href="{{ route('blog.show', $featured->slug) }}" wire:navigate style="color:inherit;text-decoration:none;">{{ $featured->title }}</a></h2>
-                <p class="lede">{{ Str::limit(strip_tags(Str::markdown($featured->content)), 240) }}</p>
-                <div class="byline">
-                    <div class="av">
-                        @if($featured->author?->avatar_url)
-                            <img src="{{ $featured->author->avatar_url }}" alt="{{ $featured->author->name }}">
-                        @else
-                            {{ mb_strtoupper(mb_substr($featured->author?->name ?? 'E', 0, 2)) }}
-                        @endif
-                    </div>
+    <div class="journal-grid">
+        <section>
+            @if($featured)
+                <article class="dispatch-lead" wire:key="lead-{{ $featured->id }}">
+                    <a href="{{ $featured->url }}" wire:navigate class="dispatch-art">
+                        @include('blog.art', ['post'=>$featured, 'eager'=>true])
+                    </a>
                     <div>
-                        <strong>{{ $featured->author?->name ?? 'eriiba' }}</strong>
-                        <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);letter-spacing:0.04em;margin-top:2px;font-weight:600;">
-                            {{ mb_strtoupper($featured->created_at->translatedFormat('d M')) }} · {{ $featured->views }} ПРОСМ.
+                        <div class="journal-kind">
+                            @if($featured->is_pinned)<b><i class="fa-solid fa-thumbtack"></i> Закреплено</b>@endif
+                            <time>{{ ($featured->published_at ?? $featured->created_at)->format('d.m.Y') }}</time>
+                            <button wire:click="$set('tab','{{ $featured->section }}')">{{ $featured->section_label }}</button>
                         </div>
+                        <a class="journal-title" href="{{ $featured->url }}" wire:navigate>
+                            <h2>{{ $featured->title }}</h2>
+                            <p>{{ $featured->excerpt(195) }}</p>
+                        </a>
+                        @include('blog.meta',['post'=>$featured])
                     </div>
-                </div>
+                </article>
+            @endif
+            <div class="journal-filters">
+                <label class="journal-filter">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" maxlength="120" wire:model.live.debounce.300ms="q" placeholder="Заголовок или автор" aria-label="Поиск по блогу">
+                </label>
+                @if($drafts)
+                    <span class="dispatch-private"><i class="fa-solid fa-lock"></i> Видно только редакции</span>
+                @else
+                    <div role="group" aria-label="Сортировка записей">
+                        @foreach(['latest'=>'Новые','best'=>'Лучшие','popular'=>'Популярные','discussed'=>'Обсуждаемые'] as $key=>$label)
+                            <button type="button" wire:click="$set('sort','{{ $key }}')" aria-pressed="{{ $sort===$key?'true':'false' }}">
+                                @if($sort===$key)<i class="fa-solid fa-check"></i>@endif{{ $label }}
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-        </div>
-    @endif
-
-    <div class="blog-layout">
-        <main>
-            <h2 class="blog-section-title">Свежее</h2>
-
-            @if($rest->count() === 0 && !$featured)
-                <p style="font-family:var(--serif);font-size:16px;color:var(--text-3);">Записей пока нет.</p>
-            @else
-                <div class="blog-grid">
-                    @foreach($rest as $post)
-                        @php
-                            $tagClass = (isset($post->is_recruitment) && $post->is_recruitment) ? 'author' : 'editorial';
-                            $tagLabel = (isset($post->is_recruitment) && $post->is_recruitment) ? 'Набор' : 'Редакция';
-                        @endphp
-                        <a href="{{ route('blog.show', $post->slug) }}" wire:navigate class="blog-card">
-                            <div class="img">
-                                @if($post->image)
-                                    <img src="{{ $post->image_url }}" alt="{{ $post->title }}" loading="lazy" decoding="async">
-                                @else
-                                    <x-eriiba.cover :src="null" :title="$post->title" />
+            <div class="journal-feed" wire:loading.class.delay="waiting">
+                @forelse($posts as $post)
+                    @continue($featured?->id===$post->id)
+                    <article class="journal-row" wire:key="post-{{ $post->id }}">
+                        <a class="dispatch-art" href="{{ $post->url }}" wire:navigate>@include('blog.art')</a>
+                        <div>
+                            <div class="journal-kind">
+                                @if($post->is_pinned)<i class="fa-solid fa-thumbtack" title="Закреплено"></i>@endif
+                                <b>{{ $post->section_label }}</b>
+                                <time>{{ ($post->published_at ?? $post->created_at)->format('d.m.Y') }}</time>
+                                @if($manage)
+                                    <a class="journal-edit" href="{{ route('blog.edit',$post->slug) }}" wire:navigate><i class="fa-solid fa-pen"></i> Изменить</a>
                                 @endif
                             </div>
-                            <span class="tag {{ $tagClass }}">{{ $tagLabel }}</span>
-                            <h3>{{ $post->title }}</h3>
-                            <p class="excerpt">{{ Str::limit(strip_tags(Str::markdown($post->content)), 160) }}</p>
-                            <div class="meta">
-                                <span class="author-name">{{ $post->author?->name ?? 'eriiba' }}</span>
-                                <span>·</span>
-                                <span>{{ mb_strtoupper($post->created_at->translatedFormat('d M')) }}</span>
-                                <span>·</span>
-                                <span>{{ $post->views }} ПРОСМ.</span>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-            @endif
-
-            <div style="margin-top:32px;">{{ $posts->links() }}</div>
-        </main>
-
-        <aside class="blog-side">
-            
-            <div class="blog-side-card newsletter">
-                <h3>Письма по средам</h3>
-                <p>Один большой материал и три коротких — раз в неделю, без спама.</p>
-                <form class="form" onsubmit="event.preventDefault();">
-                    <input type="email" placeholder="вы@example.com">
-                    <button type="submit" class="eri-btn primary sm">OK</button>
-                </form>
-                <div class="check">Можно отписаться в один клик.</div>
+                            <a class="journal-title" href="{{ $post->url }}" wire:navigate>
+                                <h2>{{ $post->title }}</h2>
+                                <p>{{ $post->excerpt() }}</p>
+                            </a>
+                            @include('blog.meta')
+                        </div>
+                    </article>
+                @empty
+                    <div class="journal-empty">
+                        <i class="fa-regular fa-newspaper"></i>
+                        <h2>{{ $q ? 'Ничего не найдено' : ($drafts ? 'Черновиков пока нет' : 'Здесь пока нет записей') }}</h2>
+                        @if($tab!=='all' || $q)
+                            <button class="ink-btn outline" wire:click="clearFilters">Все записи</button>
+                        @elseif($manage)
+                            <a class="ink-btn" href="{{ route('blog.create') }}" wire:navigate>Написать первую запись</a>
+                        @else
+                            <a class="ink-btn outline" href="{{ route('reviews.index') }}" wire:navigate>Читать обзоры</a>
+                        @endif
+                    </div>
+                @endforelse
             </div>
+            @if($posts->total())<div class="journal-results">Всего записей <b>{{ $posts->total() }}</b></div>@endif
+            {{ $posts->links('partials.book-pages', ['scrollTo'=>'.dispatch']) }}
+        </section>
 
-            @php
-                $popular = \App\Models\Post::where('is_published', true)->orderByDesc('views')->take(5)->get();
-            @endphp
+        <aside class="journal-rail">
             @if($popular->count())
-                <div class="blog-side-card">
-                    <h3>Самое читаемое</h3>
-                    @foreach($popular as $i => $p)
-                        <a href="{{ route('blog.show', $p->slug) }}" wire:navigate class="popular-item">
-                            <div class="num">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</div>
-                            <div>
-                                <h4>{{ $p->title }}</h4>
-                                <div class="meta">{{ $p->views }} ПРОСМОТРОВ · {{ mb_strtoupper($p->created_at->translatedFormat('d M')) }}</div>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
+                <section>
+                    <h2>Читают чаще всего</h2>
+                    <div class="dispatch-top">
+                        @foreach($popular as $item)
+                            <a wire:navigate href="{{ $item->url }}">
+                                <em>{{ $loop->iteration }}</em>
+                                <span><b>{{ $item->title }}</b><small>{{ $item->section_label }} <i class="fa-regular fa-eye"></i> {{ $item->views }}</small></span>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
             @endif
-
-            @if($recruitmentPosts->count() > 0)
-                <div class="blog-side-card">
-                    <h3>Открытые вакансии</h3>
-                    @foreach($recruitmentPosts as $rp)
-                        <a href="{{ route('recruitment.apply', $rp->slug) }}" wire:navigate class="popular-item">
-                            <div class="num"><i class="fa-solid fa-user-tie" style="font-size:14px;color:var(--accent);"></i></div>
-                            <div>
-                                <h4>{{ $rp->title }}</h4>
-                                <div class="meta">ОТКЛИКНУТЬСЯ →</div>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
+            @if($jobs->count())
+                <section class="journal-others">
+                    <h2>В команду Rurumi</h2>
+                    <div>
+                        @foreach($jobs as $job)
+                            <a href="{{ $job->url }}" wire:navigate><b>{{ $job->title }}</b></a>
+                        @endforeach
+                        <a href="{{ route('recruitment.index') }}" wire:navigate class="ink-btn outline">Все вакансии <i class="fa-solid fa-angle-right"></i></a>
+                    </div>
+                </section>
             @endif
+            <a class="journal-shortcut" wire:navigate href="{{ route('updates') }}"><i class="fa-solid fa-clock-rotate-left"></i> Новые главы <i class="fa-solid fa-angle-right"></i></a>
         </aside>
     </div>
 </div>

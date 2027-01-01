@@ -1,10 +1,18 @@
 <?php
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Illuminate\Support\HtmlString;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\DeleteBulkAction;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Filament\Resources\TagResource\Pages;
 use App\Models\Tag;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -14,17 +22,17 @@ use Illuminate\Support\Str;
 
 class TagResource extends Resource {
     protected static ?string $model = Tag::class;
-    protected static ?string $navigationIcon = 'heroicon-o-tag';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-tag';
     protected static ?string $navigationLabel = 'Теги';
-    protected static ?string $navigationGroup = 'Контент';
+    protected static string | \UnitEnum | null $navigationGroup = 'Контент';
     protected static ?int    $navigationSort  = 20;
     protected static ?string $modelLabel = 'Тег';
     protected static ?string $pluralModelLabel = 'Теги';
     protected static ?string $recordTitleAttribute = 'name';
 
-    public static function form(Form $form): Form {
-        return $form->schema([
-            Forms\Components\Section::make('Основное')
+    public static function form(Schema $schema): Schema {
+        return $schema->components([
+            Section::make('Основное')
                 ->schema([
                     Forms\Components\TextInput::make('name')
                         ->label('Название')
@@ -48,7 +56,7 @@ class TagResource extends Resource {
                         ->columnSpanFull(),
                 ])->columns(2),
 
-            Forms\Components\Section::make('Группировка и внешний вид')
+            Section::make('Группировка и внешний вид')
                 ->description('Категория помогает сгруппировать теги в каталоге. Цвет и иконка отображаются на бейдже тега.')
                 ->schema([
                     Forms\Components\TextInput::make('category')
@@ -72,7 +80,7 @@ class TagResource extends Resource {
                         ->maxLength(80),
                 ])->columns(3),
 
-            Forms\Components\Section::make('Ограничения')
+            Section::make('Ограничения')
                 ->description('Эти флаги передаются на новеллу при сохранении тега: если у тега is_adult/is_restricted = да, все привязанные новеллы получают тот же флаг.')
                 ->schema([
                     Forms\Components\Toggle::make('is_adult')
@@ -112,7 +120,7 @@ class TagResource extends Resource {
                             ? '<i class="' . e($record->icon) . '" style="margin-right:6px;opacity:.85;"></i>'
                             : '';
                         $color = $record->color ?: '#6b7280';
-                        return new \Illuminate\Support\HtmlString(
+                        return new HtmlString(
                             '<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:' . e($color) . '22;color:' . e($color) . ';font-weight:600;">'
                             . $iconHtml . e($state) . '</span>'
                         );
@@ -162,13 +170,13 @@ class TagResource extends Resource {
                 Tables\Filters\TernaryFilter::make('is_restricted')->label('Запрет в РФ'),
                 Tables\Filters\TernaryFilter::make('is_visible')->label('Видим'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\BulkAction::make('set_category')
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('set_category')
                         ->label('Назначить категорию')
                         ->icon('heroicon-o-folder')
                         ->form([
@@ -182,26 +190,26 @@ class TagResource extends Resource {
                             $records->each(fn ($r) => $r->forceFill(['category' => $data['category']])->save());
                             Notification::make()->title('Категория назначена')->success()->send();
                         }),
-                    Tables\Actions\BulkAction::make('mark_adult')
+                    BulkAction::make('mark_adult')
                         ->label('Пометить 18+')
                         ->icon('heroicon-o-no-symbol')
                         ->color('danger')
                         ->requiresConfirmation()
                         ->action(fn ($records) => $records->each(fn ($r) => $r->forceFill(['is_adult' => true])->save())),
-                    Tables\Actions\BulkAction::make('unmark_adult')
+                    BulkAction::make('unmark_adult')
                         ->label('Снять 18+')
                         ->icon('heroicon-o-eye')
                         ->action(fn ($records) => $records->each(fn ($r) => $r->forceFill(['is_adult' => false])->save())),
-                    Tables\Actions\BulkAction::make('mark_restricted')
+                    BulkAction::make('mark_restricted')
                         ->label('Запретить в РФ')
                         ->icon('heroicon-o-globe-alt')
                         ->color('warning')
                         ->requiresConfirmation()
                         ->action(fn ($records) => $records->each(fn ($r) => $r->forceFill(['is_restricted' => true])->save())),
-                    Tables\Actions\BulkAction::make('unmark_restricted')
+                    BulkAction::make('unmark_restricted')
                         ->label('Снять запрет РФ')
                         ->action(fn ($records) => $records->each(fn ($r) => $r->forceFill(['is_restricted' => false])->save())),
-                    Tables\Actions\BulkAction::make('toggle_visible')
+                    BulkAction::make('toggle_visible')
                         ->label('Скрыть / показать')
                         ->icon('heroicon-o-eye-slash')
                         ->form([
@@ -211,13 +219,13 @@ class TagResource extends Resource {
                             $records->each(fn ($r) => $r->forceFill(['is_visible' => (bool)($data['is_visible'] ?? true)])->save());
                             Notification::make()->title('Видимость обновлена')->success()->send();
                         }),
-                    Tables\Actions\BulkAction::make('export_csv')
+                    BulkAction::make('export_csv')
                         ->label('Экспорт в CSV')
                         ->icon('heroicon-o-arrow-down-tray')
                         ->action(function ($records) {
                             return TagResource::streamCsv($records, 'tags-' . date('Ymd-His') . '.csv');
                         }),
-                    Tables\Actions\DeleteBulkAction::make(),
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -234,7 +242,7 @@ class TagResource extends Resource {
         ];
     }
 
-    public static function streamCsv(iterable $records, string $filename): \Symfony\Component\HttpFoundation\StreamedResponse {
+    public static function streamCsv(iterable $records, string $filename): StreamedResponse {
         return response()->streamDownload(function () use ($records) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");

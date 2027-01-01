@@ -1,252 +1,145 @@
-<div>
-    
-    <div class="cat-head">
-        <h1>Каталог</h1>
-        <p>Полный список новелл на платформе. Уточните жанр, статус, год, автора — найдите свою следующую серию.</p>
-        <div class="count-line">
-            {{ $novels->total() }} серий · {{ $tags->count() }} тегов · обновляется ежедневно
+<div class="explore" x-data="{
+        open:false,
+        list:localStorage.getItem('rurumi-catalog') === 'list',
+        changeView(value) { this.list=value; localStorage.setItem('rurumi-catalog', value ? 'list' : 'grid') },
+        close() { this.open=false; this.$nextTick(() => this.$refs.button.focus()) }
+    }" @keydown.escape.window="if (open) close()" :class="{ 'as-list':list }">
+    <div class="explore-heading">
+        <h1>Каталог <span aria-live="polite">{{ number_format($novels->total(), 0, ',', ' ') }}</span></h1>
+        <div class="explore-tools">
+            <label class="find-book">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" wire:model.live.debounce.320ms="search" maxlength="120"
+                       placeholder="Название, жанр, автор или тег" aria-label="Поиск по каталогу">
+            </label>
+            <button type="button" class="filters-trigger" x-ref="button" @click="open=!open"
+                    :aria-expanded="open" aria-controls="catalog-filters">
+                <i class="fa-solid fa-sliders"></i><span>Фильтры</span>
+                @if($active)<b>{{ count($active) }}</b>@endif
+            </button>
         </div>
     </div>
 
-    <div class="cat-layout">
-        
-        <aside class="cat-side">
-            
-            <div class="cat-filter">
-                <h3>Поиск</h3>
-                <input type="text"
-                       class="eri-input"
-                       wire:model.live.debounce.300ms="search"
-                       placeholder="Название или автор...">
+    <nav class="genre-strip" aria-label="Быстрый выбор жанра">
+        <button type="button" wire:click="$set('genre','')" aria-pressed="{{ !$genre ? 'true':'false' }}">Все жанры</button>
+        @foreach($genres->where('novels_count','>',0)->take(6) as $item)
+            <button type="button" wire:key="quick-{{ $item->id }}" wire:click="$set('genre','{{ $item->id }}')"
+                aria-pressed="{{ (int)$genre === $item->id ? 'true':'false' }}">{{ $item->name }}</button>
+        @endforeach
+        <button type="button" @click="open=true; $nextTick(() => $refs.genres.focus())">Ещё <i class="fa-solid fa-chevron-down"></i></button>
+    </nav>
+
+    <div class="filter-shade" x-show="open" x-cloak x-transition:enter="filter-arrive" x-transition:enter-start="filter-rest" x-transition:leave="filter-depart" x-transition:leave-end="filter-rest" @click.self="close()">
+        <section id="catalog-filters" x-trap="open && window.innerWidth <= 720" aria-label="Фильтры каталога">
+            <header><h2>Фильтры</h2><button type="button" aria-label="Закрыть фильтры" @click="close()"><i class="fa-solid fa-xmark"></i></button></header>
+            <div class="filter-fields">
+                <label>Жанр
+                    <select x-ref="genres" id="catalog-genre" wire:model.live="genre">
+                        <option value="">Все жанры</option>
+                        @foreach($genres as $g)<option value="{{ $g->id }}">{{ $g->name }} ({{ $g->novels_count }})</option>@endforeach
+                    </select>
+                </label>
+                <label>Статус
+                    <select wire:model.live="status">
+                        <option value="">Любой</option>
+                        @foreach($statuses as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+                    </select>
+                </label>
+                <label>Доступ
+                    <select wire:model.live="access">
+                        <option value="">Любой</option>
+                        <option value="open">Все главы открыты</option>
+                        <option value="paid">Есть закрытые главы</option>
+                    </select>
+                </label>
+                <label>Глав от
+                    <input type="number" wire:model.live.debounce.350ms="minimum" min="1" max="100000" placeholder="Например, 50">
+                </label>
+                <label>Автор или издатель
+                    <input type="text" wire:model.live.debounce.350ms="author" maxlength="120" placeholder="Имя или псевдоним">
+                </label>
+                <label>Страна
+                    <input type="text" wire:model.live.debounce.350ms="country" maxlength="120" placeholder="Любая">
+                </label>
+                <label>Год выпуска
+                    <input type="number" wire:model.live.debounce.350ms="year" min="1" max="9999" placeholder="Любой">
+                </label>
             </div>
-
-            <div class="cat-filter">
-                <h3>Статус</h3>
-                @php
-                    $statuses = ['ongoing' => 'Выходит', 'completed' => 'Завершён', 'hiatus' => 'Заморожен'];
-                @endphp
-                @foreach($statuses as $val => $label)
-                    <label class="opt">
-                        <input type="checkbox"
-                               wire:click="setStatus('{{ $val }}')"
-                               @checked($status === $val)>
-                        <span class="nm">{{ $label }}</span>
-                    </label>
-                @endforeach
-            </div>
-
-            <div class="cat-filter">
-                <h3>Год выпуска</h3>
-                <input type="number"
-                       class="eri-input"
-                       wire:model.live.debounce.500ms="year"
-                       placeholder="2024">
-            </div>
-
-            <div class="cat-filter">
-                <h3>Автор оригинала</h3>
-                <input type="text"
-                       class="eri-input"
-                       wire:model.live.debounce.500ms="author"
-                       placeholder="Имя автора">
-            </div>
-
-            <div class="cat-filter">
-                <h3>Страна</h3>
-                <input type="text"
-                       class="eri-input"
-                       wire:model.live.debounce.500ms="country"
-                       placeholder="Корея, Китай...">
-            </div>
-
-            <div class="cat-filter">
-                <h3>
-                    Теги и жанры
-                    @if(count($selectedTags) > 0)
-                        · {{ count($selectedTags) }} выбрано
-                    @endif
-                </h3>
-                @foreach($tags as $tag)
-                    <label class="opt">
-                        <input type="checkbox"
-                               wire:click="toggleTag({{ $tag->id }})"
-                               @checked(in_array($tag->id, $selectedTags))>
-                        <span class="nm">{{ $tag->name }}</span>
-                    </label>
-                @endforeach
-            </div>
-
-            <div class="cat-filter-actions">
-                <button type="button" wire:click="resetFilters">Сбросить</button>
-            </div>
-        </aside>
-
-        <main class="cat-main">
-            
-            <div class="cat-toolbar">
-                @php
-                    $hasActive = $search || $status || $year || $author || $country || count($selectedTags);
-                @endphp
-
-                @if($hasActive)
-                    @if($search)
-                        <span class="applied-chip">
-                            Поиск: {{ $search }}
-                            <button type="button" wire:click="$set('search', '')" aria-label="Очистить поиск">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                            </button>
-                        </span>
-                    @endif
-
-                    @if($status)
-                        <span class="applied-chip">
-                            {{ $statuses[$status] ?? $status }}
-                            <button type="button" wire:click="setStatus('{{ $status }}')" aria-label="Снять статус">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                            </button>
-                        </span>
-                    @endif
-
-                    @if($year)
-                        <span class="applied-chip">
-                            Год: {{ $year }}
-                            <button type="button" wire:click="$set('year', '')" aria-label="Очистить год">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                            </button>
-                        </span>
-                    @endif
-
-                    @if($author)
-                        <span class="applied-chip">
-                            Автор: {{ $author }}
-                            <button type="button" wire:click="$set('author', '')" aria-label="Очистить автора">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                            </button>
-                        </span>
-                    @endif
-
-                    @if($country)
-                        <span class="applied-chip">
-                            Страна: {{ $country }}
-                            <button type="button" wire:click="$set('country', '')" aria-label="Очистить страну">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                            </button>
-                        </span>
-                    @endif
-
-                    @foreach($tags->whereIn('id', $selectedTags) as $tag)
-                        <span class="applied-chip">
-                            #{{ $tag->name }}
-                            <button type="button" wire:click="toggleTag({{ $tag->id }})" aria-label="Снять тег">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                            </button>
-                        </span>
-                    @endforeach
-
-                    <button type="button" class="clear-all" wire:click="resetFilters">Сбросить всё</button>
-                @else
-                    <span style="font-family: var(--mono); font-size: 11px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600;">
-                        Фильтры не применены
-                    </span>
-                @endif
-
-                <span class="spacer"></span>
-
-                <span style="font-family: var(--mono); font-size: 11px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600;">
-                    {{ $novels->total() }} результатов
-                </span>
-
-                <select wire:model.live="sort">
-                    <option value="latest">Самые новые</option>
-                    <option value="popular">По популярности</option>
-                    <option value="rating">По рейтингу</option>
-                </select>
-            </div>
-
-            @if($promotedNovels->isNotEmpty())
-                <div style="margin-bottom: 24px;">
-                    <h3 style="font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 0 0 12px;">
-                        ★ Продвигается
-                    </h3>
-                    <div class="cat-grid">
-                        @foreach($promotedNovels as $novel)
-                            <a href="{{ route('novel.show', $novel->id) }}" wire:navigate class="cat-card">
-                                <div class="cover">
-                                    <x-eriiba.cover :novel="$novel" />
-                                </div>
-                                <div class="chips">
-                                    <x-eriiba.chip>Топ</x-eriiba.chip>
-                                    @if($novel->status === 'completed')
-                                        <x-eriiba.chip>Завершено</x-eriiba.chip>
-                                    @endif
-                                </div>
-                                <h3>{{ $novel->title }}</h3>
-                                <div class="author">{{ $novel->author_name ?? '—' }}</div>
-                                <div class="meta">
-                                    @if(isset($novel->average_rating) && $novel->average_rating)
-                                        <span><strong>★ {{ number_format((float)$novel->average_rating, 1) }}</strong></span>
-                                        <span>·</span>
-                                    @endif
-                                    <span>{{ $novel->chapters_count ?? 0 }} гл.</span>
-                                    @if(!empty($novel->views))
-                                        <span>·</span>
-                                        <span>{{ $novel->views }} просм.</span>
-                                    @endif
-                                </div>
-                            </a>
+            @if($tags->isNotEmpty())
+                <details class="filter-tags" x-data="{q: ''}">
+                    <summary>Теги · {{ count($selectedTags) }}</summary>
+                    <input type="search" x-model="q" placeholder="Найти тег" aria-label="Поиск тегов">
+                    <div>
+                        @foreach($tags as $tag)
+                            <label wire:key="tag-{{ $tag->id }}" x-show="$el.textContent.toLowerCase().includes(q.trim().toLowerCase())">
+                                <input type="checkbox" wire:model.live="selectedTags" value="{{ $tag->id }}"> {{ $tag->name }}
+                            </label>
                         @endforeach
                     </div>
-                </div>
+                </details>
             @endif
+            <footer>
+                <button type="button" wire:click="resetFilters">Сбросить всё</button>
+                <button type="button" class="results-btn" @click="close()">Показать · {{ $novels->total() }}</button>
+            </footer>
+        </section>
+    </div>
 
-            @if($novels->isEmpty())
-                <div class="cat-empty">
-                    Ничего не нашлось.
-                    <button type="button" wire:click="resetFilters" style="background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; font-family: inherit; font-size: inherit;">Сбросить фильтры</button>
-                </div>
-            @else
-                <div class="cat-grid">
-                    @foreach($novels as $novel)
-                        @php
-                            $genreTag = $novel->relationLoaded('tags') ? $novel->tags->first() : null;
-                        @endphp
-                        <a href="{{ route('novel.show', $novel->id) }}" wire:navigate class="cat-card">
-                            <div class="cover">
-                                <x-eriiba.cover :novel="$novel" />
-                            </div>
-                            <div class="chips">
-                                @if($genreTag)
-                                    <x-eriiba.chip>{{ $genreTag->name }}</x-eriiba.chip>
-                                @endif
-                                @if($novel->status === 'completed')
-                                    <x-eriiba.chip>Завершено</x-eriiba.chip>
-                                @elseif($novel->status === 'hiatus')
-                                    <x-eriiba.chip>Заморожен</x-eriiba.chip>
-                                @endif
-                            </div>
-                            <h3>{{ $novel->title }}</h3>
-                            <div class="author">{{ $novel->author_name ?? '—' }}</div>
-                            <div class="meta">
-                                @if(isset($novel->average_rating) && $novel->average_rating)
-                                    <span><strong>★ {{ number_format((float)$novel->average_rating, 1) }}</strong></span>
-                                    <span>·</span>
-                                @endif
-                                <span>{{ $novel->chapters_count ?? 0 }} гл.</span>
-                                @if(!empty($novel->views))
-                                    <span>·</span>
-                                    <span>{{ is_numeric($novel->views) && $novel->views >= 1000 ? round($novel->views / 1000, 1) . 'K' : $novel->views }} просм.</span>
-                                @endif
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-
-                @if($novels->hasPages())
-                    <div style="margin-top: 32px; display: flex; justify-content: center;">
-                        {{ $novels->links() }}
-                    </div>
+    <div class="explore-order">
+        <label><i class="fa-solid fa-arrow-down-wide-short"></i>
+            <select wire:model.live="sort" aria-label="Сортировка">
+                <option value="latest">Сначала новые</option>
+                <option value="updated">Свежие главы</option>
+                <option value="popular">По просмотрам</option>
+                <option value="rating">По оценкам</option>
+                <option value="longest">По числу глав</option>
+            </select>
+        </label>
+        <div class="explore-presets">
+            @foreach(['completed'=>'Завершённые','ongoing'=>'Выходят'] as $key=>$name)
+                <button type="button" aria-pressed="{{ $status===$key ? 'true':'false' }}" wire:click="$set('status','{{ $status===$key ? '' : $key }}')">{{ $name }}</button>
+            @endforeach
+        </div>
+        <div class="mode-switch">
+            <button type="button" aria-label="Сетка" :aria-pressed="!list" @click="changeView(false)"><i class="fa-solid fa-grip"></i></button>
+            <button type="button" aria-label="Список" :aria-pressed="list" @click="changeView(true)"><i class="fa-solid fa-list"></i></button>
+        </div>
+    </div>
+    @if($active)
+        <div class="active-terms">
+            @foreach($active as $key=>$label)
+                <button type="button" wire:click="clearFilter('{{ $key }}')">{{ $label }} <i class="fa-solid fa-xmark"></i></button>
+            @endforeach
+            <button type="button" wire:click="resetFilters">Сбросить всё</button>
+        </div>
+    @endif
+    <div class="explore-results" wire:loading.class.delay="is-busy">
+        @if($promotedNovels->count())
+            <h2>Продвижение</h2>
+            <div class="library-grid promoted">
+                @foreach($promotedNovels as $novel)
+                    @include('partials.catalog-book',['prefix'=>'promo'])
+                @endforeach
+            </div>
+        @endif
+        @if($novels->count())
+            <div class="library-grid">
+                @foreach($novels as $novel)
+                    @include('partials.catalog-book',['prefix'=>'standard'])
+                @endforeach
+            </div>
+            @if($novels->hasPages())
+                <div class="catalog-pages">{{ $novels->links(data: ['scrollTo' => '.explore']) }}</div>
+            @endif
+        @else
+            <div class="no-books">
+                <i class="fa-regular fa-folder-open"></i>
+                <h2>Книг не найдено</h2>
+                @if($active)
+                    <p>Попробуйте убрать часть фильтров или изменить запрос.</p>
+                    <button class="results-btn" type="button" wire:click="resetFilters">Показать все книги</button>
                 @endif
-            @endif
-        </main>
+            </div>
+        @endif
     </div>
 </div>

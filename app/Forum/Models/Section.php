@@ -20,6 +20,15 @@ class Section extends Model
         });
     }
 
+    public function scopeVisibleTo($query, ?\App\Models\User $user)
+    {
+        if (app(\App\Forum\Services\AccessService::class)->canModerate($user)) return $query;
+        return $query->where('is_active', true)
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->where(fn ($q) => $q->whereNull('min_role')->orWhere('min_role', '')
+                ->orWhereIn('min_role', $user?->getRoleNames() ?? []));
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

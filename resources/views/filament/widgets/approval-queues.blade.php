@@ -1,18 +1,14 @@
 <x-filament-widgets::widget>
     <x-filament::section>
-        <x-slot name="heading">Очереди на проверку</x-slot>
-        <x-slot name="description">{{ $totalPending > 0 ? $totalPending . ' элементов ждут вашей реакции' : 'Всё разобрано — очередей нет' }}</x-slot>
-
-        <div class="eri-queues-grid">
-            @foreach($queues as $q)
-                <a href="{{ $q['href'] }}" class="eri-queue-card {{ $q['count'] > 0 ? 'has-pending' : '' }}">
-                    <span class="eri-queue-icon">
-                        <i class="fa-solid {{ $q['icon'] }}"></i>
-                    </span>
-                    <div class="eri-queue-meta">
-                        <div class="eri-queue-count">{{ number_format($q['count'], 0, '.', ' ') }}</div>
-                        <div class="eri-queue-label">{{ $q['label'] }}</div>
-                    </div>
+        <x-slot name="heading">Модерация</x-slot>
+        <x-slot name="description">{{ $totalPending ? 'Ожидают проверки · '.$totalPending : 'Все заявки обработаны' }}</x-slot>
+        <div class="desk-queue">
+            @foreach(collect($queues)->sortByDesc('count') as $q)
+                <a href="{{ $q['href'] }}">
+                    <i class="fa-solid {{ $q['icon'] }}"></i>
+                    <span>{{ $q['label'] }}</span>
+                    <b @class(['waiting'=>$q['count']])>{{ $q['count'] }}</b>
+                    <i class="fa-solid fa-chevron-right"></i>
                 </a>
             @endforeach
         </div>

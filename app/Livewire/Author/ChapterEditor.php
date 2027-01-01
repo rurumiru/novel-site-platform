@@ -1,10 +1,14 @@
 <?php
 namespace App\Livewire\Author;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
 use Filament\Forms;
 use App\Models\Novel;
 use App\Models\Chapter;
@@ -16,7 +20,8 @@ use App\Services\ImageOptimizer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
-class ChapterEditor extends Component implements HasForms {
+class ChapterEditor extends Component implements HasForms, HasActions {
+    use InteractsWithActions;
     use WithFileUploads, InteractsWithForms;
 
     public $novel;
@@ -31,9 +36,9 @@ class ChapterEditor extends Component implements HasForms {
     public ?string $prevChapterTitle = null;
     public ?string $nextChapterTitle = null;
 
-    public function form(Form $form): Form {
-        return $form->schema([
-            Forms\Components\Section::make('Основное')->schema([
+    public function form(Schema $schema): Schema {
+        return $schema->components([
+            Section::make('Основное')->schema([
                 Forms\Components\TextInput::make('title')->required()->label('Название главы'),
                 Forms\Components\TextInput::make('sort_order')->numeric()->required()->label('Номер')
                     ->visible(fn () => (bool) $this->chapterId),
@@ -62,9 +67,9 @@ class ChapterEditor extends Component implements HasForms {
                     ->searchable()
                     ->required()
                     ->helperText('Том новой главы будет таким же, как у выбранной.')
-                    ->visible(fn (Forms\Get $get) => !$this->chapterId && $get('chapter_position') === 'after'),
+                    ->visible(fn (Get $get) => !$this->chapterId && $get('chapter_position') === 'after'),
                 Forms\Components\Toggle::make('is_locked')->label('Платная глава')->live(),
-                Forms\Components\TextInput::make('price')->numeric()->label('Цена (₽)')->default(0)->visible(fn (Forms\Get $get) => $get('is_locked')),
+                Forms\Components\TextInput::make('price')->numeric()->label('Цена (₽)')->default(0)->visible(fn (Get $get) => $get('is_locked')),
                 Forms\Components\Toggle::make('is_published')->label('Опубликовано')->default(true),
                 Forms\Components\Select::make('highlight')
                     ->label('Особая глава (цветная метка в списке)')

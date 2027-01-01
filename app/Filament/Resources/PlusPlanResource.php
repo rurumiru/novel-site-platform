@@ -2,19 +2,21 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Actions\EditAction;
 use App\Filament\Resources\PlusPlanResource\Pages;
 use App\Models\PlusPlan;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
 class PlusPlanResource extends Resource {
     protected static ?string $model = PlusPlan::class;
-    protected static ?string $navigationIcon  = 'heroicon-o-star';
+    protected static string | \BackedEnum | null $navigationIcon  = 'heroicon-o-star';
     protected static ?string $navigationLabel = 'Тарифы Plus';
-    protected static ?string $navigationGroup = 'Финансы';
+    protected static string | \UnitEnum | null $navigationGroup = 'Финансы';
     protected static ?int    $navigationSort  = 1;
     protected static ?string $modelLabel       = 'Тариф Plus';
     protected static ?string $pluralModelLabel = 'Тарифы Plus';
@@ -22,9 +24,9 @@ class PlusPlanResource extends Resource {
     protected static bool $shouldRegisterNavigation = false;
     public static function canViewAny(): bool { return false; }
 
-    public static function form(Form $form): Form {
-        return $form->schema([
-            Forms\Components\Section::make('Основное')->columns(2)->schema([
+    public static function form(Schema $schema): Schema {
+        return $schema->components([
+            Section::make('Основное')->columns(2)->schema([
                 Forms\Components\TextInput::make('key')
                     ->required()->maxLength(50)
                     ->label('Ключ')
@@ -41,7 +43,7 @@ class PlusPlanResource extends Resource {
                     ->label('Длительность (дней)'),
             ]),
 
-            Forms\Components\Section::make('Цена')->columns(3)->schema([
+            Section::make('Цена')->columns(3)->schema([
                 Forms\Components\TextInput::make('price')
                     ->numeric()->nullable()->prefix('₽')
                     ->label('Цена')
@@ -54,7 +56,7 @@ class PlusPlanResource extends Resource {
                     ->label('Скидка'),
             ]),
 
-            Forms\Components\Section::make('Параметры')->columns(2)->schema([
+            Section::make('Параметры')->columns(2)->schema([
                 Forms\Components\Toggle::make('is_recurring')
                     ->label('Регулярная (автопродление)')
                     ->helperText('Если включено — отмечаем «ежемесячно» в карточке'),
@@ -64,7 +66,7 @@ class PlusPlanResource extends Resource {
                     ->numeric()->default(0)->label('Порядок сортировки'),
             ]),
 
-            Forms\Components\Section::make('Преимущества')->schema([
+            Section::make('Преимущества')->schema([
                 Forms\Components\Repeater::make('features')
                     ->label('Список фич (что входит в тариф)')
                     ->simple(Forms\Components\TextInput::make('text')->required()->maxLength(200))
@@ -93,8 +95,8 @@ class PlusPlanResource extends Resource {
             Tables\Columns\IconColumn::make('is_active')->boolean()->label('Вкл'),
         ])
         ->defaultSort('sort_order')
-        ->actions([
-            Tables\Actions\EditAction::make(),
+        ->recordActions([
+            EditAction::make(),
         ]);
     }
 

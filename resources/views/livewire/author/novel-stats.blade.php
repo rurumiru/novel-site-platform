@@ -1,4 +1,4 @@
-<div class="editor-shell">
+<div class="editor-shell insights">
     
     <div class="editor-head">
         <x-eriiba.btn :href="route('my-novels')" wire:navigate icon="arrow-left">Назад</x-eriiba.btn>

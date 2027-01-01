@@ -1,0 +1,268 @@
+/* Novel detail shares the site frame with the catalogue and home page. */
+.series { margin-block:40px 72px; color:var(--text); font:500 15px/1.5 var(--sans); overflow-wrap:anywhere }
+.series :is(#chapters,#reviews,#ratings,#discussion,#support) { scroll-margin-top:85px }
+.series button { cursor:pointer }
+.series :is(button,a) { touch-action:manipulation }
+.series :is(.series-info,.series-main,.series-art,.series-heading,.series-columns>* ) { min-width:0 }
+.series-intro { display:grid; grid-template-columns:19.5% minmax(0,1fr); gap:4%; align-items:start }
+.series-art .eri-cover,.series-cover { width:100%; display:block; aspect-ratio:2/3; box-shadow:none; border-radius:9px; overflow:hidden; position:relative }
+.series-cover>img { width:100%; height:100%; object-fit:cover; transition:transform .28s }
+.series-cover>i { position:absolute; bottom:10px; right:10px; color:white; background:#0009; border-radius:5px; padding:8px; opacity:0 }
+.series-cover:is(:hover,:focus-visible)>img { transform:scale(1.025) }
+.series-cover:is(:hover,:focus-visible)>i { opacity:1 }
+.series dialog { margin:auto; padding:0; border:0; width:max-content; max-width:94vw; max-height:94dvh; border-radius:9px; background:var(--surface); color:var(--text) }
+.series dialog::backdrop { background:#000a }
+html:has(.series dialog:modal) { overflow:hidden }
+.series-zoom>img { max-height:90dvh; max-width:92vw; width:auto }
+.series-zoom>button,.series-share>div>button { width:36px; height:36px; border-radius:50%; position:absolute; top:10px; right:10px; color:white; background:#000a }
+.series-share>div { padding:28px 30px; width:min(92vw,400px) }
+.series-share>div>button { color:var(--text); background:var(--surface-2) }
+.series-share p { margin:15px 0 }
+.series-info { position:relative; padding-top:9px }
+.series-heading { margin-right:122px }
+.series-heading h1 { margin:0 0 7px; color:var(--text); font:800 clamp(26px,2.4vw,32px)/1.21 var(--sans); letter-spacing:-.04em }
+.series-by,.series-stats,.series-summary nav,.series-tags { display:flex; flex-wrap:wrap; align-items:center }
+.series-by { gap:5px 9px; font-size:15px }
+.series-by>span { font-weight:730 }
+.series-by a { font-weight:670; text-decoration:underline; text-decoration-color:var(--border-strong); text-underline-offset:3px; margin-right:3px }
+.series-by b,.rail-status,.series-access,.series-episode-title em { display:inline-flex; align-items:center; background:var(--text); color:var(--bg); font:700 11px/1.4 var(--sans); border-radius:3px; padding:3px 6px }
+.series-by b+b { background:var(--surface-3); color:var(--text-2) }
+.series-stats { gap:5px 20px; margin-top:10px; font-size:14px; font-weight:710 }
+.series-stats :is(a,span),.series-summary nav :is(a,span) { display:inline-flex; align-items:center; gap:7px }
+.series-stats b,.series-summary nav b { font-weight:500; color:var(--text-2); font-variant-numeric:tabular-nums }
+.series-info :is(.series-stats,.series-summary) a:hover,.series-by a:hover,.series-line a:hover,.series-vote a:hover { text-decoration:underline; text-underline-offset:4px }
+.series-quick { position:absolute; top:4px; right:0; display:flex; gap:14px }
+.series-quick>div { display:flex; flex-direction:column; gap:5px; align-items:center; width:45px }
+.series-quick button { display:grid; place-items:center; color:var(--text); border-radius:50%; width:44px; height:44px; background:transparent; border:1px solid var(--text-2) }
+.series-quick svg { width:23px; height:23px }
+.series-quick button:hover { background:var(--surface-2) }
+.series-quick small { white-space:nowrap; font-size:11px; font-weight:600 }
+.series-quick>div:last-child { margin-right:10px }
+.series-tags { margin-top:18px; gap:6px; font-size:13px }
+.series-tags :is(a,button) { padding:5px 8px; line-height:1.35; border-radius:3px; background:var(--surface-2); color:var(--text-2); font-weight:580 }
+.series-tags .genre { background:var(--surface-3); font-weight:680 }
+.series-tags button { text-decoration:underline; text-underline-offset:3px }
+.series-tags :is(a,button):hover,.series-search button[aria-pressed=true] { background:var(--text); color:var(--bg) }
+.series-summary { margin-top:24px; padding:21px 25px; background:var(--surface-2); border:1px solid var(--border); border-radius:5px }
+.series-summary nav { gap:9px 22px; font-size:14px; font-weight:700; margin-bottom:11px }
+.series-summary nav i { font-size:16px }
+.series-copy { font-size:15px; line-height:1.77; font-weight:480; color:var(--text-2); max-height:8.85em; overflow:hidden }
+.series-copy.unfold { max-height:none }
+.series-copy p { margin:0 0 .65em }
+.series-copy p:last-child { margin-bottom:0 }
+.series-copy .series-note { margin-top:1em; color:var(--text-muted) }
+.series-more { font-size:13px; font-weight:700; margin-top:10px }
+.series .series-actions { display:flex; gap:10px; margin:24px 0 0; align-items:stretch }
+.series .series-actions>a { flex:0 1 221px; min-height:54px; display:flex; align-items:center; justify-content:center; padding:8px 12px; color:var(--text); gap:9px; border-radius:4px; background:var(--surface); border:1px solid var(--text); font-size:15px; font-weight:700 }
+.series .series-actions>a.series-start { background:var(--text); color:var(--bg) }
+.series .series-actions>a:hover { opacity:.78 }
+
+.series :is(.series-line h2,.series-share h2,.book-rail h3,.talk-head h2) { font:780 22px/1.3 var(--sans); margin:0; letter-spacing:-.035em }
+.series .series-line { display:flex; align-items:center; gap:18px; min-height:37px; margin-bottom:14px }
+.series .series-line h2 { margin-right:auto }
+.series-line h2 span,.series .talk-head h2 span { color:var(--text-muted); font-weight:540; margin-left:6px; font-size:.8em }
+.series-line :is(a,button) { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:640; color:var(--text-2) }
+.series-line a i { font-size:11px }
+.series-reviews { margin-top:41px }
+.series-slider { position:relative }
+.series-track { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none }
+.series-track>* { display:flex; flex-direction:column; flex:0 0 calc(50% - 8px); background:color-mix(in srgb,var(--surface-2) 85%,var(--surface)); border:1px solid var(--border); border-radius:5px; scroll-snap-align:start; min-width:0; padding:16px 21px }
+.series-track>:only-child { flex-basis:100% }
+.series-review strong { font-size:16px; font-weight:750; letter-spacing:-.02em }
+.series-review p,.series-review strong { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
+.series-review p { font-size:13px; margin:6px 0 10px; color:var(--text-2); line-height:1.55 }
+.series-review>div { margin-top:auto; display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-muted) }
+.series-review>div span { margin-right:auto; font-weight:630 }
+.series-review>div i { margin-left:9px }
+.series-review:hover { border-color:var(--border-strong) }
+.series-review:hover strong { text-decoration:underline; text-underline-offset:3px }
+.series-review-empty { align-items:center; justify-content:center; min-height:105px; font-size:13px; text-align:center; color:var(--text-muted) }
+.series-review-empty p { margin:0 0 9px }
+.series-review-empty a { font-size:12px; color:var(--bg); background:var(--text); padding:7px 16px; border-radius:20px }
+.series-slider>button { z-index:1; position:absolute; top:50%; transform:translateY(-50%); height:46px; width:33px; color:var(--text-muted); font-size:24px }
+.series-slider>.prev { left:-39px }
+.series-slider>.next { right:-39px }
+
+.series-columns { display:grid; grid-template-columns:minmax(0,1fr) 29%; align-items:start; gap:23px; margin:42px 12px 0 }
+.series-line .series-find { min-height:34px; padding:0 13px; background:var(--surface-2); border:1px solid var(--border); border-radius:4px }
+.series-search { display:flex; align-items:stretch; gap:8px; margin-bottom:13px }
+.series-search input,.series-search button { border:1px solid var(--border-strong); color:var(--text); background:var(--surface); border-radius:4px; min-width:0; font:540 14px var(--sans); padding:10px 12px }
+.series-search input { flex:1 }
+.series-volumes,.series-episodes { display:flex; flex-direction:column }
+.series-volumes { border-top:2px solid var(--text) }
+.series-volumes.descending,.series-volumes.descending .series-episodes { flex-direction:column-reverse }
+.series-volume[hidden],.series-episode[hidden] { display:none }
+.series-fold { background:var(--surface-2); border-bottom:1px solid var(--border); padding:12px; text-align:left; font-size:14px; font-weight:740; width:100%; display:flex; align-items:center; gap:10px }
+.series-fold i { font-size:11px; transition:transform .2s }
+.series-fold[aria-expanded=false] i { transform:rotate(-90deg) }
+.series-fold small { color:var(--text-muted); font-weight:500; flex:none }
+.series-episode { position:relative; padding:14px 14px 13px 22px; border-bottom:1px solid var(--border); min-height:79px; display:flex; flex-direction:column; justify-content:center; gap:8px }
+.series-episode:before { content:''; position:absolute; left:5px; inset-block:12px; width:4px; background:var(--surface-3) }
+.series-episode[aria-current]:before { background:var(--text) }
+.series-episode:hover,.series-episode.announcement { background:var(--surface-2) }
+.series-episode-title { display:flex; gap:5px 10px; align-items:baseline; flex-wrap:wrap; font-weight:700; font-size:15px; letter-spacing:-.015em }
+.series-episode-title:before { position:absolute; content:''; inset:0 }
+.series-episode-title>i { display:none; margin-left:auto; font-size:12px }
+.series-episode[aria-current] .series-episode-title>i { display:inline }
+.series-access { background:var(--surface-3); color:var(--text-2); font-size:10px; font-weight:720; padding:3px 6px }
+.series-access.paid { color:var(--bg); background:var(--text) }
+.series-details,.series-details>span,.series-details>a { display:flex; align-items:center; gap:5px }
+.series-details { font-size:12px; color:var(--text-muted); gap:5px 16px; flex-wrap:wrap; font-variant-numeric:tabular-nums }
+.series-details i { font-size:11px }
+.series-details>a { position:relative; padding:6px 3px; margin:-6px -3px }
+.series-details>a:hover { color:var(--text); text-decoration:underline }
+.series-details time { margin-left:auto }
+.series-details .series-progress:empty { display:none }
+.series-pages { display:flex; gap:3px; justify-content:center; margin:26px auto 0 }
+.series-pages button { min-width:36px; height:38px; font-size:13px; padding:0 5px; background:var(--surface-2) }
+.series-pages [aria-current] { color:var(--bg); background:var(--text) }
+.series-pages button:disabled { opacity:.45 }
+.series-hint { padding:24px 0; color:var(--text-muted); text-align:center; font-size:14px }
+.series-hint :is(a,button) { text-decoration:underline }
+.series-vote,.series-vote>div,.series-vote>a { display:flex; align-items:center; gap:8px }
+.series-vote { margin:24px 0 42px; background:var(--surface-2); padding:15px 20px; border-radius:4px; font-size:13px; justify-content:space-between; flex-wrap:wrap }
+.series-vote b { font-size:18px; font-weight:760 }
+.series-vote span { color:var(--text-muted) }
+.series-vote .series-stars { gap:0 }
+.series-stars span { margin-right:12px }
+.series-stars button { min-width:29px; height:30px; font-size:19px; color:var(--text) }
+.series .book-rail { gap:25px }
+.series .book-rail h3 { min-height:37px; display:flex; flex-direction:column; justify-content:center; margin:0 0 14px }
+.series .book-rail .rail-section+.rail-section { padding-top:0; border:0 }
+.series .book-rail .rail-author,.series .rail-books { padding:17px; background:color-mix(in srgb,var(--surface-2) 65%,var(--surface)); border:1px solid var(--border); border-radius:3px }
+.series .rail-author .eri-btn { width:100%; margin-top:15px; min-height:41px; border-radius:3px; font-size:13px; background:var(--text); color:var(--bg); border:0 }
+.series .rail-actions { margin-top:9px }
+.series .rail-actions a { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:4px }
+.series .book-rail .rail-section h3 { font-size:20px }
+.series .rail-books { gap:21px }
+.series .rail-books a { grid-template-columns:70px minmax(0,1fr); align-items:start }
+.series .rail-books .eri-cover { border-radius:3px }
+.series .rail-status { margin-top:6px; font-size:10px; padding:2px 6px }
+.series .rail-books small { font-size:12px; margin-top:9px }
+.series .rail-section.rail-download { padding-top:16px; border-top:1px solid var(--border) }
+
+@media(max-width:1139px) {
+    .series-slider>button { width:32px; height:36px; border-radius:50%; font-size:17px; background:var(--surface); border:1px solid var(--border) }
+    .series-slider>.prev { left:-11px }
+    .series-slider>.next { right:-11px }
+    .series-columns { margin-inline:0 }
+}
+@media(max-width:940px) {
+    .series-columns { grid-template-columns:minmax(0,1fr) 260px; gap:18px }
+    .series :is(.series-line h2,.book-rail h3,.talk-head h2) { font-size:20px }
+    .series-intro { gap:3%; grid-template-columns:22% minmax(0,1fr) }
+    .series-summary { padding:17px }
+    .series-stats { gap:5px 13px; font-size:13px }
+    .series-quick { gap:8px }
+    .series-line { flex-wrap:wrap }
+    .series .series-line { gap:8px 13px }
+    .series .series-line button { font-size:12px }
+    .series .rail-books,.series .book-rail .rail-author { padding:14px }
+}
+@media(max-width:820px) {
+    .series-columns { grid-template-columns:minmax(0,1fr) }
+    .series .book-rail { margin-top:15px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start }
+    .series-heading { margin-right:100px }
+    .series-heading h1 { font-size:23px }
+    .series-summary nav { font-size:13px; gap:7px 14px }
+    .series-quick button { width:39px; height:39px }
+    .series-quick { gap:5px }
+    .series-quick>div:last-child { margin-right:5px }
+    .series-by { font-size:13px }
+    .series .series-actions>a { font-size:14px; min-height:48px }
+    .series-vote { margin-bottom:31px }
+}
+@media(max-width:680px) {
+    .series { margin-block:22px 48px }
+    .series-intro { grid-template-columns:clamp(98px,29vw,154px) minmax(0,1fr); gap:14px 15px; grid-template-rows:auto 1fr }
+    .series-info { display:contents }
+    .series-art { grid-row:1/3; grid-column:1 }
+    .series-heading { margin:0; align-self:center; padding-top:2px }
+    .series-heading h1 { font-size:clamp(18px,5.1vw,23px); line-height:1.26 }
+    .series-by { gap:4px 6px }
+    .series-by>span { display:none }
+    .series-by b { font-size:10px; padding:2px 5px }
+    .series-stats { margin-top:8px; gap:3px 11px; font-size:12px }
+    .series-stats :is(span,a) { gap:4px }
+    .series-stats a { display:none }
+    .series-quick { grid-column:2; grid-row:2; position:static; gap:9px; flex-wrap:wrap; align-self:end }
+    .series-quick>div { width:auto; flex-direction:row; gap:6px; position:relative }
+    .series-quick button { position:static; border:0; width:24px; height:34px }
+    .series-quick button:before { content:''; position:absolute; inset:0 }
+    .series-quick small { font-size:12px }
+    .series-quick>div:last-child { padding-left:7px; margin:0; border-left:1px solid var(--border) }
+    .series-quick svg { width:20px; height:20px }
+    .series-tags,.series-summary,.series .series-actions,.series-info>:last-child { grid-column:1/-1; margin:0 }
+    .series-tags { font-size:12px; gap:5px }
+    .series-tags :is(a,button) { padding:5px 7px }
+    .series-summary { padding:14px }
+    .series-summary nav { font-size:12px; gap:7px 12px }
+    .series-summary nav :is(a,span) { gap:4px }
+    .series-summary nav i { font-size:13px }
+    .series-copy { font-size:14px; line-height:1.68; max-height:8.4em }
+    .series .series-actions { gap:8px }
+    .series .series-actions>a { flex:1; padding-inline:5px; gap:6px; font-size:13px }
+    .series :is(.series-line h2,.book-rail h3) { font-size:19px }
+    .series .series-line { margin-bottom:9px; min-height:34px; gap:6px 12px }
+    .series-line a { font-size:12px }
+    .series-line button>i { font-size:12px }
+    .series-line .series-find { padding:0 10px; gap:5px }
+    .series-reviews,.series-columns { margin-top:27px }
+    .series-reviews .series-line a:nth-child(2):not(:last-child) { font-size:0; gap:0; width:30px; height:30px; background:var(--surface-2); border-radius:50% }
+    .series-reviews .series-line a:nth-child(2):not(:last-child) i { font-size:12px; margin:auto }
+    .series-track>* { flex-basis:87%; padding:14px 16px }
+    .series-review strong { font-size:15px }
+    .series-review p { font-size:13px }
+    .series-review>div { font-size:11px }
+    .series-slider>button { display:none }
+    .series-episode { padding:12px 3px 12px 16px; gap:7px; min-height:72px }
+    .series-episode:before { left:1px; width:3px }
+    .series-episode-title { font-size:14px; gap:5px 8px }
+    .series-details { font-size:11px; gap:4px 11px }
+    .series .series-vote { padding:12px 15px; font-size:12px }
+    .series-search input { font-size:16px }
+    .series-search button { font-size:12px; padding-inline:8px }
+    .series-search input::placeholder { font-size:12px }
+    .series .book-rail { display:flex; gap:22px }
+    .series .book-rail>* { width:100% }
+    .series .book-rail h3 { margin-bottom:9px }
+    .series .rail-books { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:thin; gap:12px }
+    .series .rail-books a { flex:0 0 75%; scroll-snap-align:start; grid-template-columns:62px minmax(0,1fr) }
+    .series .rail-books a:only-child { flex-basis:100% }
+}
+@media(max-width:410px) {
+    .series-intro { gap:11px }
+    .series-quick { gap:6px }
+    .series-quick small { font-size:11px }
+    .series-summary { padding:12px }
+    .series-summary nav { font-size:11px; gap:7px 9px }
+    .series .series-line { gap:7px }
+    .series .series-line h2 { font-size:18px }
+    .series-line h2 span,.series-line .series-find i { display:none }
+    .series-line .series-find { padding-inline:8px }
+    .series .series-line button { font-size:11px; gap:4px }
+    .series .series-actions>a { font-size:12px }
+    .series .series-actions>a i { display:none }
+    .series-details { gap:4px 8px }
+    .series .rail-books a { flex-basis:86% }
+}
+@media(max-width:360px) {
+    .series-quick>div:last-child small,.series-summary nav i { display:none }
+    .series-stats span:nth-child(2) { font-size:11px }
+    .series-episode .series-progress { display:none }
+    .series .series-line h2 { font-size:16px }
+}
+.series-line .reversed { transform:scaleY(-1) }
+
+.series-support { font-size:13px }
+.series-support .series-contribution { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px; background:var(--surface-2); padding:10px; margin:15px 0 -4px; border-radius:4px; border:1px solid var(--border) }
+.series-support label { display:block; font-size:12px; font-weight:640; margin-top:14px }
+.series-support :is(input[type=number],textarea) { display:block; box-sizing:border-box; width:100%; min-width:0; color:var(--text); background:var(--surface); padding:8px; border:1px solid var(--border-strong); border-radius:4px; margin-top:5px; font-size:14px; resize:vertical }
+.series-support .support-presets { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:7px }
+.series-support .support-presets button { border:1px solid var(--border); padding-block:6px; border-radius:4px; background:var(--surface) }
+.series-support .support-presets button[aria-pressed=true] { border-color:currentColor; font-weight:750 }
+.series-support .support-anon { display:flex; gap:7px; align-items:center }
+.series-support .support-back { display:block; margin:10px auto; font-size:13px }
+.series-support .support-leaders { margin:15px 0; padding:0; font-size:13px }
+.series-support .support-leaders li { display:flex; gap:10px; margin-top:9px }
+.series-support .support-leaders b { white-space:nowrap; margin-left:auto }

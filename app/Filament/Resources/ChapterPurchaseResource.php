@@ -16,9 +16,9 @@ class ChapterPurchaseResource extends Resource {
         return Schema::hasTable('chapter_purchases');
     }
     protected static ?string $model = ChapterPurchase::class;
-    protected static ?string $navigationIcon = 'heroicon-o-shopping-cart';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-shopping-cart';
     protected static ?string $navigationLabel = 'Покупки глав';
-    protected static ?string $navigationGroup = 'Финансы';
+    protected static string | \UnitEnum | null $navigationGroup = 'Финансы';
     protected static ?int    $navigationSort  = 3;
     protected static ?string $modelLabel = 'Покупка главы';
     protected static ?string $pluralModelLabel = 'Покупки глав';

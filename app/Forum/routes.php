@@ -5,7 +5,7 @@ use App\Forum\Http\Controllers\ForumController;
 use App\Forum\Http\Controllers\PostController;
 use App\Forum\Http\Controllers\ReactionController;
 use App\Forum\Http\Controllers\ReportController;
-use App\Forum\Http\Controllers\SectionController;
+use App\Http\Controllers\PublicationEditorController;
 use App\Forum\Http\Controllers\ThreadController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,9 +14,13 @@ Route::prefix('forum')->name('forum.')->group(function () {
     Route::get('/', [ForumController::class, 'index'])->name('index');
     Route::get('/api/feed', [FeedController::class, 'index'])->name('feed');
 
-    Route::get('/s/{section:slug}', [SectionController::class, 'show'])->name('sections.show');
+    Route::get('/s/{section:slug}', [ForumController::class, 'index'])->name('sections.show');
 
     Route::middleware('auth')->group(function () {
+        Route::post('/preview', [PublicationEditorController::class, 'preview'])->name('preview');
+        Route::post('/image', [PublicationEditorController::class, 'image'])->name('image');
+        Route::get('/chapters', [ThreadController::class, 'chapters'])->name('chapters');
+        Route::post('/reply-preview', [PostController::class, 'preview'])->name('reply-preview');
         Route::get('/s/{section:slug}/threads/create', [ThreadController::class, 'create'])->name('threads.create');
         Route::post('/s/{section:slug}/threads',       [ThreadController::class, 'store'])->name('threads.store');
         Route::get('/s/{section:slug}/t/{thread}/edit', [ThreadController::class, 'edit'])->name('threads.edit');

@@ -11,7 +11,7 @@ class UserNotifications extends Component {
 
     private array $tabTypes = [
         'all'      => [],
-        'comments' => ['new_comment'],
+        'comments' => ['new_comment','forum.new_reply'],
         'errors'   => ['chapter_error', 'error_resolved'],
         'updates'  => ['new_chapter', 'beta_chapter'],
         'messages' => ['new_message'],

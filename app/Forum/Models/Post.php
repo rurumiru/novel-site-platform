@@ -20,6 +20,11 @@ class Post extends Model
         'edited_at' => 'datetime',
     ];
 
+    public function url(): string
+    {
+        return $this->thread->url().'?post='.$this->id.'#post-'.$this->id;
+    }
+
     public function thread(): BelongsTo { return $this->belongsTo(Thread::class); }
     public function author(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }
     public function editor(): BelongsTo { return $this->belongsTo(User::class, 'edited_by'); }

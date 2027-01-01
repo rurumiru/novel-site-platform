@@ -7,15 +7,15 @@ use Filament\Pages\Page;
 use Illuminate\Support\Facades\Schema;
 
 class PurchaseLog extends Page {
-    protected static ?string $navigationIcon  = 'heroicon-o-banknotes';
+    protected static string | \BackedEnum | null $navigationIcon  = 'heroicon-o-banknotes';
 
     public static function canAccess(): bool {
         return Schema::hasTable('chapter_purchases');
     }
     protected static ?string $navigationLabel = 'Журнал продаж';
-    protected static ?string $navigationGroup = 'Финансы';
+    protected static string | \UnitEnum | null $navigationGroup = 'Финансы';
     protected static ?int    $navigationSort  = 0;
-    protected static string  $view = 'filament.pages.purchase-log';
+    protected string  $view = 'filament.pages.purchase-log';
 
     public function getViewData(): array {
         return [

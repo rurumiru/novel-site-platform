@@ -10,9 +10,8 @@ class AccessService
 {
     public function canViewSection(?User $user, Section $section): bool
     {
-        if (!$section->is_active) {
-            return $user && $this->isModerator($user);
-        }
+        if ($this->canModerate($user)) return true;
+        if (!$section->is_active || !$section->category?->is_active) return false;
         if (!$section->min_role) return true;
         return $user && $user->hasRole($section->min_role);
     }
@@ -20,7 +19,7 @@ class AccessService
     public function canCreateThreadInSection(?User $user, Section $section): bool
     {
         if (!$user) return false;
-        if ($this->isBanned($user)) return false;
+        if ($this->isBanned($user) || !$this->canViewSection($user, $section)) return false;
 
         return match ($section->create_policy) {
             'any'             => true,
@@ -33,7 +32,8 @@ class AccessService
 
     public function canViewThread(?User $user, Thread $thread): bool
     {
-        if ($thread->visibility === 'public') return $this->canViewSection($user, $thread->section);
+        if (!$this->canViewSection($user, $thread->section)) return false;
+        if ($thread->visibility === 'public') return true;
 
         if (!$user) return false;
         if ($thread->user_id === $user->id) return true;
@@ -65,7 +65,7 @@ class AccessService
 
     public function canEditPost(?User $user, \App\Forum\Models\Post $post): bool
     {
-        if (!$user) return false;
+        if ($post->is_first || !$post->thread || !$this->canPostInThread($user, $post->thread)) return false;
         if ($this->isModerator($user)) return true;
         if ($post->user_id !== $user->id) return false;
         return $post->created_at?->gt(now()->subMinutes(30));
@@ -73,9 +73,8 @@ class AccessService
 
     public function canDeletePost(?User $user, \App\Forum\Models\Post $post): bool
     {
-        if (!$user) return false;
+        if ($post->is_first || !$post->thread || !$this->canPostInThread($user, $post->thread)) return false;
         if ($this->isModerator($user)) return true;
-        if ($post->is_first) return false;
         return $post->user_id === $user->id;
     }
 

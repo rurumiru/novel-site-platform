@@ -18,6 +18,8 @@ class NotificationService
 
         if ($subs->isEmpty()) return;
 
+        $access = app(AccessService::class);
+        $subs = $subs->filter(fn ($user) => $access->canViewThread($user, $thread));
         Notification::send($subs, new NewReplyNotification($thread, $post));
     }
 }

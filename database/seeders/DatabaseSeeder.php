@@ -13,6 +13,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(GenreSeeder::class);
+        if (\Illuminate\Support\Facades\Schema::hasTable('forum_categories')) {
+            $this->call(ForumSeeder::class);
+        }
         if (\Illuminate\Support\Facades\Schema::hasTable('commenter_badges')) {
             $this->call(CommenterBadgeBackgroundSeeder::class);
         }

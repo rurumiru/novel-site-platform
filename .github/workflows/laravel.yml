@@ -22,5 +22,5 @@ jobs:
       - name: Run unit and feature tests
         env:
           DB_CONNECTION: sqlite
-          DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
+          DB_DATABASE: ':memory:'
         run: php artisan test
