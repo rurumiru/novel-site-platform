@@ -1,10 +1,10 @@
-<div align="center">
+<div align="center" markdown="1">
 
 ![Rurumi • Новый год 2027](docs/new-year-ru.jpg)
 
 [English](README.md)　·　**Русский**　·　[Português (Brasil)](README_PT_BR.md)
 
-[![Laravel](https://github.com/rurumiru/novel-site-platform/actions/workflows/laravel.yml/badge.svg?branch=main)](https://github.com/rurumiru/novel-site-platform/actions/workflows/laravel.yml) [![Demo](https://github.com/rurumiru/novel-site-platform/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/rurumiru/novel-site-platform/actions/workflows/deploy.yml) [![MIT](https://img.shields.io/badge/license-MIT-6252a6)](LICENSE)
+[![Laravel](https://github.com/rurumiru/novel-site-platform/actions/workflows/laravel.yml/badge.svg?branch=main)](https://github.com/rurumiru/novel-site-platform/actions/workflows/laravel.yml) [![Demo](https://github.com/rurumiru/novel-site-platform/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/rurumiru/novel-site-platform/actions/workflows/deploy.yml) [![MIT](https://img.shields.io/badge/license-MIT-6252a6)](https://github.com/rurumiru/novel-site-platform/blob/main/LICENSE)
 
 **[Запустить демоверсию](#demo)　·　[Возможности](#tour)　·　[Галерея](#gallery)　·　[Установка](#install)　·　[ZIP](https://github.com/rurumiru/novel-site-platform/archive/refs/heads/main.zip)**
 
@@ -14,7 +14,14 @@
 
 Rurumi — платформа для чтения и публикации веб-новелл на своём сервере. В новогодний выпуск вошли обновлённая читалка, кабинет автора, сообщество и админка. Интерфейс и демоистории на русском. Документация доступна на трёх языках.
 
-[![Главная · Rurumi](docs/preview.jpg)](docs/screens/home.jpg)
+<a href="docs/2027/home.jpg">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/2027/home-dark-view.jpg">
+    <img width="100%" alt="Rurumi • Главная • 2027" src="docs/2027/home-view.jpg">
+  </picture>
+</a>
+
+**Главная**　[Светлая тема](docs/2027/home.jpg)　·　[Тёмная тема](docs/2027/home-dark.jpg)　·　[Телефон](docs/2027/home-mobile.jpg)　·　[Телефон в тёмной теме](docs/2027/home-mobile-dark.jpg)
 
 > Начните с «Хроник Безмолвной Башни». Архивариус каждое утро протирает стекло над картой города. Однажды на карте появляется башня, а изнутри кто-то стучит. Прочитайте первую главу и загляните в [обсуждение пропавшего этажа](docs/screens/topic.jpg).
 
@@ -64,7 +71,7 @@ Rurumi — платформа для чтения и публикации веб
 ## Rurumi на компьютере и телефоне
 
 <p align="center">
-  <a href="docs/screens/home-mobile.jpg"><img alt="Главная" src="docs/screens/home-mobile-view.jpg" width="24%"></a>
+  <a href="docs/2027/home-mobile.jpg"><img alt="Главная" src="docs/2027/home-mobile-view.jpg" width="24%"></a>
   <a href="docs/screens/catalog-mobile.jpg"><img alt="Каталог" src="docs/screens/catalog-mobile-view.jpg" width="24%"></a>
   <a href="docs/screens/library-mobile.jpg"><img alt="Библиотека" src="docs/screens/library-mobile-view.jpg" width="24%"></a>
   <a href="docs/screens/topic-mobile.jpg"><img alt="Тема" src="docs/screens/topic-mobile-view.jpg" width="24%"></a>
@@ -74,7 +81,7 @@ Rurumi — платформа для чтения и публикации веб
 
 | Раздел | Компьютер | Телефон |
 |---|---|---|
-| Поиск книг | [Главная](docs/screens/home.jpg) · [Тёмная тема](docs/screens/home-dark.jpg) · [Каталог](docs/screens/catalog.jpg) · [Новые главы](docs/screens/updates.jpg) · [Рейтинги](docs/screens/ranking.jpg) | [Главная](docs/screens/home-mobile.jpg) · [Тёмная тема](docs/screens/home-mobile-dark.jpg) · [Каталог](docs/screens/catalog-mobile.jpg) |
+| Поиск книг | [Главная](docs/2027/home.jpg) · [Тёмная тема](docs/2027/home-dark.jpg) · [Каталог](docs/screens/catalog.jpg) · [Новые главы](docs/screens/updates.jpg) · [Рейтинги](docs/screens/ranking.jpg) | [Главная](docs/2027/home-mobile.jpg) · [Тёмная тема](docs/2027/home-mobile-dark.jpg) · [Каталог](docs/screens/catalog-mobile.jpg) |
 | Чтение | [Новелла](docs/screens/book.jpg) · [Читалка](docs/screens/reader.jpg) · [Комментарии](docs/screens/discussion.jpg) · [Профиль автора](docs/screens/writer.jpg) · [Профиль читателя](docs/screens/readerprofile.jpg) | [Новелла](docs/screens/book-mobile.jpg) · [Читалка](docs/screens/reader-mobile.jpg) · [Профиль автора](docs/screens/writer-mobile.jpg) |
 | Аккаунт | [Вход](docs/screens/login.jpg) · [Регистрация](docs/screens/register.jpg) · [Сброс пароля](docs/screens/reset.jpg) · [Мой профиль](docs/screens/profile.jpg) · [Настройки](docs/screens/settings.jpg) | [Вход](docs/screens/login-mobile.jpg) · [Регистрация](docs/screens/register-mobile.jpg) · [Мой профиль](docs/screens/profile-mobile.jpg) |
 | Личное | [Библиотека](docs/screens/library.jpg) · [История](docs/screens/history.jpg) · [Уведомления](docs/screens/notifications.jpg) · [Сообщения](docs/screens/messages.jpg) · [Поддержка](docs/screens/support.jpg) | [Библиотека](docs/screens/library-mobile.jpg) · [История](docs/screens/history-mobile.jpg) |
@@ -92,7 +99,7 @@ Rurumi — платформа для чтения и публикации веб
 
 ## Локальная демоверсия
 
-Для свежего клона нужны **PHP 8.3**, Composer 2, Node.js 24 и npm. Включите PDO SQLite, DOM/XML, GD, Intl, Mbstring и ZIP. [Скрипт установки](scripts/demo.php) создаёт локальный `.env`, ключ, базу SQLite и ссылку на хранилище. При наличии `.env` или базы скрипт остановится до перезаписи.
+Для свежего клона нужны **PHP 8.3**, Composer 2, Node.js 24 и npm. Включите PDO SQLite, DOM/XML, GD, Intl, Mbstring и ZIP. [Скрипт установки](https://github.com/rurumiru/novel-site-platform/blob/main/scripts/demo.php) создаёт локальный `.env`, ключ, базу SQLite и ссылку на хранилище. При наличии `.env` или базы скрипт остановится до перезаписи.
 
 ```sh
 git clone https://github.com/rurumiru/novel-site-platform.git
@@ -123,7 +130,7 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 **PHP 8.3 · Laravel 13 · Livewire 4 · Filament 5 · Vue 3 · Tailwind CSS 4 · Vite 8 · Quill 2**
 
-Для нового сайта используйте отдельную копию проекта и пустую базу PostgreSQL с расширением PHP `pdo_pgsql`. Скопируйте [`.env.example`](.env.example) в `.env`. Задайте `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, параметры `DB_*` и отправку почты. Оставьте `AWS_BUCKET` пустым для локальных файлов или настройте S3. Команды ниже предназначены только для первой установки.
+Для нового сайта используйте отдельную копию проекта и пустую базу PostgreSQL с расширением PHP `pdo_pgsql`. Скопируйте [`.env.example`](https://github.com/rurumiru/novel-site-platform/blob/main/.env.example) в `.env`. Задайте `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, параметры `DB_*` и отправку почты. Оставьте `AWS_BUCKET` пустым для локальных файлов или настройте S3. Команды ниже предназначены только для первой установки.
 
 ```sh
 composer install --no-dev --optimize-autoloader
@@ -138,7 +145,7 @@ php artisan storage:link
 
 ### Обновление существующего сайта
 
-Сохраните резервную копию базы, медиафайлов и `.env`. Проверьте релиз на копии, просмотрите [миграции](database/migrations) и добавьте новые настройки окружения. Сохраните прежний `APP_KEY`. После замены файлов выполните команды в окно обслуживания. Если структура форума уже настроена вручную, пропустите `ForumSeeder`. Демоскрипт на рабочем сайте не запускайте.
+Сохраните резервную копию базы, медиафайлов и `.env`. Проверьте релиз на копии, просмотрите [миграции](https://github.com/rurumiru/novel-site-platform/tree/main/database/migrations) и добавьте новые настройки окружения. Сохраните прежний `APP_KEY`. После замены файлов выполните команды в окно обслуживания. Если структура форума уже настроена вручную, пропустите `ForumSeeder`. Демоскрипт на рабочем сайте не запускайте.
 
 ```sh
 composer install --no-dev --optimize-autoloader
@@ -154,16 +161,16 @@ php artisan queue:restart
 
 Для разработки установите зависимости окружения разработки и запустите `npm run dev` вместе с сервером Laravel. Команда `php artisan test` использует SQLite в памяти. В релизе 59 тестов, включая проверки прогресса чтения, видимости публикаций, редакторов, обсуждений, модерации форума и статистики. GitHub Actions отдельно собирает фронтенд и проверяет демоустановку в чистой копии.
 
-[Laravel](composer.json) · [Vue / Vite](package.json) · [HTTP](routes/web.php) · [Forum](app/Forum) · [Filament](app/Filament) · [Tests](tests/Feature)
+[Laravel](https://github.com/rurumiru/novel-site-platform/blob/main/composer.json) · [Vue / Vite](https://github.com/rurumiru/novel-site-platform/blob/main/package.json) · [HTTP](https://github.com/rurumiru/novel-site-platform/blob/main/routes/web.php) · [Forum](https://github.com/rurumiru/novel-site-platform/tree/main/app/Forum) · [Filament](https://github.com/rurumiru/novel-site-platform/tree/main/app/Filament) · [Tests](https://github.com/rurumiru/novel-site-platform/tree/main/tests/Feature)
 
 ### Что изменилось
 
 В [изменениях относительно предыдущей публичной версии](https://github.com/rurumiru/novel-site-platform/compare/70e15cc...v2027.1.0) собран код интерфейса, который раньше можно было увидеть на скриншотах. В `main` вошли общая навигация, каталог, читалка, профили, кабинеты автора и администратора, обзоры, блог и форум. Вместе с ними опубликованы демоиллюстрации, файлы фиксации версий Composer и npm и проверки установки.
 
-<div align="center">
+<div align="center" markdown="1">
 
 **Пусть в новом году будет больше историй, ради которых хочется прочесть ещё одну главу.**
 
-[MIT](LICENSE)　·　[rurumiru](https://github.com/rurumiru)　·　[Issues](https://github.com/rurumiru/novel-site-platform/issues)　·　[Releases](https://github.com/rurumiru/novel-site-platform/releases)
+[MIT](https://github.com/rurumiru/novel-site-platform/blob/main/LICENSE)　·　[rurumiru](https://github.com/rurumiru)　·　[Issues](https://github.com/rurumiru/novel-site-platform/issues)　·　[Releases](https://github.com/rurumiru/novel-site-platform/releases)
 
 </div>

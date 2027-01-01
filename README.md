@@ -1,10 +1,10 @@
-<div align="center">
+<div align="center" markdown="1">
 
-![Rurumi • New Year 2027](docs/banner.jpg)
+![Rurumi • New Year 2027](docs/new-year-en.jpg)
 
 **English**　·　[Русский](README_RU.md)　·　[Português (Brasil)](README_PT_BR.md)
 
-[![Laravel](https://github.com/rurumiru/novel-site-platform/actions/workflows/laravel.yml/badge.svg?branch=main)](https://github.com/rurumiru/novel-site-platform/actions/workflows/laravel.yml) [![Demo](https://github.com/rurumiru/novel-site-platform/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/rurumiru/novel-site-platform/actions/workflows/deploy.yml) [![MIT](https://img.shields.io/badge/license-MIT-6252a6)](LICENSE)
+[![Laravel](https://github.com/rurumiru/novel-site-platform/actions/workflows/laravel.yml/badge.svg?branch=main)](https://github.com/rurumiru/novel-site-platform/actions/workflows/laravel.yml) [![Demo](https://github.com/rurumiru/novel-site-platform/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/rurumiru/novel-site-platform/actions/workflows/deploy.yml) [![MIT](https://img.shields.io/badge/license-MIT-6252a6)](https://github.com/rurumiru/novel-site-platform/blob/main/LICENSE)
 
 **[Run the demo](#demo)　·　[Features](#tour)　·　[Gallery](#gallery)　·　[Installation](#install)　·　[ZIP](https://github.com/rurumiru/novel-site-platform/archive/refs/heads/main.zip)**
 
@@ -14,7 +14,14 @@
 
 Rurumi is a self-hosted web novel platform. This edition brings the redesigned reader, publishing tools, community and administration panel into one release. The interface and sample stories are in Russian. The guides are available in three languages.
 
-[![Home · Rurumi](docs/preview.jpg)](docs/screens/home.jpg)
+<a href="docs/2027/home.jpg">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/2027/home-dark-view.jpg">
+    <img width="100%" alt="Rurumi • Home • 2027" src="docs/2027/home-view.jpg">
+  </picture>
+</a>
+
+**Homepage**　[Light](docs/2027/home.jpg)　·　[Night mode](docs/2027/home-dark.jpg)　·　[Mobile](docs/2027/home-mobile.jpg)　·　[Mobile at night](docs/2027/home-mobile-dark.jpg)
 
 > Start with *Chronicles of the Silent Tower*. An archivist finds a tower on a map he cleans every morning. Someone knocks from the other side of the glass. Read chapter one, then visit the [forum thread](docs/screens/topic.jpg) about the missing floor.
 
@@ -64,7 +71,7 @@ Rurumi is a self-hosted web novel platform. This edition brings the redesigned r
 ## Rurumi on desktop and mobile
 
 <p align="center">
-  <a href="docs/screens/home-mobile.jpg"><img alt="Home" src="docs/screens/home-mobile-view.jpg" width="24%"></a>
+  <a href="docs/2027/home-mobile.jpg"><img alt="Home" src="docs/2027/home-mobile-view.jpg" width="24%"></a>
   <a href="docs/screens/catalog-mobile.jpg"><img alt="Catalog" src="docs/screens/catalog-mobile-view.jpg" width="24%"></a>
   <a href="docs/screens/library-mobile.jpg"><img alt="Library" src="docs/screens/library-mobile-view.jpg" width="24%"></a>
   <a href="docs/screens/topic-mobile.jpg"><img alt="Thread" src="docs/screens/topic-mobile-view.jpg" width="24%"></a>
@@ -74,7 +81,7 @@ Open a page below for the full screenshot. All 72 captures use the included demo
 
 | Area | Desktop | Mobile |
 |---|---|---|
-| Discover | [Home](docs/screens/home.jpg) · [Night mode](docs/screens/home-dark.jpg) · [Catalog](docs/screens/catalog.jpg) · [New chapters](docs/screens/updates.jpg) · [Rankings](docs/screens/ranking.jpg) | [Home](docs/screens/home-mobile.jpg) · [Night mode](docs/screens/home-mobile-dark.jpg) · [Catalog](docs/screens/catalog-mobile.jpg) |
+| Discover | [Home](docs/2027/home.jpg) · [Night mode](docs/2027/home-dark.jpg) · [Catalog](docs/screens/catalog.jpg) · [New chapters](docs/screens/updates.jpg) · [Rankings](docs/screens/ranking.jpg) | [Home](docs/2027/home-mobile.jpg) · [Night mode](docs/2027/home-mobile-dark.jpg) · [Catalog](docs/screens/catalog-mobile.jpg) |
 | Reading | [Novel](docs/screens/book.jpg) · [Reader](docs/screens/reader.jpg) · [Discussion](docs/screens/discussion.jpg) · [Author profile](docs/screens/writer.jpg) · [Reader profile](docs/screens/readerprofile.jpg) | [Novel](docs/screens/book-mobile.jpg) · [Reader](docs/screens/reader-mobile.jpg) · [Author profile](docs/screens/writer-mobile.jpg) |
 | Account | [Sign in](docs/screens/login.jpg) · [Sign up](docs/screens/register.jpg) · [Reset password](docs/screens/reset.jpg) · [My profile](docs/screens/profile.jpg) · [Settings](docs/screens/settings.jpg) | [Sign in](docs/screens/login-mobile.jpg) · [Sign up](docs/screens/register-mobile.jpg) · [My profile](docs/screens/profile-mobile.jpg) |
 | Personal | [Library](docs/screens/library.jpg) · [History](docs/screens/history.jpg) · [Notifications](docs/screens/notifications.jpg) · [Messages](docs/screens/messages.jpg) · [Support](docs/screens/support.jpg) | [Library](docs/screens/library-mobile.jpg) · [History](docs/screens/history-mobile.jpg) |
@@ -92,7 +99,7 @@ Open a page below for the full screenshot. All 72 captures use the included demo
 
 ## Run the local demo
 
-Use a fresh clone with **PHP 8.3**, Composer 2, Node.js 24 and npm. Enable PDO SQLite, DOM/XML, GD, Intl, Mbstring and ZIP. The [installer](scripts/demo.php) creates a local `.env`, a key, the SQLite database and a storage link. It refuses to overwrite an existing environment or database.
+Use a fresh clone with **PHP 8.3**, Composer 2, Node.js 24 and npm. Enable PDO SQLite, DOM/XML, GD, Intl, Mbstring and ZIP. The [installer](https://github.com/rurumiru/novel-site-platform/blob/main/scripts/demo.php) creates a local `.env`, a key, the SQLite database and a storage link. It refuses to overwrite an existing environment or database.
 
 ```sh
 git clone https://github.com/rurumiru/novel-site-platform.git
@@ -123,7 +130,7 @@ Visit [127.0.0.1:8000](http://127.0.0.1:8000). Explore **13 novels, 40 chapters,
 
 **PHP 8.3 · Laravel 13 · Livewire 4 · Filament 5 · Vue 3 · Tailwind CSS 4 · Vite 8 · Quill 2**
 
-For a new site, use a separate checkout and an empty PostgreSQL database with `pdo_pgsql`. Copy [`.env.example`](.env.example) to `.env`. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*` and mail delivery. Leave `AWS_BUCKET` empty for local media or configure S3. Run the following only on the first install.
+For a new site, use a separate checkout and an empty PostgreSQL database with `pdo_pgsql`. Copy [`.env.example`](https://github.com/rurumiru/novel-site-platform/blob/main/.env.example) to `.env`. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*` and mail delivery. Leave `AWS_BUCKET` empty for local media or configure S3. Run the following only on the first install.
 
 ```sh
 composer install --no-dev --optimize-autoloader
@@ -138,7 +145,7 @@ Serve `public/` through your web server. Grant the PHP process write access to `
 
 ### Upgrading an existing site
 
-Back up the database, media and `.env` first. Test the release on a copy, review [the migrations](database/migrations) and merge new environment keys. Keep the existing `APP_KEY`. With the new files in place, run the commands below in a maintenance window. Skip the forum seeder if your existing forum structure is customized. Never run the demo installer on a live site.
+Back up the database, media and `.env` first. Test the release on a copy, review [the migrations](https://github.com/rurumiru/novel-site-platform/tree/main/database/migrations) and merge new environment keys. Keep the existing `APP_KEY`. With the new files in place, run the commands below in a maintenance window. Skip the forum seeder if your existing forum structure is customized. Never run the demo installer on a live site.
 
 ```sh
 composer install --no-dev --optimize-autoloader
@@ -154,16 +161,16 @@ php artisan queue:restart
 
 For local development, install dev dependencies, then run `npm run dev` alongside the Laravel server. `php artisan test` uses an in-memory SQLite database. The release includes 59 tests for reading progress, visibility, editing, discussions, forum moderation, analytics and more. GitHub Actions also builds the frontend and runs the demo installer in a fresh checkout.
 
-[Laravel](composer.json) · [Vue / Vite](package.json) · [HTTP](routes/web.php) · [Forum](app/Forum) · [Filament](app/Filament) · [Tests](tests/Feature)
+[Laravel](https://github.com/rurumiru/novel-site-platform/blob/main/composer.json) · [Vue / Vite](https://github.com/rurumiru/novel-site-platform/blob/main/package.json) · [HTTP](https://github.com/rurumiru/novel-site-platform/blob/main/routes/web.php) · [Forum](https://github.com/rurumiru/novel-site-platform/tree/main/app/Forum) · [Filament](https://github.com/rurumiru/novel-site-platform/tree/main/app/Filament) · [Tests](https://github.com/rurumiru/novel-site-platform/tree/main/tests/Feature)
 
 ### What changed
 
 The [changes since the previous public snapshot](https://github.com/rurumiru/novel-site-platform/compare/70e15cc...v2027.1.0) bring the full implementation behind the earlier screenshots to `main`. The new single navigation system, catalog, reader, account, author tools, admin, reviews, blog and forum ship together with demo artwork, both lockfiles and setup checks.
 
-<div align="center">
+<div align="center" markdown="1">
 
 **Wishing you a year of great first chapters.**
 
-[MIT](LICENSE)　·　[rurumiru](https://github.com/rurumiru)　·　[Issues](https://github.com/rurumiru/novel-site-platform/issues)　·　[Releases](https://github.com/rurumiru/novel-site-platform/releases)
+[MIT](https://github.com/rurumiru/novel-site-platform/blob/main/LICENSE)　·　[rurumiru](https://github.com/rurumiru)　·　[Issues](https://github.com/rurumiru/novel-site-platform/issues)　·　[Releases](https://github.com/rurumiru/novel-site-platform/releases)
 
 </div>
